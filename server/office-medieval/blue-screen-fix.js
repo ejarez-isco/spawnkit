@@ -187,8 +187,9 @@
     }
     
     function loadMedievalScripts() {
+        // Skip medieval-scene.js - it should load as ES6 module through normal HTML
+        // Only load supporting scripts here
         const scripts = [
-            'medieval-scene-nomodule.js', // Non-ES6 version of 3D engine
             'medieval-game-engine.js',
             'medieval-integration.js', 
             'medieval-panels.js'
@@ -259,6 +260,12 @@
     }
     
     function runDiagnostics() {
+        // Don't run diagnostics if 3D mode is actively loading
+        if (window._BLOCK_FALLBACK && window._hasWebGL) {
+            log('Blue screen diagnostics skipped - 3D mode is loading');
+            return;
+        }
+        
         log('Running blue screen diagnostics...');
         
         let issuesFound = [];
@@ -292,18 +299,18 @@
     
     // Auto-run diagnostics
     function autoFix() {
-        // Wait for DOM to be ready
+        // Wait for DOM to be ready - increased delays for 3D loading
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', () => {
-                setTimeout(runDiagnostics, 2000); // 2 second delay for initial loading
+                setTimeout(runDiagnostics, 8000); // 8 second delay for 3D module loading
             });
         } else {
-            setTimeout(runDiagnostics, 2000);
+            setTimeout(runDiagnostics, 8000);
         }
         
         // Also run after window load
         window.addEventListener('load', () => {
-            setTimeout(runDiagnostics, 3000); // 3 second delay after load
+            setTimeout(runDiagnostics, 12000); // 12 second delay after load
         });
         
         // Emergency fallback after 10 seconds

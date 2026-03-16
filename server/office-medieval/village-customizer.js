@@ -488,15 +488,19 @@ class VillageCustomizer {
     }
     
     setupEventHandlers() {
-        // Override building click detection
-        const originalOnSceneClick = this.scene.onSceneClick.bind(this.scene);
-        this.scene.onSceneClick = (event) => {
-            if (this.isEditMode) {
-                this.handleBuildingClick(event);
-            } else {
-                originalOnSceneClick(event);
-            }
-        };
+        // Override building click detection - check if scene methods exist
+        if (this.scene && typeof this.scene.onSceneClick === 'function') {
+            const originalOnSceneClick = this.scene.onSceneClick.bind(this.scene);
+            this.scene.onSceneClick = (event) => {
+                if (this.isEditMode) {
+                    this.handleBuildingClick(event);
+                } else {
+                    originalOnSceneClick(event);
+                }
+            };
+        } else {
+            console.warn('🏘️ [Village Customizer] Scene click handler not available in fallback mode');
+        }
     }
     
     handleBuildingClick(event) {
