@@ -197,19 +197,24 @@
             const script = document.createElement('script');
             script.src = src + '?v=' + Date.now();
             
-            // Load medieval-scene.js as ES6 module
-            if (src.includes('medieval-scene.js')) {
-                script.type = 'module';
-            }
+            log(`Loading script: ${src}`);
             
             script.onload = () => {
                 loaded++;
-                log(`Loaded ${src} (${loaded}/${scripts.length})`);
+                log(`✅ Loaded ${src} (${loaded}/${scripts.length})`);
                 if (loaded === scripts.length) {
+                    log('All scripts loaded, initializing medieval theme...');
                     initializeMedievalTheme();
                 }
             };
-            script.onerror = () => log(`Failed to load ${src}`, 'error');
+            script.onerror = () => {
+                log(`❌ Failed to load ${src}`, 'error');
+                loaded++; // Count as loaded to not block
+                if (loaded === scripts.length) {
+                    log('All scripts processed (some failed), initializing medieval theme...');
+                    initializeMedievalTheme();
+                }
+            };
             document.head.appendChild(script);
         });
     }

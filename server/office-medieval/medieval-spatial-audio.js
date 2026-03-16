@@ -44,15 +44,25 @@
   }
 
   function createAmbientSounds() {
-    // Ambient medieval atmosphere
-    var audioLoader = new window.THREE.AudioLoader();
+    // Check if audio context is available and not suspended
+    if (!audioListener || !audioListener.context || audioListener.context.state === 'suspended') {
+      console.warn('[SpatialAudio] Audio context not ready or suspended, deferring ambient sounds');
+      return;
+    }
 
-    // Create ambient audio (wind, distant activity)
-    ambientAudio = new window.THREE.Audio(audioListener);
+    try {
+      // Ambient medieval atmosphere
+      var audioLoader = new window.THREE.AudioLoader();
+
+      // Create ambient audio (wind, distant activity)
+      ambientAudio = new window.THREE.Audio(audioListener);
     
-    // Create a simple ambient soundscape with Web Audio API
-    if (audioListener.context) {
-      createProceduralAmbient();
+      // Create a simple ambient soundscape with Web Audio API
+      if (audioListener.context) {
+        createProceduralAmbient();
+      }
+    } catch (error) {
+      console.error('[SpatialAudio] Error creating ambient sounds:', error);
     }
   }
 
