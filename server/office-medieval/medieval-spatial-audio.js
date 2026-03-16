@@ -21,6 +21,10 @@
   }
 
   function setupAudioSystem() {
+    if (!window.castleApp || !window.castleApp.camera) {
+      console.warn('[SpatialAudio] Castle app camera not ready, retrying...');
+      return;
+    }
     // Create audio listener and attach to camera
     audioListener = new window.THREE.AudioListener();
     window.castleApp.camera.add(audioListener);

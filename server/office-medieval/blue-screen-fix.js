@@ -147,8 +147,9 @@
     function loadScriptsManually() {
         log('Loading core scripts manually');
         const scripts = [
-            'medieval-integration.js',
+            'medieval-scene.js',        // Main 3D engine - MUST BE FIRST
             'medieval-game-engine.js',
+            'medieval-integration.js',
             'medieval-panels.js'
         ];
         

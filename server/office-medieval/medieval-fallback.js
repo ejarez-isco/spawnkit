@@ -184,12 +184,29 @@
     
     // Timeout fallback
     function startFallbackTimeout() {
-        setTimeout(() => {
-            if (!window.castleApp || !window.castleApp.engineReady) {
-                log('Engine initialization timeout, starting fallback', 'error');
-                init2DFallback();
+        // Check every 2 seconds for up to 30 seconds
+        let checks = 0;
+        const maxChecks = 15;
+        
+        const checkInterval = setInterval(() => {
+            checks++;
+            
+            if (window.castleApp && window.castleApp.engineReady) {
+                log('3D engine successfully initialized!', 'success');
+                clearInterval(checkInterval);
+                return;
             }
-        }, 10000); // 10 second timeout
+            
+            if (window.castleApp && !window.castleApp.engineReady) {
+                log(`3D engine loading... (attempt ${checks}/${maxChecks})`, 'info');
+            }
+            
+            if (checks >= maxChecks) {
+                log('Engine initialization timeout after 30 seconds, starting fallback', 'error');
+                clearInterval(checkInterval);
+                if (!fallbackActive) init2DFallback();
+            }
+        }, 2000);
     }
     
     // Main initialization
