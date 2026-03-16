@@ -146,10 +146,49 @@
     
     function loadScriptsManually() {
         log('Loading core scripts manually');
+        
+        // First, ensure Three.js and addons are available globally
+        if (!window.THREE) {
+            log('Loading Three.js and addons...');
+            
+            // Load main Three.js
+            const threeScript = document.createElement('script');
+            threeScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r162/three.min.js';
+            
+            threeScript.onload = () => {
+                log('Three.js core loaded, loading addons...');
+                
+                // Load OrbitControls
+                const controlsScript = document.createElement('script');
+                controlsScript.src = 'https://cdn.jsdelivr.net/npm/three@0.162.0/examples/js/controls/OrbitControls.js';
+                controlsScript.onload = () => {
+                    log('OrbitControls loaded');
+                    loadMedievalScripts();
+                };
+                controlsScript.onerror = () => {
+                    log('OrbitControls failed, proceeding anyway');
+                    loadMedievalScripts();
+                };
+                document.head.appendChild(controlsScript);
+            };
+            
+            threeScript.onerror = () => {
+                log('Three.js failed to load, using fallback');
+                loadMedievalScripts();
+            };
+            
+            document.head.appendChild(threeScript);
+            return;
+        }
+        
+        loadMedievalScripts();
+    }
+    
+    function loadMedievalScripts() {
         const scripts = [
-            'medieval-scene.js',        // Main 3D engine - MUST BE FIRST
+            'medieval-scene-nomodule.js', // Non-ES6 version of 3D engine
             'medieval-game-engine.js',
-            'medieval-integration.js',
+            'medieval-integration.js', 
             'medieval-panels.js'
         ];
         
@@ -157,6 +196,12 @@
         scripts.forEach(src => {
             const script = document.createElement('script');
             script.src = src + '?v=' + Date.now();
+            
+            // Load medieval-scene.js as ES6 module
+            if (src.includes('medieval-scene.js')) {
+                script.type = 'module';
+            }
+            
             script.onload = () => {
                 loaded++;
                 log(`Loaded ${src} (${loaded}/${scripts.length})`);
