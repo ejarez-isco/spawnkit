@@ -115,7 +115,14 @@ class VillageCustomizer {
             group.userData.buildingIndex = index;
             group.userData.originalColor = building.color;
             
-            this.scene.scene.add(group);
+            // Safe scene add - handle both 3D scene and 2D fallback
+            if (this.scene && this.scene.scene && typeof this.scene.scene.add === 'function') {
+                this.scene.scene.add(group);
+            } else if (this.scene && typeof this.scene.add === 'function') {
+                this.scene.add(group);
+            } else {
+                console.warn('🏘️ [Village Customizer] Scene not available - running in fallback mode');
+            }
             this.buildingGroups.push(group);
             
             // Mark plot as occupied
@@ -685,7 +692,11 @@ class VillageCustomizer {
                 bounds.min.z + Math.random() * (bounds.max.z - bounds.min.z)
             );
             
-            this.scene.scene.add(sparkle);
+            if (this.scene?.scene?.add) {
+                this.scene.scene.add(sparkle);
+            } else if (this.scene?.add) {
+                this.scene.add(sparkle);
+            }
             sparkles.push(sparkle);
         }
         
@@ -703,7 +714,11 @@ class VillageCustomizer {
                 requestAnimationFrame(animateSparkles);
             } else {
                 sparkles.forEach(sparkle => {
-                    this.scene.scene.remove(sparkle);
+                    if (this.scene?.scene?.remove) {
+                        this.scene.scene.remove(sparkle);
+                    } else if (this.scene?.remove) {
+                        this.scene.remove(sparkle);
+                    }
                     sparkle.geometry.dispose();
                     sparkle.material.dispose();
                 });
@@ -746,7 +761,11 @@ class VillageCustomizer {
                 indicator.position.set(plot.x, 0.02, plot.z);
                 indicator.rotation.x = -Math.PI / 2;
                 
-                this.scene.scene.add(indicator);
+                if (this.scene?.scene?.add) {
+                    this.scene.scene.add(indicator);
+                } else if (this.scene?.add) {
+                    this.scene.add(indicator);
+                }
                 this.plotIndicators.push(indicator);
             }
         });
@@ -755,7 +774,11 @@ class VillageCustomizer {
     hideAvailablePlots() {
         if (this.plotIndicators) {
             this.plotIndicators.forEach(indicator => {
-                this.scene.scene.remove(indicator);
+                if (this.scene?.scene?.remove) {
+                    this.scene.scene.remove(indicator);
+                } else if (this.scene?.remove) {
+                    this.scene.remove(indicator);
+                }
                 indicator.geometry.dispose();
                 indicator.material.dispose();
             });
@@ -779,7 +802,11 @@ class VillageCustomizer {
             this.createDestructionEffect(this.selectedBuilding);
             
             // Remove from scene
-            this.scene.scene.remove(this.selectedBuilding);
+            if (this.scene?.scene?.remove) {
+                this.scene.scene.remove(this.selectedBuilding);
+            } else if (this.scene?.remove) {
+                this.scene.remove(this.selectedBuilding);
+            }
             
             // Remove from our tracking
             const index = this.buildingGroups.indexOf(this.selectedBuilding);
@@ -817,7 +844,11 @@ class VillageCustomizer {
                 (Math.random() - 0.5) * 0.2
             );
             
-            this.scene.scene.add(particle);
+            if (this.scene?.scene?.add) {
+                this.scene.scene.add(particle);
+            } else if (this.scene?.add) {
+                this.scene.add(particle);
+            }
             particles.push(particle);
         }
         
@@ -837,7 +868,11 @@ class VillageCustomizer {
                 requestAnimationFrame(animateParticles);
             } else {
                 particles.forEach(particle => {
-                    this.scene.scene.remove(particle);
+                    if (this.scene?.scene?.remove) {
+                        this.scene.scene.remove(particle);
+                    } else if (this.scene?.remove) {
+                        this.scene.remove(particle);
+                    }
                     particle.geometry.dispose();
                     particle.material.dispose();
                 });
@@ -878,7 +913,11 @@ class VillageCustomizer {
         group.userData.buildingData = newBuilding;
         group.userData.originalColor = newBuilding.color;
         
-        this.scene.scene.add(group);
+        if (this.scene?.scene?.add) {
+            this.scene.scene.add(group);
+        } else if (this.scene?.add) {
+            this.scene.add(group);
+        }
         this.buildingGroups.push(group);
         plot.occupied = true;
         
