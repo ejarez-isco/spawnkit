@@ -62,17 +62,10 @@
         }
     }, 5000);
     
-    // Override problematic scripts to wait for engine ready
-    const originalAddEventListener = window.addEventListener;
-    window.addEventListener = function(event, handler, options) {
-        if (event === 'DOMContentLoaded' && handler.toString().includes('renderer') || 
-            event === 'load' && handler.toString().includes('castleApp')) {
-            // Intercept and queue instead
-            window.whenEngineReady(handler);
-        } else {
-            originalAddEventListener.call(this, event, handler, options);
-        }
-    };
+    // NOTE: Do NOT override window.addEventListener — it caused a deadlock
+    // where initCastle (which sets window.castleApp) was intercepted and queued,
+    // but whenEngineReady waited for window.castleApp, creating a circular dependency.
+    // Scripts that need the engine should use window.whenEngineReady() explicitly.
     
     console.log('[Engine Ready Guard] Initialized');
 })();
