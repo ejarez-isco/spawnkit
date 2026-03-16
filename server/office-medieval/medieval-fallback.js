@@ -53,6 +53,13 @@
             const canvas = document.createElement('canvas');
             caps.webgl2 = !!canvas.getContext('webgl2');
             caps.webgl = !!(canvas.getContext('webgl') || canvas.getContext('experimental-webgl'));
+            
+            // Debug WebGL detection
+            if (debugMode) {
+                log(`WebGL1 context: ${!!canvas.getContext('webgl')}`, 'debug');
+                log(`WebGL1 experimental: ${!!canvas.getContext('experimental-webgl')}`, 'debug');
+                log(`WebGL2 context: ${!!canvas.getContext('webgl2')}`, 'debug');
+            }
         } catch(e) {
             log('WebGL detection failed: ' + e.message, 'error');
         }
@@ -190,11 +197,18 @@
         const capabilities = detectCapabilities();
         
         // Force 2D mode if no WebGL
-        if (!capabilities.webgl) {
-            log('No WebGL support, forcing 2D mode', 'info');
+        if (!capabilities.webgl && !capabilities.webgl2) {
+            log('No WebGL support (neither WebGL1 nor WebGL2), forcing 2D mode', 'info');
             window._hasWebGL = false;
             setTimeout(init2DFallback, 100);
             return;
+        }
+        
+        // Set WebGL availability for other scripts
+        window._hasWebGL = capabilities.webgl || capabilities.webgl2;
+        
+        if (capabilities.webgl2 && !capabilities.webgl) {
+            log('WebGL2 available (WebGL1 failed), proceeding with 3D mode', 'info');
         }
         
         // Start timeout for WebGL mode
