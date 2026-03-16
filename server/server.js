@@ -107,6 +107,13 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
 
   try {
+    // ── Subdomain routing: plugins.spawnkit.ai ────────────────────────
+    const host = req.headers.host || '';
+    if (host.startsWith('plugins.') || host.includes('plugins')) {
+      const { handleRequest: handlePluginsRequest } = require('./plugins/plugins-server');
+      handlePluginsRequest(req, res);
+      return;
+    }
     // Dashboard API (already modular)
     if (req.url.startsWith('/api/dashboard/')) {
       const handled = await registerDashboardRoutes(req, res, {
@@ -139,6 +146,52 @@ const server = http.createServer(async (req, res) => {
     }
 
     // Route to modules (order matters — more specific prefixes first)
+
+    // === LEMON SQUEEZY WEBHOOK INTEGRATION ===
+    if (req.url === '/api/webhooks/lemonsqueezy' && req.method === 'POST') {
+      try {
+        const signature = req.headers['x-signature'];
+        if (!signature) {
+          console.log('[webhook] Lemon Squeezy webhook rejected: Missing signature');
+          res.writeHead(401, {'Content-Type': 'application/json'});
+          res.end(JSON.stringify({ error: 'Missing signature' }));
+          return;
+        }
+
+        const body = await readBody(req);
+        console.log('[webhook] Lemon Squeezy webhook received:', body.substring(0, 200) + '...');
+        
+        // Import and run webhook handler
+        const { handleWebhook } = require('./routes/webhooks-lemonsqueezy.js');
+        await handleWebhook(body, signature);
+        
+        console.log('[webhook] Lemon Squeezy webhook processed successfully');
+        res.writeHead(200, {'Content-Type': 'application/json'});
+        res.end(JSON.stringify({ success: true, timestamp: new Date().toISOString() }));
+        return;
+        
+      } catch (error) {
+        console.error('[webhook] Lemon Squeezy webhook error:', error);
+        res.writeHead(500, {'Content-Type': 'application/json'});
+        res.end(JSON.stringify({ error: 'Webhook processing failed', details: error.message }));
+        return;
+      }
+    }
+
+    // Health check endpoint for monitoring
+    if (req.url === '/api/health' && req.method === 'GET') {
+      res.writeHead(200, {'Content-Type': 'application/json'});
+      res.end(JSON.stringify({ 
+        status: 'ok', 
+        timestamp: new Date().toISOString(),
+        version: '1.0.0',
+        webhooks: 'enabled',
+        services: ['lemonsqueezy', 'openclaw']
+      }));
+      return;
+    }
+    // === END WEBHOOK INTEGRATION ===
+
     if (req.url.startsWith('/api/auth'))       { if (await authRoutes(req, res, ctx) !== false) return; }
     if (req.url.startsWith('/api/fleet') ||
         req.url.startsWith('/api/arena') ||
