@@ -111,8 +111,10 @@
         };
         script.onerror = () => {
             log('Three.js CDN also failed, using 2D fallback', 'error');
-            if (window.MedievalFallback) {
+            if (window.MedievalFallback && !window._BLOCK_FALLBACK) {
                 window.MedievalFallback.init2DFallback();
+            } else if (window._BLOCK_FALLBACK) {
+                log('2D fallback blocked - 3D mode should be loading', 'info');
             }
         };
         document.head.appendChild(script);

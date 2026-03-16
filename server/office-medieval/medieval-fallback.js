@@ -88,6 +88,12 @@
     
     // Initialize 2D Canvas fallback
     function init2DFallback() {
+        // CRITICAL: Don't override 3D mode if it's working
+        if (window._BLOCK_FALLBACK && window._hasWebGL) {
+            log('2D fallback blocked - 3D mode is active', 'info');
+            return;
+        }
+        
         log('Initializing 2D fallback', 'info');
         
         // Remove loading screen
@@ -193,6 +199,7 @@
             
             if (window.castleApp && window.castleApp.engineReady) {
                 log('3D engine successfully initialized!', 'success');
+                window._BLOCK_FALLBACK = false; // Allow fallback systems to work normally now
                 clearInterval(checkInterval);
                 return;
             }
@@ -203,6 +210,7 @@
             
             if (checks >= maxChecks) {
                 log('Engine initialization timeout after 30 seconds, starting fallback', 'error');
+                window._BLOCK_FALLBACK = false; // Allow fallback after timeout
                 clearInterval(checkInterval);
                 if (!fallbackActive) init2DFallback();
             }
@@ -223,6 +231,10 @@
         
         // Set WebGL availability for other scripts
         window._hasWebGL = capabilities.webgl || capabilities.webgl2;
+        
+        // CRITICAL: Block other fallback systems when 3D is viable
+        window._3D_MODE_ACTIVE = true;
+        window._BLOCK_FALLBACK = true;
         
         if (capabilities.webgl2 && !capabilities.webgl) {
             log('WebGL2 available (WebGL1 failed), proceeding with 3D mode', 'info');
