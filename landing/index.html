@@ -3,11 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SpawnKit — Your Personal AI Team</title>
+<title>SpawnKit — Personal AI Assistant Deployment</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23007AFF'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='system-ui' font-size='18' font-weight='bold' fill='white'%3ES%3C/text%3E%3C/svg%3E">
-<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -21,7 +18,7 @@
 }
 ::selection{background:var(--accent);color:#fff}
 html{scroll-behavior:smooth}
-body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased;opacity:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}
 a{color:var(--accent);text-decoration:none}
 
 /* Nav */
@@ -30,9 +27,8 @@ a{color:var(--accent);text-decoration:none}
 .nav-links{display:flex;gap:28px;align-items:center}
 .nav-links a{color:var(--text2);font-size:14px;font-weight:500}
 .nav-links a:hover{color:var(--text)}
-.nav-cta{background:var(--accent);color:#fff!important;padding:8px 20px;border-radius:980px;font-weight:600;font-size:14px;transition:var(--transition)}
+.nav-cta{background:var(--accent);color:#fff!important;padding:8px 20px;border-radius:980px;font-weight:600;font-size:14px;transition:var(--transition);cursor:pointer;}
 .nav-cta:hover{opacity:.9;transform:translateY(-1px)}
-@media(max-width:640px){.nav-links a:not(.nav-cta){display:none}}
 
 /* Container */
 .container{max-width:1120px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
@@ -48,308 +44,204 @@ section{padding:clamp(64px,10vw,120px) 0}
 .hero-title em{font-style:normal;color:var(--accent)}
 .hero-desc{font-size:clamp(16px,2vw,19px);color:var(--text2);max-width:520px;margin:0 auto 36px;line-height:1.65}
 .hero-ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;border-radius:var(--radius-sm);font-weight:600;font-size:16px;border:none;cursor:pointer;transition:var(--transition)}
-.btn-primary{background:var(--accent);color:#fff;box-shadow:0 4px 16px var(--accent-glow)}
-.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 24px var(--accent-glow)}
-.btn-secondary{background:var(--surface);color:var(--text);border:1px solid rgba(0,0,0,.08);box-shadow:0 1px 4px rgba(0,0,0,.04)}
-.btn-secondary:hover{border-color:var(--accent)}
-.hero-proof{margin-top:40px;font-size:14px;color:var(--text3)}
-.hero-proof strong{color:var(--text2)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;border-radius:12px;font-weight:600;font-size:16px;transition:var(--transition);cursor:pointer;border:none}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px)}
+.btn-secondary{background:var(--surface);color:var(--text);border:1px solid rgba(0,0,0,.08)}
+.btn-secondary:hover{background:var(--surface2)}
 
-/* Section headers */
-.section-label{font-size:13px;text-transform:uppercase;letter-spacing:.15em;color:var(--accent);font-weight:600;margin-bottom:12px}
-.section-title{font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-bottom:12px;text-wrap:balance}
-.section-desc{font-size:clamp(15px,1.3vw,17px);color:var(--text2);max-width:520px;line-height:1.65}
-.section-header{text-align:center;margin-bottom:clamp(40px,6vw,64px)}
-.section-header .section-desc{margin:12px auto 0}
-
-/* Use cases */
-.usecases{background:var(--surface)}
-.usecase-tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:40px}
-.usecase-tab{padding:10px 22px;border-radius:980px;border:1px solid rgba(0,0,0,.06);background:var(--surface2);color:var(--text2);cursor:pointer;font-size:15px;font-weight:500;transition:var(--transition);display:flex;align-items:center;gap:8px}
-.usecase-tab:hover{border-color:var(--accent)}
-.usecase-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-.usecase-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:16px}
-.usecase-card{background:var(--surface2);border-radius:var(--radius);padding:24px;transition:var(--transition);border:1px solid transparent;cursor:default}
-.usecase-card:hover{background:var(--surface);border-color:rgba(0,0,0,.06);box-shadow:0 4px 20px rgba(0,0,0,.06);transform:translateY(-2px)}
-.usecase-icon{font-size:28px;margin-bottom:12px}
-.usecase-card h3{font-size:16px;font-weight:600;margin-bottom:6px}
-.usecase-card p{font-size:14px;color:var(--text3);line-height:1.55}
-
-/* How it works */
-.steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:24px;counter-reset:step}
-.step-card{background:var(--surface);border-radius:var(--radius);padding:32px 28px;text-align:center;border:1px solid rgba(0,0,0,.04);position:relative}
-.step-card::before{counter-increment:step;content:counter(step);position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
-.step-card h3{font-size:18px;font-weight:600;margin:8px 0}
-.step-card p{font-size:14px;color:var(--text3);line-height:1.6}
+/* Features */
+.features{background:var(--surface)}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:32px;margin-top:48px}
+.feature{padding:32px;background:var(--surface2);border-radius:var(--radius);text-align:center}
+.feature-icon{font-size:3rem;margin-bottom:16px}
+.feature h3{font-size:1.5rem;font-weight:700;margin-bottom:12px}
+.feature p{color:var(--text2);line-height:1.6}
 
 /* Pricing */
-.pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px;max-width:740px;margin:0 auto}
-.price-card{background:var(--surface);border-radius:var(--radius);padding:36px 28px;border:1px solid rgba(0,0,0,.06);text-align:center;transition:var(--transition)}
-.price-card:hover{transform:translateY(-4px);box-shadow:0 8px 32px rgba(0,0,0,.08)}
-.price-card.featured{border-color:var(--accent);box-shadow:0 4px 24px var(--accent-glow)}
-.price-tier{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--text3);font-weight:600;margin-bottom:12px}
-.price-card.featured .price-tier{color:var(--accent)}
-.price-amount{font-size:clamp(2.2rem,4vw,3rem);font-weight:700;letter-spacing:-.02em}
-.price-amount span{font-size:15px;font-weight:400;color:var(--text3)}
-.price-desc{font-size:14px;color:var(--text3);margin:8px 0 24px;line-height:1.5}
-.price-features{list-style:none;text-align:left;margin-bottom:28px}
-.price-features li{font-size:14px;color:var(--text2);padding:8px 0;border-bottom:1px solid rgba(0,0,0,.03);display:flex;align-items:center;gap:10px}
-.price-features li::before{content:'✓';color:var(--accent);font-weight:700;font-size:15px}
-.price-btn{display:block;width:100%;padding:14px;border-radius:var(--radius-sm);font-size:15px;font-weight:600;text-align:center;transition:var(--transition);border:none;cursor:pointer}
-.price-btn.primary{background:var(--accent);color:#fff}
-.price-btn.primary:hover{opacity:.9}
-.price-btn.outline{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
-.price-btn.outline:hover{background:var(--accent-light)}
+.pricing{background:var(--bg)}
+.pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin-top:48px}
+.plan{background:var(--surface);padding:40px;border-radius:var(--radius);border:2px solid transparent;position:relative}
+.plan.featured{border-color:var(--accent);transform:scale(1.05)}
+.plan-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;padding:4px 16px;border-radius:980px;font-size:12px;font-weight:600}
+.plan-name{font-size:1.5rem;font-weight:700;margin-bottom:8px}
+.plan-price{font-size:3rem;font-weight:800;margin-bottom:4px}
+.plan-price .currency{font-size:1.5rem;color:var(--text2)}
+.plan-price .period{font-size:1rem;font-weight:normal;color:var(--text2)}
+.plan-desc{color:var(--text2);margin-bottom:32px;line-height:1.6}
+.plan-features{list-style:none;margin-bottom:32px}
+.plan-features li{padding:8px 0;color:var(--text2)}
+.plan-features li::before{content:"✓";color:var(--green);font-weight:bold;margin-right:12px}
 
-/* CTA */
-.final-cta{text-align:center;background:var(--surface)}
-.final-cta .section-title{max-width:100%}
+/* CTA Section */
+.cta{background:linear-gradient(135deg,var(--accent),var(--purple));color:#fff;text-align:center}
+.cta h2{font-size:3rem;font-weight:800;margin-bottom:16px}
+.cta p{font-size:1.2rem;opacity:0.9;margin-bottom:32px}
 
 /* Footer */
-footer{padding:32px clamp(20px,4vw,48px);text-align:center;font-size:13px;color:var(--text3);border-top:1px solid rgba(0,0,0,.04)}
-footer a{color:var(--text2);margin:0 12px}
+.footer{background:var(--surface);padding:48px 0;text-align:center;border-top:1px solid rgba(0,0,0,.08)}
+.footer-links{display:flex;gap:32px;justify-content:center;margin-bottom:24px}
+.footer p{color:var(--text3);font-size:14px}
 
-/* Animations */
-.reveal{opacity:0;transform:translateY(30px)}
-.reveal.visible{opacity:1;transform:translateY(0);transition:opacity .6s,transform .6s cubic-bezier(.25,1,.5,1)}
-.reveal-d1{transition-delay:.1s!important}
-.reveal-d2{transition-delay:.2s!important}
-.reveal-d3{transition-delay:.3s!important}
-
-/* Mobile responsive improvements */
-@media(max-width:480px){
-  .hero{min-height:auto;padding-top:100px;padding-bottom:48px}
-  .hero-title{font-size:2rem;letter-spacing:-.02em}
-  .hero-desc{font-size:15px;margin-bottom:28px}
-  .hero-ctas{flex-direction:column;align-items:stretch}
-  .btn{padding:14px 20px;font-size:15px;justify-content:center}
-  .hero-badge{font-size:12px;padding:5px 12px}
-  .hero-proof{font-size:13px}
-  .section-title{font-size:1.5rem}
-  .section-label{font-size:12px}
-  .usecase-tabs{gap:6px;margin-bottom:24px}
-  .usecase-tab{padding:8px 16px;font-size:13px}
-  .usecase-grid{gap:12px}
-  .usecase-card{padding:20px}
-  .usecase-icon{font-size:24px;margin-bottom:8px}
-  .usecase-card h3{font-size:15px}
-  .usecase-card p{font-size:13px}
-  .steps-grid{gap:20px}
-  .step-card{padding:24px 20px}
-  .step-card h3{font-size:16px}
-  .pricing-grid{gap:16px}
-  .price-card{padding:28px 20px}
-  .price-amount{font-size:2rem}
-  footer{padding:24px 16px}
-  footer a{margin:0 8px}
-  section{padding:clamp(48px,8vw,80px) 0}
-  .section-header{margin-bottom:32px}
-}
-@media(max-width:380px){
-  .hero-title{font-size:1.75rem}
-  .container{padding:0 16px}
-  .nav{padding:12px 16px}
-  .usecase-tab{padding:7px 12px;font-size:12px}
-}
-@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
+@media(max-width:640px){.nav-links a:not(.nav-cta){display:none}}
 </style>
 </head>
 <body>
 
 <nav class="nav">
-  <span class="nav-logo">⚡ SpawnKit</span>
+  <div class="nav-logo">⚡ SpawnKit</div>
   <div class="nav-links">
-    <a href="#usecases">Use Cases</a>
+    <a href="#features">Features</a>
     <a href="#pricing">Pricing</a>
-    <a href="https://app.spawnkit.ai" class="nav-cta" target="_blank">Try Free</a>
+    <a href="#" onclick="redirectToApp()" class="nav-cta">Deploy Now</a>
   </div>
 </nav>
 
 <section class="hero">
   <div class="container">
     <div class="hero-inner">
-      <div class="hero-badge reveal"><span class="dot"></span> Now in open beta</div>
-      <h1 class="hero-title reveal">Your personal team of <em>AI assistants</em></h1>
-      <p class="hero-desc reveal">SpawnKit gives you a team of AI agents that handle your emails, research, scheduling, and more — while you focus on what matters.</p>
-      <div class="hero-ctas reveal">
-        <a href="https://app.spawnkit.ai" class="btn btn-primary" target="_blank">Start free →</a>
-        <a href="#usecases" class="btn btn-secondary">See what it does</a>
+      <div class="hero-badge">
+        <span class="dot"></span>
+        Now in beta
       </div>
-      <p class="hero-proof reveal">Free forever plan · No credit card · <strong>Setup in 60 seconds</strong></p>
+      <h1 class="hero-title">Your personal <em>AI assistant</em><br>with dedicated server</h1>
+      <p class="hero-desc">SpawnKit deploys a complete OpenClaw AI assistant on your own Hetzner server. Custom personality, private data, unlimited conversations — all running 24/7 just for you.</p>
+      <div class="hero-ctas">
+        <button onclick="redirectToApp()" class="btn btn-primary">Deploy Your AI →</button>
+        <button onclick="location.href='#features'" class="btn btn-secondary">See Features</button>
+      </div>
+      <p style="margin-top:20px;color:var(--text3);font-size:14px">
+        One-click deployment • €29.99/month • Cancel anytime
+      </p>
     </div>
   </div>
 </section>
 
-<section class="usecases" id="usecases">
+<section id="features" class="features">
   <div class="container">
-    <div class="section-header reveal">
-      <div class="section-label">What SpawnKit does for you</div>
-      <h2 class="section-title">One platform, endless possibilities</h2>
-      <p class="section-desc">Whether you're managing your home or running a business — your AI team adapts to your life.</p>
-    </div>
-
-    <div class="usecase-tabs reveal" id="tabs">
-      <button class="usecase-tab active" data-cat="daily">🏠 Daily Life</button>
-      <button class="usecase-tab" data-cat="work">💼 Work</button>
-      <button class="usecase-tab" data-cat="creative">🎨 Creative</button>
-      <button class="usecase-tab" data-cat="learning">📚 Learning</button>
-    </div>
-
-    <div class="usecase-grid" id="grid">
-      <!-- Daily Life -->
-      <div class="usecase-card reveal" data-cat="daily"><div class="usecase-icon">📧</div><h3>Sort my emails</h3><p>"Flag what's urgent, archive the rest, draft replies for me."</p></div>
-      <div class="usecase-card reveal" data-cat="daily"><div class="usecase-icon">🛒</div><h3>Weekly groceries</h3><p>"Check what's running low and add it to my shopping list."</p></div>
-      <div class="usecase-card reveal" data-cat="daily"><div class="usecase-icon">📅</div><h3>Plan my week</h3><p>"Look at my calendar, find free slots, suggest when to exercise."</p></div>
-      <div class="usecase-card reveal" data-cat="daily"><div class="usecase-icon">🏥</div><h3>Book appointments</h3><p>"Find a dentist near me with good reviews and book Tuesday."</p></div>
-      <div class="usecase-card reveal" data-cat="daily"><div class="usecase-icon">✈️</div><h3>Plan a trip</h3><p>"Research flights, hotels, and things to do in Lisbon for 4 days."</p></div>
-      <div class="usecase-card reveal" data-cat="daily"><div class="usecase-icon">💰</div><h3>Track expenses</h3><p>"Categorize my spending this month and show me where I overspent."</p></div>
-
-      <!-- Work -->
-      <div class="usecase-card reveal" data-cat="work" style="display:none"><div class="usecase-icon">📊</div><h3>Prepare reports</h3><p>"Pull last quarter's data, create charts, draft the executive summary."</p></div>
-      <div class="usecase-card reveal" data-cat="work" style="display:none"><div class="usecase-icon">🔍</div><h3>Research competitors</h3><p>"What are they charging? What features did they launch this month?"</p></div>
-      <div class="usecase-card reveal" data-cat="work" style="display:none"><div class="usecase-icon">📝</div><h3>Meeting notes</h3><p>"Summarize what was decided, who does what, and send follow-ups."</p></div>
-      <div class="usecase-card reveal" data-cat="work" style="display:none"><div class="usecase-icon">📬</div><h3>Client follow-ups</h3><p>"Check who hasn't replied in 3 days and draft a polite nudge."</p></div>
-      <div class="usecase-card reveal" data-cat="work" style="display:none"><div class="usecase-icon">🧮</div><h3>Data analysis</h3><p>"Import this CSV, find trends, and tell me what's interesting."</p></div>
-      <div class="usecase-card reveal" data-cat="work" style="display:none"><div class="usecase-icon">📋</div><h3>Project tracking</h3><p>"What's overdue? Who's blocked? Give me a 30-second status update."</p></div>
-
-      <!-- Creative -->
-      <div class="usecase-card reveal" data-cat="creative" style="display:none"><div class="usecase-icon">✍️</div><h3>Write a blog post</h3><p>"Research the topic, outline it, write a first draft in my tone."</p></div>
-      <div class="usecase-card reveal" data-cat="creative" style="display:none"><div class="usecase-icon">📱</div><h3>Social media content</h3><p>"Create a week of posts for Instagram with captions and hashtags."</p></div>
-      <div class="usecase-card reveal" data-cat="creative" style="display:none"><div class="usecase-icon">🎬</div><h3>Video scripts</h3><p>"Write a 3-minute YouTube script about productivity tips."</p></div>
-      <div class="usecase-card reveal" data-cat="creative" style="display:none"><div class="usecase-icon">🎵</div><h3>Music playlists</h3><p>"Curate a lo-fi playlist for deep work based on what I liked before."</p></div>
-      <div class="usecase-card reveal" data-cat="creative" style="display:none"><div class="usecase-icon">🖼️</div><h3>Design briefs</h3><p>"Write the brief for the new landing page with specs and examples."</p></div>
-      <div class="usecase-card reveal" data-cat="creative" style="display:none"><div class="usecase-icon">💡</div><h3>Brainstorm ideas</h3><p>"Give me 10 business ideas combining AI and local services."</p></div>
-
-      <!-- Learning -->
-      <div class="usecase-card reveal" data-cat="learning" style="display:none"><div class="usecase-icon">🗣️</div><h3>Learn a language</h3><p>"Quiz me on Spanish vocabulary and correct my grammar daily."</p></div>
-      <div class="usecase-card reveal" data-cat="learning" style="display:none"><div class="usecase-icon">📖</div><h3>Summarize books</h3><p>"Read this PDF and give me the key takeaways in 5 bullet points."</p></div>
-      <div class="usecase-card reveal" data-cat="learning" style="display:none"><div class="usecase-icon">🧠</div><h3>Study plans</h3><p>"Create a 4-week study plan for my AWS certification exam."</p></div>
-      <div class="usecase-card reveal" data-cat="learning" style="display:none"><div class="usecase-icon">🔬</div><h3>Explain concepts</h3><p>"Explain blockchain to me like I'm 12. Then like I'm an engineer."</p></div>
-      <div class="usecase-card reveal" data-cat="learning" style="display:none"><div class="usecase-icon">📰</div><h3>Daily briefing</h3><p>"Every morning, summarize what happened in AI, crypto, and tech."</p></div>
-      <div class="usecase-card reveal" data-cat="learning" style="display:none"><div class="usecase-icon">🎓</div><h3>Course creation</h3><p>"Turn my notes into a structured 5-lesson online course."</p></div>
+    <h2 style="text-align:center;font-size:2.5rem;font-weight:700;margin-bottom:16px">Complete AI Assistant Platform</h2>
+    <p style="text-align:center;color:var(--text2);font-size:1.2rem;max-width:600px;margin:0 auto">Everything you need for a professional AI assistant, deployed and configured automatically.</p>
+    
+    <div class="features-grid">
+      <div class="feature">
+        <div class="feature-icon">🤖</div>
+        <h3>Personal AI Agent</h3>
+        <p>Custom-trained assistant with your personality and preferences. Remembers context across conversations and learns your style.</p>
+      </div>
+      
+      <div class="feature">
+        <div class="feature-icon">🖥️</div>
+        <h3>Dedicated Hetzner Server</h3>
+        <p>Your own VPS running 24/7 with complete privacy. 4GB RAM, 80GB SSD, EU datacenter — no shared resources.</p>
+      </div>
+      
+      <div class="feature">
+        <div class="feature-icon">⚙️</div>
+        <h3>OpenClaw Backend</h3>
+        <p>Production-grade AI orchestration system. Multi-modal capabilities, tool integration, memory management — all pre-configured.</p>
+      </div>
+      
+      <div class="feature">
+        <div class="feature-icon">🎨</div>
+        <h3>Medieval UI Theme</h3>
+        <p>Stunning dashboard with multiple themes. Real-time chat, agent management, mission control — beautifully designed.</p>
+      </div>
+      
+      <div class="feature">
+        <div class="feature-icon">📱</div>
+        <h3>Multi-Channel Access</h3>
+        <p>Connect via Telegram, Discord, web interface, or API. Your AI assistant available wherever you are.</p>
+      </div>
+      
+      <div class="feature">
+        <div class="feature-icon">🔧</div>
+        <h3>Zero-Setup Deployment</h3>
+        <p>Complete infrastructure deployed in 90 seconds. Domain, SSL, authentication, AI models — everything configured automatically.</p>
+      </div>
     </div>
   </div>
 </section>
 
-<section>
+<section id="pricing" class="pricing">
   <div class="container">
-    <div class="section-header reveal">
-      <div class="section-label">How it works</div>
-      <h2 class="section-title">Three steps. Sixty seconds.</h2>
-    </div>
-    <div class="steps-grid">
-      <div class="step-card reveal"><h3>Tell it what you need</h3><p>Type a task in plain language. "Plan my trip to Barcelona" or "Summarize this document."</p></div>
-      <div class="step-card reveal reveal-d1"><h3>Your agents get to work</h3><p>SpawnKit assigns the right agents to the task. Watch them collaborate in real-time.</p></div>
-      <div class="step-card reveal reveal-d2"><h3>Get results, not excuses</h3><p>Polished output delivered to you. Review, approve, or ask for changes. Done.</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="pricing">
-  <div class="container">
-    <div class="section-header reveal">
-      <div class="section-label">Pricing</div>
-      <h2 class="section-title">Free to start. Pro when you're ready.</h2>
-    </div>
+    <h2 style="text-align:center;font-size:2.5rem;font-weight:700;margin-bottom:16px">Simple, Transparent Pricing</h2>
+    <p style="text-align:center;color:var(--text2);font-size:1.2rem;max-width:600px;margin:0 auto">Professional AI assistant with dedicated infrastructure. No hidden costs, cancel anytime.</p>
+    
     <div class="pricing-grid">
-      <div class="price-card reveal">
-        <div class="price-tier">Free</div>
-        <div class="price-amount">$0 <span>forever</span></div>
-        <p class="price-desc">Try everything with your personal AI team.</p>
-        <ul class="price-features">
-          <li>3 AI agents</li>
-          <li>All use case categories</li>
-          <li>Real-time dashboard</li>
-          <li>Community support</li>
+      <div class="plan">
+        <div class="plan-name">Free Trial</div>
+        <div class="plan-price"><span class="currency">€</span>0<span class="period"> / 7 days</span></div>
+        <div class="plan-desc">Try SpawnKit with full access to test the complete experience.</div>
+        <ul class="plan-features">
+          <li>Full SpawnKit deployment</li>
+          <li>Personal AI assistant</li>
+          <li>All features included</li>
+          <li>7-day trial period</li>
         </ul>
-        <a href="https://app.spawnkit.ai" class="price-btn outline" target="_blank">Get started free</a>
+        <button onclick="redirectToApp()" class="btn btn-secondary" style="width:100%">Start Free Trial</button>
       </div>
-      <div class="price-card featured reveal reveal-d1">
-        <div class="price-tier">Pro</div>
-        <div class="price-amount">$49 <span>/ month</span></div>
-        <p class="price-desc">Full team, all themes, priority everything.</p>
-        <ul class="price-features">
-          <li>Unlimited agents</li>
-          <li>All office themes</li>
-          <li>Priority task queue</li>
-          <li>Advanced analytics</li>
-          <li>Priority support</li>
+      
+      <div class="plan featured">
+        <div class="plan-badge">Most Popular</div>
+        <div class="plan-name">SpawnKit Pro</div>
+        <div class="plan-price"><span class="currency">€</span>29.99<span class="period"> / month</span></div>
+        <div class="plan-desc">Your personal AI assistant with dedicated server and complete autonomy.</div>
+        <ul class="plan-features">
+          <li>Dedicated Hetzner server (4GB RAM)</li>
+          <li>Custom AI personality</li>
+          <li>OpenClaw backend system</li>
+          <li>Medieval UI dashboard</li>
+          <li>Multi-channel access</li>
+          <li>24/7 uptime</li>
+          <li>EU data centers</li>
+          <li>Cancel anytime</li>
         </ul>
-        <a href="https://app.spawnkit.ai" class="price-btn primary" target="_blank">Start 14-day trial</a>
+        <button onclick="redirectToApp()" class="btn btn-primary" style="width:100%">Deploy Now →</button>
       </div>
     </div>
   </div>
 </section>
 
-<!-- Testimonials -->
-<section style="background:var(--surface)">
+<section class="cta">
   <div class="container">
-    <div class="section-header reveal">
-      <div class="section-label">What people say</div>
-      <h2 class="section-title">Real people, real results</h2>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px;max-width:900px;margin:0 auto">
-      <div class="reveal" style="background:var(--surface2);border-radius:var(--radius);padding:24px;border:1px solid rgba(0,0,0,.03)">
-        <p style="font-size:15px;color:var(--text2);line-height:1.6;font-style:italic;margin-bottom:12px">"I asked it to plan my week and it found time for the gym I'd been skipping for months."</p>
-        <div style="font-size:13px;color:var(--text3);font-weight:500">— Sarah, freelance designer</div>
-      </div>
-      <div class="reveal" style="background:var(--surface2);border-radius:var(--radius);padding:24px;border:1px solid rgba(0,0,0,.03)">
-        <p style="font-size:15px;color:var(--text2);line-height:1.6;font-style:italic;margin-bottom:12px">"My mom uses it to write emails and plan her garden. She says it's like having a helpful neighbor."</p>
-        <div style="font-size:13px;color:var(--text3);font-weight:500">— Marc, software engineer</div>
-      </div>
-      <div class="reveal" style="background:var(--surface2);border-radius:var(--radius);padding:24px;border:1px solid rgba(0,0,0,.03)">
-        <p style="font-size:15px;color:var(--text2);line-height:1.6;font-style:italic;margin-bottom:12px">"I run a small bakery. SpawnKit handles my social media and even suggested a seasonal menu that crushed it."</p>
-        <div style="font-size:13px;color:var(--text3);font-weight:500">— Léa, bakery owner</div>
-      </div>
-    </div>
+    <h2>Your AI assistant is waiting</h2>
+    <p>Deploy your personal OpenClaw instance in 90 seconds. No technical knowledge required.</p>
+    <button onclick="redirectToApp()" class="btn" style="background:#fff;color:var(--accent);font-size:1.1rem;padding:16px 32px">Get Started Now →</button>
   </div>
 </section>
 
-<section class="final-cta">
-  <div class="container reveal">
-    <h2 class="section-title">Your AI team is waiting.</h2>
-    <p class="section-desc" style="margin:12px auto 32px">Free forever. No credit card. Works in 60 seconds.</p>
-    <a href="https://app.spawnkit.ai" class="btn btn-primary" target="_blank">Start free — no credit card →</a>
+<footer class="footer">
+  <div class="container">
+    <div class="footer-links">
+      <a href="https://github.com/openclaw/spawnkit">GitHub</a>
+      <a href="https://discord.com/invite/clawd">Discord</a>
+      <a href="https://docs.openclaw.ai">Docs</a>
+    </div>
+    <p>© 2026 SpawnKit • Powered by OpenClaw</p>
   </div>
-</section>
-
-<footer>
-  <span>© 2026 SpawnKit</span>
-  <a href="https://github.com/openclaw/spawnkit">GitHub</a>
-  <a href="https://discord.com/invite/clawd">Discord</a>
-  <a href="https://docs.openclaw.ai">Docs</a>
 </footer>
 
 <script>
-// Smooth scroll
-const lenis=new Lenis({duration:1.2,smoothWheel:true});
-function raf(t){lenis.raf(t);requestAnimationFrame(raf)}requestAnimationFrame(raf);
-lenis.on('scroll',ScrollTrigger.update);
-gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);
+function redirectToApp() {
+    // Redirect to the app with proper tracking
+    console.log('Redirecting to SpawnKit deployment...');
+    window.location.href = 'https://app.spawnkit.ai';
+}
 
-// Page fade in
-gsap.to('body',{opacity:1,duration:.5});
-
-// Scroll reveals
-const obs=new IntersectionObserver(entries=>{
-  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target)}})
-},{threshold:.08,rootMargin:'0px 0px -30px 0px'});
-document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
-
-// Tab switching
-document.querySelectorAll('.usecase-tab').forEach(tab=>{
-  tab.addEventListener('click',()=>{
-    document.querySelectorAll('.usecase-tab').forEach(t=>t.classList.remove('active'));
-    tab.classList.add('active');
-    const cat=tab.dataset.cat;
-    document.querySelectorAll('.usecase-card').forEach(card=>{
-      const show=card.dataset.cat===cat;
-      card.style.display=show?'':'none';
-      if(show){card.classList.remove('visible');obs.observe(card)}
+// Add smooth scrolling for anchor links
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+            target.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
     });
-  });
 });
 </script>
+
 </body>
 </html>

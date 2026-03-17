@@ -694,3 +694,108 @@
             document.body.textContent = 'SpawnKit failed to load. Please refresh the page. Error: ' + (e.message || 'Unknown error');
         }
     })();
+
+// === SPAWNKIT CRITICAL FIXES PATCH ===
+(function() {
+    console.log('[CRITICAL PATCH] Applying agent switching and data consistency fixes...');
+    
+    // Fix #1: Enhanced agent click handling
+    function enhanceAgentSwitching() {
+        const teamContainer = document.getElementById('missionDeskTeam');
+        if (!teamContainer) {
+            setTimeout(enhanceAgentSwitching, 500);
+            return;
+        }
+        
+        // Override click handler with enhanced version
+        teamContainer.addEventListener('click', function(e) {
+            const agentTile = e.target.closest('.md-agent');
+            if (agentTile && agentTile.dataset.agentId) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                const agentId = agentTile.dataset.agentId;
+                console.log('[ENHANCED AGENT SWITCH] Selecting agent:', agentId);
+                
+                // Visual feedback
+                agentTile.style.transform = 'scale(0.98)';
+                agentTile.style.transition = 'transform 0.1s ease';
+                setTimeout(() => {
+                    agentTile.style.transform = '';
+                }, 150);
+                
+                // Call original handler if it exists
+                if (typeof window.handleAgentClick === 'function') {
+                    window.handleAgentClick(agentId);
+                } else {
+                    console.log('[ENHANCED] No handleAgentClick found - agent switch UI only');
+                }
+            }
+        }, true); // Use capture phase
+        
+        console.log('[ENHANCED] Agent switching handlers applied ✅');
+    }
+    
+    // Fix #2: Data mode clarity
+    function clarifyDataMode() {
+        const hasRealAgents = window._realAgents && window._realAgents.length > 0;
+        const hasToken = localStorage.getItem('spawnkit-token');
+        
+        let mode = 'demo';
+        if (hasRealAgents && hasToken) mode = 'production';
+        else if (hasToken) mode = 'connecting';
+        
+        // Store mode for consistency
+        localStorage.setItem('spawnkit-data-mode', mode);
+        
+        // Update demo banner if needed
+        const demoBanner = document.querySelector('#demo-mode-banner, [data-demo-banner]');
+        if (mode === 'demo' && !demoBanner) {
+            const banner = document.createElement('div');
+            banner.id = 'demo-mode-banner';
+            banner.style.cssText = `
+                position: fixed;
+                top: 60px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: linear-gradient(135deg, #FF9F0A, #FF6B35);
+                color: white;
+                padding: 6px 16px;
+                border-radius: 16px;
+                font-size: 11px;
+                font-weight: 600;
+                z-index: 9999;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            `;
+            banner.textContent = '🚀 Demo Mode - Full features preview';
+            document.body.appendChild(banner);
+        }
+        
+        console.log('[DATA MODE] Current mode:', mode, '✅');
+    }
+    
+    // Apply fixes when DOM is ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(enhanceAgentSwitching, 100);
+            setTimeout(clarifyDataMode, 200);
+        });
+    } else {
+        setTimeout(enhanceAgentSwitching, 100);
+        setTimeout(clarifyDataMode, 200);
+    }
+    
+    // Re-apply after team refreshes
+    const originalRefresh = window.refreshMissionDeskTeam;
+    if (originalRefresh) {
+        window.refreshMissionDeskTeam = function() {
+            originalRefresh.apply(this, arguments);
+            setTimeout(enhanceAgentSwitching, 100);
+            setTimeout(clarifyDataMode, 200);
+        };
+    }
+    
+    console.log('[CRITICAL PATCH] All fixes applied successfully ✅');
+})();
+// === END CRITICAL FIXES PATCH ===
+

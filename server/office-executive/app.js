@@ -640,6 +640,21 @@
         };
 
         document.querySelectorAll('.theme-card').forEach(function(card) {
+        // Fix theme card timing issue
+        setTimeout(function() {
+            document.querySelectorAll(".theme-card").forEach(function(card) {
+                if (!card._hasHandler) {
+                    card._hasHandler = true;
+                    card.addEventListener("click", function() {
+                        console.log("Theme card clicked:", card.dataset.theme);
+                        var theme = card.dataset.theme;
+                        if (theme === "medieval") {
+                            window.location.href = "/office-medieval/";
+                        }
+                    });
+                }
+            });
+        }, 1000);
             card.addEventListener('click', function() {
                 var theme = card.dataset.theme;
                 if (theme === 'executive') {

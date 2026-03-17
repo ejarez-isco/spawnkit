@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>
+      /* Option A: Hide everything until auth resolves. Prevents overlay chaos. */
+      body.sk-auth-pending { visibility: hidden; }
+      
+      
+      body.sk-auth-pending .dw-overlay,
+      body.sk-auth-pending #sk-auth-overlay,
+      body.sk-auth-pending .sk-ob-overlay,
+      body.sk-auth-pending #sk-version { visibility: visible; }
+      /* Legacy Office Grid decommissioned — elements removed from DOM */
+    .cron-overlay.open { z-index: 10001 !important; }
+    
+    /* ── Typing dots animation ── */
+    .typing-dots {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 0;
+    }
+    .typing-dots span {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--exec-blue, #0a84ff);
+        opacity: 0.4;
+        animation: typingBounce 1.4s infinite ease-in-out both;
+    }
+    .typing-dots span:nth-child(1) { animation-delay: 0s; }
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typingBounce {
+        0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+        40% { transform: scale(1); opacity: 1; }
+    }
+
+    </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="description" content="SpawnKit — AI team management dashboard. Build, deploy, and orchestrate AI agents.">
+    <link rel="icon" type="image/svg+xml" href="/favicon.ico">
+    <link rel="manifest" href="/manifest.json">
+    <base href="/office-executive/">
+    <title>SpawnKit — Executive Office</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=20260307">
+    <link rel="stylesheet" href="mission-desk.css?v=20260307b">
+    <link rel="stylesheet" href="../responsive.css">
+    <script>
+    // Global error tracking
+    window.addEventListener('error', function(e) {
+      console.error('[GLOBAL ERROR]', e.filename + ':' + e.lineno, e.message);
+    });
+    window.addEventListener('unhandledrejection', function(e) {
+      console.error('[UNHANDLED PROMISE]', e.reason);
+    });
+    // Log all fetch calls
+    (function() {
+      var origFetch = window.fetch;
+      window.fetch = function(url, opts) {
+        var method = (opts && opts.method) || 'GET';
+        console.log('[fetch]', method, typeof url === 'string' ? url : url.url);
+        return origFetch.apply(this, arguments).then(function(resp) {
+          if (!resp.ok) console.warn('[fetch]', resp.status, typeof url === 'string' ? url : url.url);
+          return resp;
+        }).catch(function(err) {
+          console.error('[fetch FAIL]', typeof url === 'string' ? url : url.url, err.message);
+          throw err;
+        });
+      };
+    })();
+    </script>
+</head>
+<body class="sk-auth-pending">
+
+    <!-- ═══ Onboarding Wizard ═══ -->
+    <dialog id="onboardingWizard" aria-modal="true" aria-label="Welcome to SpawnKit">
+      <div class="ob-inner">
+        <div class="ob-dots" aria-label="Step indicator">
+          <span class="ob-dot ob-dot-active" id="obDot0"></span>
+          <span class="ob-dot" id="obDot1"></span>
+          <span class="ob-dot" id="obDot2"></span>
+        </div>
+
+        <!-- Step 1: Welcome -->
+        <div class="ob-step" id="obStep0">
+          <div class="ob-icon">🏢</div>
+          <h2 class="ob-title">Welcome to Your AI Office</h2>
+          <p class="ob-desc">SpawnKit gives you a visual command center for your AI team. Think of it like a virtual office where AI agents work for you.</p>
+          <div class="ob-actions ob-actions-right">
+            <button class="ob-btn ob-btn-primary" id="obNext0">Get Started →</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Connect -->
+        <div class="ob-step ob-step-hidden" id="obStep1">
+          <div class="ob-icon">🔗</div>
+          <h2 class="ob-title">Connect Your AI</h2>
+          <p class="ob-desc">Your agents need an AI brain to think. Pick a provider and sign in — it only takes a few seconds.</p>
+
+          <div class="ob-provider-cards">
+            <button class="ob-provider-card" id="obConnectClaude" onclick="window.open('https://console.anthropic.com/login', '_blank')">
+              <div class="ob-provider-icon">🟣</div>
+              <div class="ob-provider-info">
+                <strong>Claude (Anthropic)</strong>
+                <span>Best for reasoning & writing</span>
+              </div>
+              <span class="ob-provider-arrow">→</span>
+            </button>
+            <button class="ob-provider-card" id="obConnectOpenAI" onclick="window.open('https://platform.openai.com/login', '_blank')">
+              <div class="ob-provider-icon">🟢</div>
+              <div class="ob-provider-info">
+                <strong>GPT (OpenAI)</strong>
+                <span>Best for code & general tasks</span>
+              </div>
+              <span class="ob-provider-arrow">→</span>
+            </button>
+          </div>
+
+          <p class="ob-hint" style="margin-top:16px;text-align:center;color:#888;font-size:12px;">You'll sign in with your existing account. No API keys needed — we handle the connection securely.</p>
+
+          <div class="ob-actions ob-actions-split" style="margin-top:20px;">
+            <button class="ob-btn ob-btn-secondary" id="obBack1">← Back</button>
+            <button class="ob-btn ob-btn-primary" id="obNext1">Continue →</button>
+          </div>
+        </div>
+
+        <!-- Step 3: All Set -->
+        <div class="ob-step ob-step-hidden" id="obStep2">
+          <div class="ob-icon">✅</div>
+          <h2 class="ob-title">You're All Set!</h2>
+          <p class="ob-desc">Your AI office is ready. Here's what you can do:</p>
+          <ul class="ob-feature-list">
+            <li><span>💬</span><span><strong>Chat</strong> — Talk to your CEO agent in real-time</span></li>
+            <li><span>📅</span><span><strong>Crons</strong> — See your scheduled tasks</span></li>
+            <li><span>🧠</span><span><strong>Memory</strong> — Your agent's long-term knowledge</span></li>
+            <li><span>🎯</span><span><strong>Missions</strong> — Assign tasks to your team</span></li>
+          </ul>
+          <div class="ob-actions ob-actions-right">
+            <button class="ob-btn ob-btn-primary" id="obEnter">Enter Your Office →</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- ═══ Ambient Background ═══ -->
+    <div class="exec-backdrop" aria-hidden="true"></div>
+    <div class="exec-particles" aria-hidden="true">
+        <div class="exec-particle"></div>
+        <div class="exec-particle"></div>
+        <div class="exec-particle"></div>
+    </div>
+
+    <!-- ═══ SVG Avatar Definitions (hidden, referenced by use) ═══ -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+        <defs>
+            <!-- ── CEO Agent Avatar ── -->
+            <symbol id="avatar-ceo" viewBox="0 0 48 48">
+                <circle cx="24" cy="24" r="24" fill="#007AFF"/>
+                <circle cx="24" cy="20" r="10" fill="#F5D6B8"/>
+                <path d="M14 42c0-8 4.5-14 10-14s10 6 10 14" fill="#1C1C1E"/>
+                <!-- Hair -->
+                <path d="M14 17c0-6 4.5-11 10-11s10 5 10 11c0 1-.2 2-.5 2.8-.8-4-4.5-7-9.5-7s-8.7 3-9.5 7c-.3-.8-.5-1.8-.5-2.8z" fill="#3A3A3C"/>
+                <!-- Glasses -->
+                <rect x="15.5" y="17.5" width="7" height="5.5" rx="2.5" fill="none" stroke="#1C1C1E" stroke-width="1.5"/>
+                <rect x="25.5" y="17.5" width="7" height="5.5" rx="2.5" fill="none" stroke="#1C1C1E" stroke-width="1.5"/>
+                <line x1="22.5" y1="20" x2="25.5" y2="20" stroke="#1C1C1E" stroke-width="1.2"/>
+                <!-- Eyes behind glasses -->
+                <circle cx="19" cy="20.2" r="1.2" fill="#1C1C1E"/>
+                <circle cx="29" cy="20.2" r="1.2" fill="#1C1C1E"/>
+                <!-- Smile -->
+                <path d="M20 24.5c0 0 2 2.5 4 2.5s4-2.5 4-2.5" fill="none" stroke="#C4856A" stroke-width="1" stroke-linecap="round"/>
+            </symbol>
+
+            <!-- ── Atlas: Professional / Organized (neat hair, tie) ── -->
+            <symbol id="avatar-atlas" viewBox="0 0 48 48">
+                <circle cx="24" cy="24" r="24" fill="#BF5AF2"/>
+                <circle cx="24" cy="20" r="10" fill="#E8C9A0"/>
+                <path d="M14 42c0-8 4.5-14 10-14s10 6 10 14" fill="#4A3668"/>
+                <!-- Tie -->
+                <polygon points="24,29 22,34 24,36 26,34" fill="#9B59B6"/>
+                <!-- Neat side-parted hair -->
+                <path d="M14 17c0-6 4.5-11 10-11s10 5 10 11v1c0-5-3.5-9-7-9-2 0-3.5.8-4.5 2C21 9.5 19 10 17 12c-1.5 1.5-2.5 3-3 5z" fill="#2C1810"/>
+                <!-- Eyes -->
+                <ellipse cx="19.5" cy="19.5" rx="1.3" ry="1.5" fill="#1C1C1E"/>
+                <ellipse cx="28.5" cy="19.5" rx="1.3" ry="1.5" fill="#1C1C1E"/>
+                <!-- Subtle smile -->
+                <path d="M21 24c0 0 1.5 2 3 2s3-2 3-2" fill="none" stroke="#B5896E" stroke-width="1" stroke-linecap="round"/>
+            </symbol>
+
+            <!-- ── Forge: Engineer with hard hat ── -->
+            <symbol id="avatar-forge" viewBox="0 0 48 48">
+                <circle cx="24" cy="24" r="24" fill="#FF9F0A"/>
+                <circle cx="24" cy="21" r="10" fill="#D4A87A"/>
+                <path d="M14 42c0-8 4.5-14 10-14s10 6 10 14" fill="#5C3D1E"/>
+                <!-- Hard hat -->
+                <path d="M12 17h24v2c0 1-1 2-2 2H14c-1 0-2-1-2-2v-2z" fill="#FFD60A"/>
+                <path d="M14 17c0-5 4.5-9 10-9s10 4 10 9H14z" fill="#FFD60A"/>
+                <rect x="12" y="16.5" width="24" height="2" rx="1" fill="#E8B800"/>
+                <!-- Hat stripe -->
+                <rect x="14" y="12" width="20" height="1.5" rx="0.75" fill="#E8B800"/>
+                <!-- Eyes — determined -->
+                <rect x="18" y="19" width="3" height="2" rx="1" fill="#1C1C1E"/>
+                <rect x="27" y="19" width="3" height="2" rx="1" fill="#1C1C1E"/>
+                <!-- Confident grin -->
+                <path d="M20 25c0 0 2 2 4 2s4-2 4-2" fill="none" stroke="#A07050" stroke-width="1.2" stroke-linecap="round"/>
+            </symbol>
+
+            <!-- ── Hunter: Sharp / Aggressive (angular features, sharp eyes) ── -->
+            <symbol id="avatar-hunter" viewBox="0 0 48 48">
+                <circle cx="24" cy="24" r="24" fill="#FF453A"/>
+                <circle cx="24" cy="20" r="10" fill="#E8C9A0"/>
+                <path d="M14 42c0-8 4.5-14 10-14s10 6 10 14" fill="#1C1C1E"/>
+                <!-- Spiky/angular hair -->
+                <path d="M14 16l3-8 4 5 3-6 3 4 4-5 3 7 2-3v6c0-6-4-11-10-11S14 10 14 16z" fill="#8B0000"/>
+                <!-- Sharp eyes — angled brows -->
+                <line x1="16" y1="17" x2="21" y2="18.5" stroke="#1C1C1E" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="32" y1="17" x2="27" y2="18.5" stroke="#1C1C1E" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="19" cy="20" r="1.4" fill="#1C1C1E"/>
+                <circle cx="29" cy="20" r="1.4" fill="#1C1C1E"/>
+                <!-- Smirk -->
+                <path d="M21 24.5c0 0 1 1.5 3 1.5 3 0 4-2.5 4-2.5" fill="none" stroke="#B5896E" stroke-width="1" stroke-linecap="round"/>
+            </symbol>
+
+            <!-- ── Echo: Creative / Artistic (colorful, beret/headband) ── -->
+            <symbol id="avatar-echo" viewBox="0 0 48 48">
+                <circle cx="24" cy="24" r="24" fill="#0A84FF"/>
+                <circle cx="24" cy="21" r="10" fill="#F0D5B8"/>
+                <path d="M14 42c0-8 4.5-14 10-14s10 6 10 14" fill="#2A6CB5"/>
+                <!-- Wavy/creative hair -->
+                <path d="M14 18c0-6 4.5-11 10-11s10 5 10 11c-1-3-4-6-7-6-1.5 0-3 .5-4 1.5C22 12 20 11 17.5 12 15.5 13 14.5 15 14 18z" fill="#5B3A8C"/>
+                <!-- Beret/headband -->
+                <path d="M13 15c2-3 6-5 11-5s9 2 11 5" fill="none" stroke="#FF6B9D" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="32" cy="13" r="2" fill="#FF6B9D"/>
+                <!-- Expressive eyes -->
+                <ellipse cx="19.5" cy="20" rx="1.5" ry="1.8" fill="#1C1C1E"/>
+                <ellipse cx="28.5" cy="20" rx="1.5" ry="1.8" fill="#1C1C1E"/>
+                <!-- Eye sparkles -->
+                <circle cx="20.2" cy="19.2" r="0.6" fill="white"/>
+                <circle cx="29.2" cy="19.2" r="0.6" fill="white"/>
+                <!-- Happy smile -->
+                <path d="M20 25c0 0 2 3 4 3s4-3 4-3" fill="none" stroke="#C4856A" stroke-width="1" stroke-linecap="round"/>
+            </symbol>
+
+            <!-- ── Sentinel: Vigilant Guard (helmet visor, alert eyes) ── -->
+            <symbol id="avatar-sentinel" viewBox="0 0 48 48">
+                <circle cx="24" cy="24" r="24" fill="#30D158"/>
+                <circle cx="24" cy="21" r="10" fill="#D4B896"/>
+                <path d="M14 42c0-8 4.5-14 10-14s10 6 10 14" fill="#1B3A1B"/>
+                <!-- Guard helmet / visor -->
+                <path d="M13 18c0-7 5-12 11-12s11 5 11 12H13z" fill="#2D5A2D"/>
+                <path d="M13 18h22v2c0 1-1 1.5-2 1.5H15c-1 0-2-.5-2-1.5v-2z" fill="#1B3A1B"/>
+                <!-- Visor slit with glowing eyes -->
+                <rect x="15" y="18" width="18" height="3.5" rx="1.5" fill="#0A1A0A" opacity="0.8"/>
+                <!-- Alert scanning eyes -->
+                <circle cx="20" cy="19.8" r="1.5" fill="#30D158"/>
+                <circle cx="20" cy="19.8" r="0.7" fill="#FFFFFF"/>
+                <circle cx="28" cy="19.8" r="1.5" fill="#30D158"/>
+                <circle cx="28" cy="19.8" r="0.7" fill="#FFFFFF"/>
+                <!-- Stoic line mouth -->
+                <line x1="21" y1="26" x2="27" y2="26" stroke="#A07050" stroke-width="1.2" stroke-linecap="round"/>
+            </symbol>
+        </defs>
+    </svg>
+
+    <!-- ═══ Main Container ═══ -->
+    <div class="exec-container">
+        <!-- ═══ Mission Desk (static HTML) ═══ -->
+        <div class="md-root">
+          <div id="missionDesk" class="md-landing">
+            <!-- Header -->
+            <div class="md-page-header">
+              <div class="md-header-left">
+                <div class="md-logo">SpawnKit</div>
+                <div class="md-badge">Beta</div>
+              </div>
+              <div class="md-header-right">
+                <button class="md-chat-resume-btn" id="mdChatResumeBtn" style="display:none" aria-label="Resume chat">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  <span class="md-chat-resume-preview" id="mdChatResumePreview">Continue chat</span>
+                </button>
+                <button class="md-user-menu" id="mdUserMenu" aria-label="User menu">
+                  <div class="md-user-avatar" id="mdUserAvatar"></div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Hero -->
+            <div class="md-hero">
+              <h1 id="heroTitle">Hello! Your assistant is ready ✨</h1>
+              <p id="heroSubtitle">Ask me anything, or pick a quick action below.</p>
+            </div>
+
+            <!-- Connect Banner (hidden by default) -->
+            <div id="mdConnectBanner" class="md-connect-banner" style="display:none">
+              <div class="md-connect-info">
+                <div class="md-connect-title">🔌 Connect your OpenClaw instance</div>
+                <div class="md-connect-desc">Chat, live data, and agent operations require a connected OpenClaw gateway. <a href="https://docs.openclaw.ai" target="_blank">Learn more →</a></div>
+              </div>
+              <button class="md-connect-btn" id="mdConnectBtn">Connect</button>
+            </div>
+
+            <!-- Input Bar -->
+            <div class="md-input-bar" id="missionDeskInputBar">
+              <input type="text" id="missionDeskInput" placeholder="Type a message or ask a question..." autocomplete="off" spellcheck="false" />
+              <button class="md-send-btn" id="missionDeskSend" aria-label="Send">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+
+            <!-- Suggestion Chips -->
+            <div class="md-suggestions" id="missionDeskSuggestions">
+              <button class="md-chip" data-prompt="What's the weather like today?">☀️ Today's weather</button>
+              <button class="md-chip" data-prompt="Give me a summary of today's top news">📰 Today's news</button>
+              <button class="md-chip" data-prompt="Remind me tomorrow at 9am to check my emails">⏰ Set a reminder</button>
+              <button class="md-chip" data-prompt="What can you help me with?">💡 What can you do?</button>
+            </div>
+
+            <!-- Team -->
+            <div class="md-section-label">Your Team</div>
+            <div class="md-team" id="missionDeskTeam"></div>
+
+            <!-- Today's Tasks -->
+            <div class="md-section-label" style="display:flex;align-items:center;justify-content:space-between;">
+              <span>Today's Tasks</span>
+              <button id="mdAddTaskBtn" style="background:none;border:none;color:var(--exec-blue);font-size:12px;font-weight:600;cursor:pointer;">+ Add Task</button>
+            </div>
+            <div class="md-tasks" id="missionDeskTasks" style="margin-bottom:24px;">
+              <div style="padding:16px;text-align:center;color:var(--text-secondary);font-size:13px;background:var(--bg-secondary);border:1px solid var(--border-subtle);border-radius:12px;">
+                Loading tasks...
+              </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="md-section-label">Quick Actions</div>
+            <div class="md-actions" id="missionDeskActions">
+              <button class="md-action" data-action="missions"><span class="md-action-icon">🎯</span><span class="md-action-label">Missions</span><span class="md-action-hint">Give a task to your AI</span></button>
+              <button class="md-action" data-action="briefing"><span class="md-action-icon">📋</span><span class="md-action-label">Daily Briefing</span><span class="md-action-hint">Weather, news & tasks</span></button>
+              <button class="md-action" data-action="boardroom"><span class="md-action-icon">🧠</span><span class="md-action-label">Brainstorm</span><span class="md-action-hint">Think through ideas together</span></button>
+              <button class="md-action" data-action="skills"><span class="md-action-icon">⚡</span><span class="md-action-label">Skills</span><span class="md-action-hint">Add new abilities</span></button>
+              <button class="md-action" data-action="schedule"><span class="md-action-icon">📅</span><span class="md-action-label">Scheduled Tasks</span><span class="md-action-hint">Recurring automations</span></button>
+              <button class="md-action" data-action="communications"><span class="md-action-icon">📬</span><span class="md-action-label">Communications</span><span class="md-action-hint">Connect Telegram, WhatsApp…</span></button>
+            </div>
+
+            <!-- Channels -->
+            <div class="md-section-label">Connect Anywhere</div>
+            <div class="md-channels" id="missionDeskChannels">
+              <button class="md-channel" title="Telegram" data-connected="1"><span class="md-channel-icon">✈️</span><span class="md-channel-name">Telegram</span><span class="md-channel-status md-channel-on">Connected</span></button>
+              <button class="md-channel" title="WhatsApp" data-connected="1"><span class="md-channel-icon">💬</span><span class="md-channel-name">WhatsApp</span><span class="md-channel-status md-channel-on">Connected</span></button>
+              <button class="md-channel" title="Signal"><span class="md-channel-icon">🔒</span><span class="md-channel-name">Signal</span><span class="md-channel-status md-channel-off">Available</span></button>
+              <button class="md-channel" title="Discord"><span class="md-channel-icon">🎮</span><span class="md-channel-name">Discord</span><span class="md-channel-status md-channel-off">Available</span></button>
+              <button class="md-channel" title="iMessage"><span class="md-channel-icon">🍎</span><span class="md-channel-name">iMessage</span><span class="md-channel-status md-channel-off">Available</span></button>
+              <button class="md-channel" title="Slack"><span class="md-channel-icon">📡</span><span class="md-channel-name">Slack</span><span class="md-channel-status md-channel-off">Available</span></button>
+            </div>
+          </div>
+
+          <!-- Chat View -->
+          <div id="chatExpanded">
+            <div class="md-chat-header">
+              <button class="md-back-btn" id="chatBackBtn" aria-label="Back to Mission Desk">←</button>
+              <div class="md-chat-title">Mission Chat</div>
+              <div class="md-chat-header-spacer"></div>
+              <div class="md-chat-status" id="chatStatusDot">
+                <span class="md-agent-status md-agent-status--active md-status-dot"></span>
+                <span class="md-connected-label">Connected</span>
+              </div>
+            </div>
+            <div class="md-chat-thread" id="mdChatThread"></div>
+            <div class="md-agent-bar" id="chatAgentBar"></div>
+            <div class="md-chat-input-bar">
+              <input type="text" id="mdChatInput" placeholder="Follow up..." autocomplete="off" spellcheck="false" />
+              <button class="md-send-btn" id="mdChatSend" aria-label="Send">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Panel System -->
+          <div id="mdPanelContainer">
+            <div class="md-panel-backdrop" id="mdPanelBackdrop"></div>
+            <div class="md-panel" id="mdPanel">
+              <div class="md-panel-handle"></div>
+              <div class="md-panel-header">
+                <h3 id="mdPanelTitle"></h3>
+                <button class="md-panel-close" id="mdPanelClose">×</button>
+              </div>
+              <div class="md-panel-body" id="mdPanelBody"></div>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- View Toggle removed: Mission Desk is the primary view -->
+
+        <!-- Office Grid decommissioned: Mission Desk is the primary view -->
+        <div id="gridView" style="display:none!important">
+
+            <!-- ── CEO Room ────────────────────────────── -->
+            <button class="exec-room exec-room--ceo" aria-label="CEO Office — ApoMac" data-agent="ceo">
+                <span class="exec-room-label">CEO Office</span>
+                <div class="ceo-content">
+                    <div class="agent-avatar agent-avatar--lg" aria-hidden="true">
+                        <svg><use href="#avatar-ceo"/></svg>
+                        <span class="agent-status-dot agent-status-dot--active" aria-label="Active"></span>
+                    </div>
+                    <div class="ceo-info">
+                        <span class="agent-name">👑 ApoMac</span>
+                        <span class="agent-role">Chief Executive Officer</span>
+                        <span style="font-size:9px;font-weight:700;color:#FFD60A;text-transform:uppercase;letter-spacing:0.8px;">Team Lead · Always Active</span>
+                    </div>
+                </div>
+                <!-- Buttons removed: Inbox → Mission Control Chat, Orchestration → dispersed to Settings/Mission Control -->
+
+                <!-- CEO Detail (hidden by default) -->
+                <div class="agent-detail" id="detail-ceo">
+                    <div class="agent-detail-row">
+                        <span class="agent-detail-label">Status</span>
+                        <span class="agent-detail-value">🟢 Active</span>
+                    </div>
+                    <div class="agent-detail-row">
+                        <span class="agent-detail-label">Current Task</span>
+                        <span class="agent-detail-value">Reviewing team roadmap</span>
+                    </div>
+                    <div class="agent-detail-row">
+                        <span class="agent-detail-label">Tasks Today</span>
+                        <span class="agent-detail-value">12</span>
+                    </div>
+                    <div class="agent-detail-row">
+                        <span class="agent-detail-label">Uptime</span>
+                        <span class="agent-detail-value">4h 23m</span>
+                    </div>
+                </div>
+            </button>
+
+            <!-- ── Atlas Room ──────────────────────────── -->
+            <button class="exec-room exec-room--atlas" aria-label="Atlas — COO" data-agent="atlas">
+                <span class="exec-room-label">Atlas</span>
+                <div class="agent-avatar" aria-hidden="true">
+                    <svg><use href="#avatar-atlas"/></svg>
+                    <span class="agent-status-dot agent-status-dot--active" aria-label="Active"></span>
+                </div>
+                <span class="agent-name">Atlas</span>
+                <span class="agent-role">COO</span>
+                <div class="agent-detail" id="detail-atlas">
+                    <div class="agent-detail-row">
+                        <span class="agent-detail-label">Status</span>
+                        <span class="agent-detail-value">🟢 Active</span>
+                    </div>
+                    <div class="agent-detail-row">
+                        <span class="agent-detail-label">Current Task</span>
+                        <span class="agent-detail-value">Coordinating workflows</span>
+                    </div>
+                    <div class="agent-detail-row">
+                        <span class="agent-detail-label">Tasks Today</span>
+                        <span class="agent-detail-value">8</span>
+                    </div>
+                </div>
+            </button>
+
+            <!-- ── Forge Room ──────────────────────────── -->
+            <button class="exec-room exec-room--forge" aria-label="Forge — CTO" data-agent="forge">
+                <span class="exec-room-label">Forge</span>
+                <div class="agent-avatar" aria-hidden="true">
+                    <svg><use href="#avatar-forge"/></svg>
+                    <span class="agent-status-dot agent-status-dot--busy" aria-label="Busy"></span>
+                </div>
+                <span class="agent-name">Forge</span>
+                <span class="agent-role">CTO</span>
+                <div class="agent-detail" id="detail-forge">
+                    <div class="agent-detail-row">
+                        <span class="agent-detail-label">Status</span>
+                        <span class="agent-detail-value">🟡 Building</span>
+                    </div>
+                    <div class="agent-detail-row">
+                        <span class="agent-detail-label">Current Task</span>
+                        <span class="agent-detail-value">Executive theme build</span>
+                    </div>
+                    <div class="agent-detail-row">
+                        <span class="agent-detail-label">Tasks Today</span>
+                        <span class="agent-detail-value">5</span>
+                    </div>
+                </div>
+            </button>
+
+            <!-- ── Hunter Room ─────────────────────────── -->
+            <button class="exec-room exec-room--hunter" aria-label="Hunter — CRO" data-agent="hunter">
+                <span class="exec-room-label">Hunter</span>
+                <div class="agent-avatar" aria-hidden="true">
+                    <svg><use href="#avatar-hunter"/></svg>
+                    <span class="agent-status-dot agent-status-dot--active" aria-label="Active"></span>
+                </div>
+                <span class="agent-name">Hunter</span>
+                <span class="agent-role">CRO</span>
+                <div class="agent-detail" id="detail-hunter">
+                    <div class="agent-detail-row">
+                        <span class="agent-detail-label">Status</span>
+                        <span class="agent-detail-value">🟢 Active</span>
+                    </div>
+                    <div class="agent-detail-row">
+                        <span class="agent-detail-label">Current Task</span>
+                        <span class="agent-detail-value">Prospecting leads</span>
+                    </div>
+                    <div class="agent-detail-row">
+                        <span class="agent-detail-label">Tasks Today</span>
+                        <span class="agent-detail-value">14</span>
+                    </div>
+                </div>
+            </button>
+
+            <!-- ── Echo Room ───────────────────────────── -->
+            <button class="exec-room exec-room--echo" aria-label="Echo — CMO" data-agent="echo">
+                <span class="exec-room-label">Echo</span>
+                <div class="agent-avatar" aria-hidden="true">
+                    <svg><use href="#avatar-echo"/></svg>
+                    <span class="agent-status-dot agent-status-dot--idle" aria-label="Idle"></span>
+                </div>
+                <span class="agent-name">Echo</span>
+                <span class="agent-role">CMO</span>
+                <div class="agent-detail" id="detail-echo">
+                    <div class="agent-detail-row">
+                        <span class="agent-detail-label">Status</span>
+                        <span class="agent-detail-value">⚪ Idle</span>
+                    </div>
+                    <div class="agent-detail-row">
+                        <span class="agent-detail-label">Current Task</span>
+                        <span class="agent-detail-value">Awaiting assignments</span>
+                    </div>
+                    <div class="agent-detail-row">
+                        <span class="agent-detail-label">Tasks Today</span>
+                        <span class="agent-detail-value">3</span>
+                    </div>
+                </div>
+            </button>
+
+            <!-- ── Meeting Room / Boardroom ────────────── -->
+            <button class="exec-room exec-room--meeting" aria-label="Active Boardroom — Click to view meetings" data-room="meeting">
+                <span class="exec-room-label">Boardroom</span>
+                <div class="meeting-status">
+                    <span class="meeting-icon" aria-hidden="true">🏛️</span>
+                    <span class="meeting-label">Active Meetings</span>
+                    <span class="meeting-count" id="meetingCount">2</span>
+                </div>
+                <div class="meeting-preview" id="meetingPreview">
+                    <div class="meeting-active" style="color:var(--text-tertiary);font-size:11px;">Loading...</div>
+                </div>
+            </button>
+
+            <!-- ── Sentinel Room ───────────────────────── -->
+            <button class="exec-room exec-room--sentinel" aria-label="Sentinel — QA & Security" data-agent="sentinel">
+                <span class="exec-room-label">Sentinel</span>
+                <div class="agent-avatar" aria-hidden="true">
+                    <svg><use href="#avatar-sentinel"/></svg>
+                    <span class="agent-status-dot agent-status-dot--active" aria-label="Active"></span>
+                </div>
+                <span class="agent-name">Sentinel</span>
+                <span class="agent-role">QA & Security</span>
+                <div class="agent-detail" id="detail-sentinel">
+                    <div class="agent-detail-row">
+                        <span class="agent-detail-label">Status</span>
+                        <span class="agent-detail-value">🟢 Active</span>
+                    </div>
+                    <div class="agent-detail-row">
+                        <span class="agent-detail-label">Current Task</span>
+                        <span class="agent-detail-value">Monitoring systems</span>
+                    </div>
+                    <div class="agent-detail-row">
+                        <span class="agent-detail-label">Tasks Today</span>
+                        <span class="agent-detail-value">7</span>
+                    </div>
+                </div>
+            </button>
+
+        </div>
+        <!-- /exec-floor -->
+
+        <!-- Org Chart decommissioned -->
+        <div id="hierarchyView" style="display:none!important"></div>
+
+        <!-- ═══ Status Bar (Bottom) ═══ -->
+        <!-- Legacy statusbar decommissioned. Hidden stubs preserve IDs for JS compatibility -->
+        <div style="display:none!important">
+            <button id="missionsBtn"></button>
+            <button id="cronBtn"></button>
+            <button id="memoryBtn"></button>
+            <button id="chatBtn"></button>
+            <button id="settingsBtn"></button>
+            <button id="remoteBtn"></button>
+            <button id="themesBtn"></button>
+            <button id="addAgentBtn"></button>
+            <input id="commandInput" />
+            <span id="statusAgentCount"></span>
+            <span id="statusSystem"></span>
+        </div>
+
+    </div>
+    <!-- /exec-container -->
+
+    <!-- ═══ CEO Communications Hub (was Mailbox) ═══ -->
+    <div class="mailbox-overlay" id="mailboxOverlay" role="dialog" aria-modal="true" aria-label="CEO Communications" aria-hidden="true">
+        <div class="mailbox-backdrop" id="mailboxBackdrop"></div>
+        <div class="mailbox-panel">
+            <div class="mailbox-header">
+                <div class="mailbox-title">
+                    <span aria-hidden="true">📬</span>
+                    CEO Communications
+                </div>
+                <button class="mailbox-close" id="mailboxClose" aria-label="Close communications">×</button>
+            </div>
+            
+            <!-- Communication Tabs -->
+            <div class="comm-tabs">
+                <button class="comm-tab active" id="chatTab" data-tab="chat">
+                    <span class="comm-tab-icon" aria-hidden="true">💬</span>
+                    <span>Chat</span>
+                </button>
+                <button class="comm-tab" id="messagesTab" data-tab="messages">
+                    <span class="comm-tab-icon" aria-hidden="true">📩</span>
+                    <span>Messages</span>
+                </button>
+                <button class="comm-tab" id="activityTab" data-tab="activity">
+                    <span class="comm-tab-icon" aria-hidden="true">🔔</span>
+                    <span>Activity</span>
+                </button>
+            </div>
+
+            <!-- Chat Tab Content -->
+            <div class="comm-tab-content active" id="chatTabContent">
+                <!-- Target Selector Bar -->
+                <div class="chat-target-bar">
+                    <div class="chat-target-selector">
+                        <label for="chatTargetSelect" class="chat-target-label">Target:</label>
+                        <select id="chatTargetSelect" class="chat-target-select">
+                            <option value="">Loading targets...</option>
+                        </select>
+                        <div class="chat-current-target" id="chatCurrentTarget">
+                            <span class="target-icon">🎯</span>
+                            <span class="target-name">Main HQ</span>
+                        </div>
+                    </div>
+                    <button class="chat-history-btn" id="chatHistoryBtn" aria-label="View unified history">
+                        <span class="history-icon">📋</span>
+                        <span>History</span>
+                    </button>
+                </div>
+                
+                <div class="chat-tab-messages" id="chatTabMessages">
+                    <div class="chat-tab-empty" id="chatTabEmpty">No messages yet. Send a message to the target.</div>
+                </div>
+                <div class="chat-tab-input-bar">
+                    <input class="chat-tab-input" id="chatTabInput" type="text" placeholder="Send a message..." autocomplete="off" spellcheck="false" />
+                    <button class="chat-tab-send" id="chatTabSend" aria-label="Send">↑</button>
+                </div>
+            </div>
+
+            <!-- Messages Tab Content -->
+            <div class="comm-tab-content" id="messagesTabContent">
+                <div class="mailbox-messages" id="mailboxMessages">
+                    <!-- Messages populated by JS -->
+                </div>
+            </div>
+
+            <!-- Activity Tab Content -->
+            <div class="comm-tab-content" id="activityTabContent">
+                <div class="activity-tab-content" id="activityFeedList">
+                    <div class="activity-item">
+                        <span class="activity-icon">⏳</span>
+                        <div class="activity-content">
+                            <div class="activity-text">Loading activity…</div>
+                            <div class="activity-time"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ Agent TODO Panel ═══ -->
+    <div class="todo-overlay" id="todoOverlay" role="dialog" aria-modal="true" aria-labelledby="todoTitle" aria-hidden="true">
+        <div class="todo-backdrop" id="todoBackdrop"></div>
+        <div class="todo-panel">
+            <div class="todo-header">
+                <div class="todo-agent-info" id="todoAgentInfo">
+                    <div class="todo-agent-avatar" id="todoAvatar">
+                        <!-- Avatar populated by JS -->
+                    </div>
+                    <div class="todo-agent-details">
+                        <div class="todo-agent-name" id="todoName">Agent Name</div>
+                        <div class="todo-agent-role" id="todoRole">Agent Role</div>
+                    </div>
+                </div>
+                <button class="todo-close" id="todoClose" aria-label="Close TODO panel">×</button>
+            </div>
+            <div class="todo-content" id="todoContent">
+                <!-- Content populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ Meeting Room Panel ═══ -->
+    <div class="meeting-overlay" id="meetingOverlay" role="dialog" aria-modal="true" aria-labelledby="meetingTitle" aria-hidden="true">
+        <div class="meeting-backdrop" id="meetingBackdrop"></div>
+        <div class="meeting-panel">
+            <div class="meeting-header" style="padding:16px 24px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;gap:12px;">
+                <button class="meeting-close" id="meetingClose" aria-label="Close meeting panel" style="background:var(--bg-tertiary);border:1px solid var(--border-subtle);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:var(--text-secondary);">←</button>
+                <div class="meeting-title" id="meetingTitle" style="flex:1;font-size:18px;font-weight:700;">
+                    <span aria-hidden="true">🏛️</span>
+                    Executive Boardroom
+                </div>
+            </div>
+            <div class="meeting-content" id="meetingContent" style="flex:1;overflow-y:auto;padding:24px;max-width:900px;margin:0 auto;width:100%;">
+                <!-- Content populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ Agent Detail Panel (Feature 1) ═══ -->
+    <div class="detail-overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-label="Agent Details" aria-hidden="true">
+        <div class="detail-backdrop" id="detailBackdrop"></div>
+        <div class="detail-panel">
+            <div class="detail-hero">
+                <div class="detail-hero-avatar" id="detailAvatar">
+                    <div class="detail-hero-status" id="detailStatusDot"></div>
+                </div>
+                <div class="detail-hero-info">
+                    <div class="detail-hero-name" id="detailName">Agent</div>
+                    <div class="detail-hero-role" id="detailRole">Role</div>
+                    <div class="detail-hero-task" id="detailTask">—</div>
+                </div>
+                <button class="detail-close" id="detailClose" aria-label="Close">×</button>
+            </div>
+            <div class="detail-body" id="detailBody"></div>
+        </div>
+    </div>
+
+    <!-- ═══ CEO Chat Panel (HIDDEN - moved to Communications Hub) ═══ -->
+    <div class="chat-overlay" id="chatOverlay" role="dialog" aria-modal="true" aria-label="CEO Chat" style="display: none;" aria-hidden="true">
+        <div class="chat-backdrop" id="chatBackdrop"></div>
+        <div class="chat-panel">
+            <div class="chat-header">
+                <div class="chat-title">
+                    <span class="chat-title-dot"></span>
+                    CEO Chat
+                </div>
+                <button class="chat-close" id="chatClose" aria-label="Close chat">×</button>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="chat-empty" id="chatEmpty">No messages yet. Send a mission to the CEO.</div>
+            </div>
+            <div class="chat-input-bar">
+                <input class="chat-input" id="chatInput" type="text" placeholder="Send a message..." autocomplete="off" spellcheck="false" style="flex:1;" />
+                <button class="chat-send" id="chatSend" aria-label="Send">↑</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ Cron / Calendar Overlay (Feature 4) ═══ -->
+    <div class="cron-overlay" id="cronOverlay" role="dialog" aria-modal="true" aria-label="Cron Jobs" aria-hidden="true">
+        <div class="cron-backdrop" id="cronBackdrop"></div>
+        <div class="cron-panel">
+            <div class="cron-header">
+                <div class="cron-title">
+                    <span aria-hidden="true">📅</span>
+                    Scheduled Jobs
+                </div>
+                <button class="cron-close" id="cronClose" aria-label="Close">×</button>
+            </div>
+            <div class="cron-body" id="cronBody">
+                <div class="cron-empty">Loading cron jobs…</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ Memory View Overlay (Feature 5) ═══ -->
+    <div class="memory-overlay" id="memoryOverlay" role="dialog" aria-modal="true" aria-label="Memory View" aria-hidden="true">
+        <div class="memory-backdrop" id="memoryBackdrop"></div>
+        <div class="memory-panel">
+            <div class="memory-header">
+                <div class="memory-title">
+                    <span aria-hidden="true">🧠</span>
+                    Fleet Memory
+                </div>
+                <button class="memory-close" id="memoryClose" aria-label="Close">×</button>
+            </div>
+            <div class="memory-body" id="memoryBody">
+                <div class="cron-empty">Loading memory…</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ Missions Panel (NEW #2) ═══ -->
+    <div class="cron-overlay" id="missionsOverlay" role="dialog" aria-modal="true" aria-label="Missions" aria-hidden="true">
+        <div class="cron-backdrop" id="missionsBackdrop"></div>
+        <div class="cron-panel">
+            <div class="cron-header" style="flex-wrap:wrap;gap:8px;">
+                <div class="cron-title" style="flex:1;">
+                    <span aria-hidden="true">🎯</span>
+                    Active Missions
+                </div>
+                <button id="newMissionBtn" style="padding:6px 14px;border-radius:8px;border:none;background:var(--exec-blue);color:white;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">+ New Mission</button>
+                <button class="cron-close" id="missionsClose" aria-label="Close">×</button>
+            </div>
+            <div id="newMissionForm" style="display:none;padding:16px 20px;border-bottom:1px solid var(--border-subtle);background:var(--bg-tertiary);">
+                <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:8px;">🚀 New Mission</div>
+                <textarea id="newMissionInput" rows="3" placeholder="Describe the mission... e.g. Research the top 5 stablecoin competitors and summarize their reserve strategies" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border-medium);border-radius:10px;font-size:13px;font-family:inherit;resize:none;background:var(--bg-primary);color:var(--text-primary);"></textarea>
+                <div style="display:flex;gap:8px;margin-top:10px;align-items:center;">
+                    <select id="newMissionModel" style="padding:6px 10px;border:1px solid var(--border-medium);border-radius:8px;font-size:12px;font-family:inherit;background:var(--bg-primary);color:var(--text-secondary);cursor:pointer;">
+                        <option value="sonnet">Sonnet (fast)</option>
+                        <option value="opus">Opus (deep)</option>
+                    </select>
+                    <div style="flex:1;"></div>
+                    <button id="cancelMissionBtn" style="padding:6px 14px;border-radius:8px;border:1px solid var(--border-medium);background:transparent;color:var(--text-secondary);font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;">Cancel</button>
+                    <button id="launchMissionBtn" style="padding:6px 14px;border-radius:8px;border:none;background:linear-gradient(135deg,#30D158,#007AFF);color:white;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">🚀 Launch</button>
+                </div>
+            </div>
+            <div class="cron-body" id="missionsBody">
+                <div class="cron-empty">Loading missions…</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ Settings Panel (NEW #3 + NEW #5) ═══ -->
+    <div class="detail-overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="Settings" aria-hidden="true">
+        <div class="detail-backdrop" id="settingsBackdrop"></div>
+        <div class="detail-panel" style="width:440px;">
+            <div class="detail-hero" style="padding:20px 24px 16px;">
+                <div style="width:48px;height:48px;border-radius:50%;background:var(--exec-blue);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">⚙️</div>
+                <div class="detail-hero-info" style="flex:1;">
+                    <div class="detail-hero-name">Settings</div>
+                    <div class="detail-hero-role">Configuration & Preferences</div>
+                </div>
+                <button class="detail-close" id="settingsClose" aria-label="Close">×</button>
+            </div>
+            <div class="detail-body" id="settingsBody" style="padding:16px 24px;overflow-y:auto;flex:1;">
+                <div style="color:var(--text-tertiary);font-size:13px;">Loading settings…</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ Remote Offices Panel ═══ -->
+    <div class="cron-overlay" id="remoteOverlay" role="dialog" aria-modal="true" aria-label="Remote Offices" aria-hidden="true">
+        <div class="cron-backdrop" id="remoteBackdrop"></div>
+        <div class="cron-panel" style="max-width:520px;">
+            <div class="cron-header">
+                <div class="cron-title">
+                    <span aria-hidden="true">🏙️</span>
+                    Remote Offices
+                </div>
+                <button class="cron-close" id="remoteClose" aria-label="Close">×</button>
+            </div>
+            <div class="cron-body" id="remoteBody">
+                <div class="cron-empty">Connecting to fleet relay…</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ Chat History Modal ═══ -->
+    <div class="chat-history-overlay" id="chatHistoryOverlay" role="dialog" aria-modal="true" aria-label="Chat History" aria-hidden="true">
+        <div class="chat-history-backdrop" id="chatHistoryBackdrop"></div>
+        <div class="chat-history-modal">
+            <div class="chat-history-header">
+                <div class="chat-history-title">
+                    <span aria-hidden="true">📋</span>
+                    Unified Chat History
+                </div>
+                <button class="chat-history-close" id="chatHistoryClose" aria-label="Close history">×</button>
+            </div>
+            <div class="chat-history-body" id="chatHistoryBody">
+                <div class="history-loading">Loading chat history...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ Add Agent Wizard ═══ -->
+    <div class="chat-history-overlay" id="addAgentOverlay" role="dialog" aria-modal="true" aria-label="Add Agent Wizard" style="z-index:10001;" aria-hidden="true">
+        <div class="chat-history-backdrop" id="addAgentBackdrop"></div>
+        <div class="chat-history-modal" style="max-width:440px; max-height:85vh; height:auto;">
+            <div class="chat-history-header">
+                <div class="chat-history-title">
+                    <span aria-hidden="true">➕</span>
+                    Add New Agent
+                </div>
+                <button class="chat-history-close" id="addAgentClose" aria-label="Close wizard">×</button>
+            </div>
+            <div class="chat-history-body" id="addAgentBody" style="padding:24px;">
+                <!-- Wizard steps injected by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ Orchestration Panel ═══ -->
+    <div class="cron-overlay" id="orchestrationOverlay" role="dialog" aria-modal="true" aria-label="Orchestration" aria-hidden="true">
+        <div class="cron-backdrop" id="orchestrationBackdrop"></div>
+        <div class="cron-panel" style="max-width:680px; max-height:85vh;">
+            <div class="cron-header">
+                <div class="cron-title">
+                    <span aria-hidden="true">🎛️</span>
+                    Command Center
+                </div>
+                <button class="cron-close" id="orchestrationClose" aria-label="Close">×</button>
+            </div>
+            <div class="cron-body" id="orchestrationBody" style="padding:0; overflow:auto; max-height:70vh;">
+                <!-- Tabs -->
+                <div style="display:flex; gap:0; border-bottom:1px solid var(--border-subtle); background:var(--bg-tertiary);">
+                    <button class="orch-tab active" data-tab="agents" style="flex:1; padding:10px 12px; border:none; background:transparent; cursor:pointer; font-size:12px; font-weight:600; color:var(--text-secondary); border-bottom:2px solid transparent; font-family:inherit;" onclick="switchOrchTab(this,'agents')">🤖 Agents</button>
+                    <button class="orch-tab" data-tab="skills" style="flex:1; padding:10px 12px; border:none; background:transparent; cursor:pointer; font-size:12px; font-weight:600; color:var(--text-secondary); border-bottom:2px solid transparent; font-family:inherit;" onclick="switchOrchTab(this,'skills')">⚡ Skills</button>
+                    <button class="orch-tab" data-tab="sessions" style="flex:1; padding:10px 12px; border:none; background:transparent; cursor:pointer; font-size:12px; font-weight:600; color:var(--text-secondary); border-bottom:2px solid transparent; font-family:inherit;" onclick="switchOrchTab(this,'sessions')">📡 Sessions</button>
+                    <button class="orch-tab" data-tab="missions" style="flex:1; padding:10px 12px; border:none; background:transparent; cursor:pointer; font-size:12px; font-weight:600; color:var(--text-secondary); border-bottom:2px solid transparent; font-family:inherit;" onclick="switchOrchTab(this,'missions')">🎯 Missions</button>
+                    <button class="orch-tab" data-tab="setup" style="flex:1; padding:10px 12px; border:none; background:transparent; cursor:pointer; font-size:12px; font-weight:600; color:var(--text-secondary); border-bottom:2px solid transparent; font-family:inherit;" onclick="switchOrchTab(this,'setup')">⚙️ Setup</button>
+                </div>
+                <!-- Tab Content -->
+                <div id="orchTabAgents" class="orch-tab-content" style="padding:16px;"></div>
+                <div id="orchTabSkills" class="orch-tab-content" style="padding:16px; display:none;"></div>
+                <div id="orchTabSessions" class="orch-tab-content" style="padding:16px; display:none;"></div>
+                <div id="orchTabMissions" class="orch-tab-content" style="padding:16px; display:none;"></div>
+                <div id="orchTabSetup" class="orch-tab-content" style="padding:16px; display:none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ Toast ═══ -->
+    <div class="exec-toast" id="execToast"></div>
+
+    <!-- ═══════════════════════════════════════════════════
+         JavaScript — Interactions & State Bridge
+         ═══════════════════════════════════════════════════ -->
+
+
+    <!-- ═══ Local OpenClaw Relay Config + Core App ═══ -->
+    <!-- theme-auth.js DISABLED for Executive: it has its own auth (auth.js + deploy-wizard.js) -->
+    <!-- <script src="../lib/theme-auth.js"></script> -->
+    <script src="../lib/theme-feedback.js"></script>
+    <script src="deploy-wizard.js"></script>
+    <script src="onboarding.js"></script>
+    <script src="auth.js"></script>
+<script src="demo-mode-patch.js"></script>
+    <script src="oc-data-store.js"></script>
+    <script src="app.js"></script>
+    <script src="./src/data-bridge.js?v=2"></script>
+
+    <!-- ═══ Main App Logic ═══ -->
+    <script src="main.js"></script>
+    <script src="overlay-manager.js"></script>
+    <script src="modules/overlays.js"></script>
+    <script src="modules/chat.js"></script>
+    <script src="modules/brainstorm.js"></script>
+    <script src="modules/missions.js"></script>
+    <script src="modules/settings.js"></script>
+    <script src="modules/marketplace.js"></script>
+    <script src="modules/skills-catalog.js"></script>
+    <script src="modules/creator-profile.js"></script>
+
+    <!-- ═══ Mission Desk — Chat-First UI ═══ -->
+    <script src="mission-desk.js"></script>
+    <script src="modules/mission-control.js"></script>
+    <script src="swarm-ui.js"></script>
+
+    <!-- Fleet client disabled: relay endpoints not yet deployed. Re-enable when fleet.spawnkit.ai/api/fleet/* is live -->
+    <!-- <script src="./src/fleet-client.js"></script> -->
+    <!-- <script src="./src/fleet-bootstrap.js"></script> -->
+
+    <!-- ═══ Add Agent Wizard Logic ═══ -->
+    <script src="agents.js?v=3"></script>
+
+    <!-- ═══ Orchestration Panel Logic ═══ -->
+    <script src="orchestration.js"></script>
+
+
+    <!-- Mission Control HTML (Claude Cowork layout) -->
+    <link rel="stylesheet" href="mc-layout.css">
+    <div class="mc-overlay" id="missionControlOverlay" aria-hidden="true">
+
+        <!-- LEFT SIDEBAR -->
+        <div class="mc-sidebar-left" id="mcSideLeft">
+            <!-- mc-sidebar-left.js renders + wires the action buttons dynamically -->
+            <div class="mc-sl-section-label">Recent</div>
+            <div class="mc-sl-history" id="mcHistoryList"></div>
+            <div class="mc-sl-footer" id="mcUserFooter"></div>
+        </div>
+
+        <!-- CENTER PANEL -->
+        <div class="mc-center" id="mcCenter">
+            <div class="mc-center-tabs" id="mcCenterTabs">
+                <button class="mc-tab active" data-tab="chat">Chat</button>
+                <button class="mc-tab" data-tab="orchestration">Orchestration</button>
+                <button class="mc-tab" data-tab="remote">Remote</button>
+            </div>
+            <div class="mc-center-title" id="mcCenterTitle"></div>
+            <div class="mc-center-body" id="mcCenterBody"></div>
+            <div class="mc-center-input" id="mcCenterInput">
+                <textarea id="mcChatInput" placeholder="Reply..." rows="1"></textarea>
+                <div class="mc-input-bar">
+                    <button class="mc-attach-btn" id="mcAttach">+</button>
+                    <div class="mc-input-right">
+                        <span class="mc-model-label" id="mcModelLabel">Opus 4.6 <span class="mc-model-chevron">⌄</span></span>
+                        <button class="mc-send-btn" id="mcSend">↑</button>
+                    </div>
+                </div>
+            </div>
+            <div class="mc-center-disclaimer">AI can make errors. Please verify responses.</div>
+        </div>
+
+        <!-- RIGHT SIDEBAR -->
+        <div class="mc-sidebar-right" id="mcSideRight">
+            <div class="mc-sr-section" id="mcProgression"></div>
+            <div class="mc-sr-section" id="mcFiles"></div>
+            <div class="mc-sr-section" id="mcContext"></div>
+        </div>
+    </div>
+
+
+    <!-- ═══ CEO Mission Control JS (modular) ═══ -->
+    <script src="mc-sidebar-left.js"></script>
+    <script src="mc-center.js"></script>
+    <script src="mc-sidebar-right.js"></script>
+    <script src="mc-core.js"></script>
+    <script src="skill-forge.js"></script>
+    <script src="use-case-explorer.js"></script>
+    <script src="skill-marketplace.js"></script>
+
+
+    <!-- ═══ Theme Picker Overlay ═══ -->
+    <div class="theme-picker-overlay" id="themePickerOverlay" onclick="if(event.target===this)this.classList.remove('open')" aria-hidden="true">
+        <div class="theme-picker-panel">
+            <div class="theme-picker-title">🎨 Choose Your Theme</div>
+            <div class="theme-picker-subtitle">Switch between different visual experiences for your fleet</div>
+            <div class="theme-cards">
+                <div class="theme-card active" data-theme="executive">
+                    <div class="theme-card-icon">🏢</div>
+                    <div class="theme-card-info">
+                        <div class="theme-card-name">Executive Office</div>
+                        <div class="theme-card-desc">Apple-inspired premium workspace. Clean, professional, data-rich.</div>
+                    </div>
+                    <span class="theme-card-badge current">Current</span>
+                </div>
+                <div class="theme-card" data-theme="medieval">
+                    <div class="theme-card-icon">🏰</div>
+                    <div class="theme-card-info">
+                        <div class="theme-card-name">Medieval Castle</div>
+                        <div class="theme-card-desc">Knights, towers & royal command. Your fleet as a medieval kingdom.</div>
+                    </div>
+                    <span class="theme-card-badge">Switch</span>
+                </div>
+
+            </div>
+            <div style="text-align:right;margin-top:18px;">
+                <button id="themePickerClose" onclick="document.getElementById('themePickerOverlay').classList.remove('open')" style="padding:8px 20px;border-radius:10px;border:none;background:var(--exec-gray-100,#E5E5EA);color:var(--text-primary,#1C1C1E);font-weight:600;cursor:pointer;font-size:13px;">Close</button>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Activate Agent Modal -->
+    <div id="activateAgentModal" role="dialog" aria-modal="true" aria-label="Activate Agent" aria-hidden="true">
+        <div class="activate-modal-backdrop" id="activateModalBackdrop"></div>
+        <div class="activate-modal-card">
+
+            <!-- Step 1: Skill Picker -->
+            <div class="activate-step active" id="activateStep1">
+                <div class="activate-modal-header">
+                    <div class="activate-modal-title" id="activateModalTitle">Activate Agent</div>
+                    <div class="activate-modal-subtitle">Pick up to 3 skills for this agent</div>
+                </div>
+                <div id="activateRecommendedSection">
+                    <div class="activate-section-label" id="activateRecommendedLabel">Recommended</div>
+                    <div class="skill-chips-row" id="activateRecommendedChips"></div>
+                </div>
+                <div class="activate-section-label">All Skills</div>
+                <div class="skill-chips-row" id="activateAllChips"></div>
+                <div class="activate-skill-counter">Selected: <span id="activateSelectedCount">0</span>/3</div>
+                <div class="activate-modal-actions">
+                    <button class="activate-btn-primary" id="activateModalConfirm">Activate →</button>
+                    <button class="activate-btn-later" id="activateModalLater">Cancel</button>
+                </div>
+            </div>
+
+            <!-- Step 2: Confirmation -->
+            <div class="activate-step" id="activateStep2">
+                <div style="text-align:center; padding: 8px 0 4px;">
+                    <div class="activate-confirm-icon">✅</div>
+                    <div class="activate-confirm-title" id="activateConfirmTitle">Agent Activated!</div>
+                    <div class="activate-confirm-equipped">Your agent is now equipped with:</div>
+                    <ul class="activate-confirm-skills" id="activateConfirmSkillsList"></ul>
+                    <div class="activate-confirm-desc" id="activateConfirmDesc"></div>
+                </div>
+                <div class="activate-modal-actions" style="margin-top: 20px;">
+                    <button class="activate-btn-primary" id="activateStartConvo">Start a Conversation →</button>
+                    <button class="activate-btn-later" id="activateModalClose">Close</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <script src="channel-onboarding.js"></script>
+    
+    <!-- Panel Fixes - Enhance Cron and Add Agent panels -->
+    <script src="panel-fixes.js"></script>
+    <script src="exec-chat-widget.js"></script>
+    <script src="exec-agent-pulse.js"></script>
+    
+    <!-- Version footer -->
+    <div id="sk-version" style="position:fixed;bottom:4px;right:8px;font-size:10px;color:rgba(142,142,147,0.5);z-index:99999;font-family:-apple-system,sans-serif;pointer-events:auto;cursor:pointer;" onclick="document.getElementById('themePickerOverlay').classList.add('open')">v2.1.0-clean · 🎨 Themes</div>
+</body>
+</html>

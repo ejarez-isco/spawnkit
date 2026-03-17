@@ -14,7 +14,7 @@
 .memory-overlay,
 .chat-history-overlay,
 .mc-overlay,
-.theme-picker-overlay,
+#.theme-picker-overlay-disabled,
 #settingsOverlay,
 #missionsOverlay,
 #remoteOverlay,

@@ -938,6 +938,7 @@
     <script src="deploy-wizard.js"></script>
     <script src="onboarding.js"></script>
     <script src="auth.js"></script>
+<script src="demo-mode-patch.js"></script>
     <script src="oc-data-store.js"></script>
     <script src="app.js"></script>
     <script src="./src/data-bridge.js?v=2"></script>
@@ -1037,7 +1038,7 @@
                     </div>
                     <span class="theme-card-badge current">Current</span>
                 </div>
-                <div class="theme-card" data-theme="medieval">
+                <div class="theme-card" data-theme="medieval" onclick="window.location.href='/office-medieval/'">
                     <div class="theme-card-icon">🏰</div>
                     <div class="theme-card-info">
                         <div class="theme-card-name">Medieval Castle</div>
@@ -1105,5 +1106,7 @@
     
     <!-- Version footer -->
     <div id="sk-version" style="position:fixed;bottom:4px;right:8px;font-size:10px;color:rgba(142,142,147,0.5);z-index:99999;font-family:-apple-system,sans-serif;pointer-events:auto;cursor:pointer;" onclick="document.getElementById('themePickerOverlay').classList.add('open')">v2.1.0-clean · 🎨 Themes</div>
+    <script src="upgrade-integration.js"></script>
+    
 </body>
 </html>
