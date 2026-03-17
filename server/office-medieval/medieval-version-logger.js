@@ -8,8 +8,8 @@
     
     // Build info - updated automatically during deployment
     const BUILD_INFO = {
-        commit: 'fbcdf6f', // Last commit hash
-        timestamp: '2026-03-17T21:45:58Z',
+        commit: '1999b13', // Last commit hash
+        timestamp: '2026-03-17T22:13:38Z',
         branch: 'main',
         environment: 'production'
     };
@@ -18,7 +18,7 @@
     const styles = {
         header: 'color: #c9a959; font-weight: bold; font-size: 14px;',
         info: 'color: #f4e4bc; font-size: 12px;',
-        commit: 'fbcdf6f'
+        commit: '1999b13'
     };
     
     // Log version info immediately

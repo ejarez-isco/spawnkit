@@ -1,36 +1,7 @@
-// Use global THREE object (loaded via script tag)
-// Fallback OrbitControls implementation
-const OrbitControls = window.THREE?.OrbitControls || class {
-    constructor(camera, domElement) {
-        this.object = camera;
-        this.domElement = domElement;
-        this.enabled = true;
-        this.enableDamping = false;
-        this.dampingFactor = 0.05;
-        this.enableZoom = true;
-        this.autoRotate = false;
-    }
-    update() {}
-    dispose() {}
-};
-
-// Fallback GLTFLoader
-const GLTFLoader = window.THREE?.GLTFLoader || class {
-    load(url, onLoad, onProgress, onError) {
-        if (onError) onError(new Error('GLTFLoader not available'));
-    }
-};
-
-// Fallback EffectComposer
-const EffectComposer = window.THREE?.EffectComposer || class {
-    constructor() {}
-    addPass() {}
-    render() {}
-    setSize() {}
-};
-
-const RenderPass = window.THREE?.RenderPass || class {};
-const UnrealBloomPass = window.THREE?.UnrealBloomPass || class {};
+// Use global THREE.js (loaded by main page)
+const THREE = window.THREE;
+const OrbitControls = THREE.OrbitControls;
+const GLTFLoader = THREE.GLTFLoader;
 
 // ═══════════════════════════════════════════════════════════════
 // MedievalCastle3D — Three.js Scene
@@ -38,12 +9,6 @@ const UnrealBloomPass = window.THREE?.UnrealBloomPass || class {};
 
 class MedievalCastle3D {
     constructor() {
-        // Safety check for THREE.js availability
-        if (typeof THREE === 'undefined') {
-            console.error('[MedievalCastle3D] ❌ THREE.js not available during construction');
-            throw new Error('THREE.js not loaded');
-        }
-
         this.agents = new Map();
         this.selectedAgent = null;
         this.soundEnabled = true;
@@ -55,16 +20,10 @@ class MedievalCastle3D {
         this.camera = null;
         this.renderer = null;
         this.controls = null;
-        
-        try {
-            this.loader = new GLTFLoader();
-            this.raycaster = new THREE.Raycaster();
-            this.mouse = new THREE.Vector2();
-            this.clock = new THREE.Clock();
-        } catch (error) {
-            console.error('[MedievalCastle3D] ❌ Failed to initialize THREE.js objects:', error);
-            throw error;
-        }
+        this.loader = new GLTFLoader();
+        this.raycaster = new THREE.Raycaster();
+        this.mouse = new THREE.Vector2();
+        this.clock = new THREE.Clock();
 
         // Characters
         this.characterModels = new Map(); // agentId → { group, mixer, waypoints, waypointIndex, speed, ... }
@@ -95,29 +54,12 @@ class MedievalCastle3D {
     // ── Three.js Setup ──────────────────────────────────────
 
     setupThreeJS() {
-        // Safety check for THREE.js availability
-        if (typeof THREE === 'undefined') {
-            console.error('[MedievalCastle3D] ❌ THREE.js not available in setupThreeJS');
-            throw new Error('THREE.js not loaded');
-        }
-
         const container = document.getElementById('scene-container');
-        if (!container) {
-            console.error('[MedievalCastle3D] ❌ scene-container element not found');
-            throw new Error('Scene container not found');
-        }
-
         const w = container.clientWidth || window.innerWidth;
         const h = container.clientHeight || window.innerHeight;
 
-        try {
-            // Scene
-            this.scene = new THREE.Scene();
-            console.log('[MedievalCastle3D] ✅ Scene created successfully');
-        } catch (error) {
-            console.error('[MedievalCastle3D] ❌ Failed to create scene:', error);
-            throw error;
-        }
+        // Scene
+        this.scene = new THREE.Scene();
 
         // Sky gradient background
         const skyCanvas = document.createElement('canvas');
@@ -215,18 +157,9 @@ class MedievalCastle3D {
         this.scene.add(this.hemiLight);
 
         // Sun directional light with shadows — stronger for defined shadows
-        try {
-            const sun = new THREE.DirectionalLight(0xffe8cc, 1.8);
-            if (!sun) {
-                throw new Error('DirectionalLight creation failed');
-            }
-            this.sunLight = sun;
-            sun.position.set(18, 30, 12); // Slightly higher and further for better shadow angles
-            console.log('[MedievalCastle3D] ✅ Directional light created successfully');
-        } catch (error) {
-            console.error('[MedievalCastle3D] ❌ Failed to create DirectionalLight:', error);
-            throw error;
-        }
+        const sun = new THREE.DirectionalLight(0xffe8cc, 1.8);
+        this.sunLight = sun;
+        sun.position.set(18, 30, 12); // Slightly higher and further for better shadow angles
         sun.castShadow = true;
         sun.shadow.mapSize.width = 4096;
         sun.shadow.mapSize.height = 4096;

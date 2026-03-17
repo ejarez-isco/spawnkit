@@ -816,19 +816,23 @@
         importMap.type = 'importmap';
         importMap.textContent = JSON.stringify({
             "imports": {
-                "three": "https://unpkg.com/three@0.164.1/build/three.module.js",
-                "three/examples/jsm/": "https://unpkg.com/three@0.164.1/examples/jsm/"
+                "three": "libs/three.min.js",
+                "three/addons/controls/OrbitControls.js": "libs/three.min.js",
+                "three/addons/loaders/GLTFLoader.js": "libs/three.min.js",
+                "three/addons/postprocessing/EffectComposer.js": "libs/three.min.js",
+                "three/addons/postprocessing/RenderPass.js": "libs/three.min.js",
+                "three/addons/postprocessing/UnrealBloomPass.js": "libs/three.min.js"
             }
         });
         document.head.appendChild(importMap);
         
-        // Load Three.js modules (your polished 3D castle) - RESTORED MODULE TYPE
+        // Load Three.js modules (your polished 3D castle) - RESTORED ORIGINAL
         ['medieval-scene.js','medieval-world.js','medieval-particles.js',
          'medieval-characters-v2.js','medieval-agent-lifecycle.js',
          'medieval-sky.js','medieval-weather.js'].forEach(function(src) {
             var s = document.createElement('script');
-            s.type = 'module'; // FIXED: Restore module type for ES6 imports
-            s.src = src + "?v=23"; // Increment version to force reload
+            s.type = 'module';
+            s.src = src + "?v=24"; // New version for restored system
             document.head.appendChild(s);
         });
     } else {
