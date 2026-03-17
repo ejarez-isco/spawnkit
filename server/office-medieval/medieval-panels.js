@@ -2,25 +2,6 @@
 (function () {
     'use strict';
 
-    // ── Central Escape Key Manager ──────────────────────────────────────
-    // Overlays register themselves when opened. Escape closes the most recent one.
-    var _escapeStack = [];
-    window.pushEscapeHandler = function(id, closeFn) {
-        _escapeStack = _escapeStack.filter(function(h) { return h.id !== id; });
-        _escapeStack.push({ id: id, close: closeFn });
-    };
-    window.popEscapeHandler = function(id) {
-        _escapeStack = _escapeStack.filter(function(h) { return h.id !== id; });
-    };
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape' && _escapeStack.length > 0) {
-            e.preventDefault();
-            e.stopPropagation();
-            var top = _escapeStack.pop();
-            top.close();
-        }
-    }, true); // capture phase — runs before individual listeners
-
     // ── Panel config ────────────────────────────────────────────────────
     var BUILDING_PANELS = {
         '⚔️ Mission Hall': { icon: '⚔️', title: 'Mission Hall',      render: renderMissionHall },
@@ -29,7 +10,7 @@
         '🔨 Forge Workshop':{ icon: '🔨', title: 'Skill Forge',      render: renderForge },
         '🏪 Market':       { icon: '🏪', title: 'Skill Marketplace', render: renderMarket },
         '🏠 Chapel':       { icon: '🏠', title: 'Settings',         render: renderSettings },
-        '🏰 Rookery':      { icon: '🐦⬛', title: 'Allied Kingdoms',  render: function(c) { if (window.renderAlliedKingdoms) window.renderAlliedKingdoms(c); else c.innerHTML = '<div class="bp-empty">Rookery module not loaded.</div>'; } },
+        '🏰 Rookery':      { icon: '🐦‍⬛', title: 'Allied Kingdoms',  render: function(c) { if (window.renderAlliedKingdoms) window.renderAlliedKingdoms(c); else c.innerHTML = '<div class="bp-empty">Rookery module not loaded.</div>'; } },
         '🏟️ Arena':        { icon: '🏟️', title: 'Arena Coliseum',    render: function(c) { if (window.MedievalArena) window.MedievalArena.render(c); else c.innerHTML = '<div class="bp-empty">⚔️ Arena not loaded yet.</div>'; } },
     };
 
@@ -50,27 +31,12 @@
         + '.bp-input:focus{outline:none;border-color:rgba(201,169,89,0.5);}.bp-progress-bar{height:4px;background:rgba(168,162,153,0.2);border-radius:2px;margin-top:6px;}'
         + '.bp-progress-fill{height:100%;background:rgba(201,169,89,0.7);border-radius:2px;transition:width 0.4s;}.bp-detail{margin-top:8px;font-size:12px;color:rgba(168,162,153,0.8);}'
         + '.bp-empty{text-align:center;color:rgba(168,162,153,0.5);padding:32px 16px;font-style:italic;}.bp-skill-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}'
-        + '.bp-conn-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(168,162,153,0.1);}'
-        /* Brainstorm expanded detail */
-        + '.bp-brainstorm-detail{margin-top:10px;padding:10px;background:rgba(15,52,96,0.35);border-radius:6px;border:1px solid rgba(201,169,89,0.15);display:none;}'
-        + '.bp-brainstorm-detail p{font-size:12px;color:#f4e4bc;margin:0 0 8px;white-space:pre-wrap;word-break:break-word;}'
-        + '.bp-brainstorm-detail .bp-brainstorm-reply{font-size:11px;color:rgba(168,162,153,0.8);border-top:1px solid rgba(168,162,153,0.15);padding-top:8px;margin-top:4px;white-space:pre-wrap;word-break:break-word;}'
-        /* Skill cards */
-        + '.bp-skill-card{background:rgba(22,33,62,0.7);border:1px solid rgba(168,162,153,0.2);border-radius:8px;padding:10px 12px;margin-bottom:8px;transition:border-color 0.2s;}'
-        + '.bp-skill-card:hover{border-color:rgba(201,169,89,0.4);}'
-        + '.bp-skill-install{font-size:10px;padding:2px 8px;border-radius:4px;border:1px solid rgba(201,169,89,0.4);background:rgba(201,169,89,0.1);color:rgba(201,169,89,0.9);cursor:pointer;}'
-        + '.bp-skill-install:disabled{opacity:0.5;cursor:not-allowed;}';
+        + '.bp-conn-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(168,162,153,0.1);}';
     document.head.appendChild(style);
 
-    // ── Ensure panel DOM exists — wires close button reliably ──────────
+    // ── Ensure panel DOM exists ─────────────────────────────────────────
     function ensurePanelDOM() {
-        var existing = document.getElementById('building-panel');
-        if (existing) {
-            // Fix: make sure the close button in the existing panel works
-            // (index.html has one pre-rendered, button uses onclick="closeBuildingPanel()")
-            // closeBuildingPanel is defined below — just ensure it's exposed globally
-            return;
-        }
+        if (document.getElementById('building-panel')) return;
         var p = document.createElement('div');
         p.id = 'building-panel';
         p.className = 'building-panel';
@@ -78,32 +44,19 @@
             '<div class="building-panel-header">',
             '<span id="building-panel-icon"></span>',
             '<span id="building-panel-title"></span>',
-            '<button class="panel-close-btn" id="building-panel-close-btn">✕</button>',
+            '<button class="panel-close-btn" onclick="closeBuildingPanel()">✕</button>',
             '</div>',
             '<div id="building-panel-content" class="building-panel-content"></div>',
         ].join('');
         document.body.appendChild(p);
-        // Wire close button via addEventListener (not inline onclick) so it always works
-        p.querySelector('#building-panel-close-btn').addEventListener('click', function() {
-            window.closeBuildingPanel();
-        });
     }
-
-    // Fix close button on pre-rendered panel (from index.html inline onclick)
-    // The button uses onclick="closeBuildingPanel()" which resolves against window — so just define it early.
-    // Do this immediately, before DOMContentLoaded.
-    window.closeBuildingPanel = function () {
-        var panel = document.getElementById('building-panel');
-        if (panel) panel.classList.remove('panel-open');
-        var app = window.castleApp;
-        if (app) clearBuildingGlow(app);
-    };
 
     // ── Global overlay dismiss — close ALL overlay systems before opening a new one ──
     window.dismissAllOverlays = function(except) {
         if (except !== 'buildingPanel') {
             var bp = document.getElementById('building-panel');
             if (bp) bp.classList.remove('panel-open');
+            // Also clear building glow
             var app = window.castleApp;
             if (app) clearBuildingGlow(app);
         }
@@ -124,16 +77,9 @@
         if (except !== 'summonWizard' && window.SummonWizard && window.SummonWizard.close) {
             window.SummonWizard.close();
         }
-        if (except !== 'personaCard' && window.PersonaCard && window.PersonaCard.close) window.PersonaCard.close();
-        if (except !== 'themePicker') {
-            var tp = document.getElementById('theme-picker-overlay');
-            if (tp) tp.style.display = 'none';
-        }
-        // Close customize/settings panel
-        if (except !== 'customize') {
-            var cp = document.getElementById('customize-panel');
-            if (cp) cp.style.display = 'none';
-        }
+        // Close persona card
+        if (window.PersonaCard && window.PersonaCard.close) window.PersonaCard.close();
+        // Close castle sidebar
         var sidebar = document.querySelector('.castle-sidebar');
         if (sidebar) sidebar.classList.remove('panel-open');
     };
@@ -154,8 +100,10 @@
 
         document.getElementById('building-panel').classList.add('panel-open');
 
+        // Play contextual building sound
         if (window.MedievalBuildingSounds) window.MedievalBuildingSounds.play(buildingName);
 
+        // Golden glow on building group
         var app = window.castleApp;
         if (app && app._buildingGroups) {
             clearBuildingGlow(app);
@@ -163,6 +111,7 @@
             if (grp) {
                 grp.traverse(function (mesh) {
                     if (mesh.isMesh && mesh.material) {
+                        // Save original material for restore, don't clone (avoids THREE uniform crashes with GLTF textures)
                         if (!mesh._origMaterial) mesh._origMaterial = mesh.material;
                         var oldColor = mesh.material.color ? mesh.material.color.getHex() : 0xcccccc;
                         mesh.material = new THREE.MeshStandardMaterial({ color: oldColor, emissive: 0xffaa00, emissiveIntensity: 0.6 });
@@ -173,10 +122,19 @@
         }
     };
 
+    // ── Public: close panel ─────────────────────────────────────────────
+    window.closeBuildingPanel = function () {
+        var panel = document.getElementById('building-panel');
+        if (panel) panel.classList.remove('panel-open');
+        var app = window.castleApp;
+        if (app) clearBuildingGlow(app);
+    };
+
     function clearBuildingGlow(app) {
         if (!app._selectedBuilding) return;
         app._selectedBuilding.traverse(function (mesh) {
             if (mesh.isMesh && mesh._origMaterial) {
+                // Dispose the temporary glow material and restore original
                 if (mesh.material && mesh.material !== mesh._origMaterial) mesh.material.dispose();
                 mesh.material = mesh._origMaterial;
                 delete mesh._origMaterial;
@@ -188,25 +146,40 @@
     // ── Render: Mission Hall ────────────────────────────────────────────
     function renderMissionHall(container) {
         var html = '';
+
+        // New Mission button (primary action)
         html += '<button class="bp-btn" id="bp-new-mission" style="width:100%;margin-bottom:12px;background:rgba(201,169,89,.15);border-color:rgba(201,169,89,.5);color:#c9a959;font-size:14px;">🏗️ New Mission</button>';
+
+        // Open full Mission Control
         html += '<button class="bp-btn" id="bp-open-mc" style="width:100%;margin-bottom:16px;font-size:12px;">⚔️ Open Mission Control</button>';
+
+        // Active missions (from MissionHouses system)
         html += '<div class="bp-section-title">Active Missions</div>';
         html += '<div id="bp-active-missions"></div>';
+
+        // Archived / completed
         html += '<div class="bp-section-title" style="margin-top:12px;">Mission History</div>';
         html += '<div id="bp-mission-history"></div>';
+
         container.innerHTML = html;
 
+        // Wire: New Mission
         document.getElementById('bp-new-mission').addEventListener('click', function() {
-            window.closeBuildingPanel();
+            closeBuildingPanel();
             setTimeout(function() {
-                if (window.MissionHouses && window.MissionHouses.create) window.MissionHouses.create();
+                if (window.MissionHouses && window.MissionHouses.create) {
+                    window.MissionHouses.create();
+                }
             }, 200);
         });
+
+        // Wire: Open Mission Control
         document.getElementById('bp-open-mc').addEventListener('click', function() {
-            window.closeBuildingPanel();
+            closeBuildingPanel();
             setTimeout(function() { if (window.openMissionControl) window.openMissionControl(); }, 200);
         });
 
+        // Populate from MissionHouses
         var activeEl = document.getElementById('bp-active-missions');
         var histEl = document.getElementById('bp-mission-history');
 
@@ -218,15 +191,21 @@
             if (active.length === 0) {
                 activeEl.innerHTML = '<div class="bp-empty">No active missions.<br>Build a new one to start!</div>';
             } else {
-                active.forEach(function(m) { activeEl.appendChild(missionHouseCard(m)); });
+                active.forEach(function(m) {
+                    activeEl.appendChild(missionHouseCard(m));
+                });
             }
+
             if (archived.length === 0) {
                 histEl.innerHTML = '<div class="bp-empty">No completed missions yet.</div>';
             } else {
-                archived.slice(0, 5).forEach(function(m) { histEl.appendChild(missionHouseCard(m)); });
+                archived.forEach(function(m) {
+                    histEl.appendChild(missionHouseCard(m));
+                });
             }
         } else {
             activeEl.innerHTML = '<div class="bp-empty">Mission system loading…</div>';
+            histEl.innerHTML = '';
         }
     }
 
@@ -240,6 +219,7 @@
         var pct = total > 0 ? Math.round(done / total * 100) : 0;
         var statusColors = { active: '#34d399', paused: '#fbbf24', done: '#9ca3af', archived: '#6b7280' };
         var statusLabel = m.status.charAt(0).toUpperCase() + m.status.slice(1);
+
         c.innerHTML =
             '<div class="bp-row">' +
                 '<span style="font-size:18px;margin-right:6px;">' + esc(m.icon || '🏠') + '</span>' +
@@ -247,50 +227,55 @@
                 '<span class="bp-tag" style="background:' + (statusColors[m.status] || '#6b7280') + '22;color:' + (statusColors[m.status] || '#6b7280') + ';">' + esc(statusLabel) + '</span>' +
             '</div>' +
             (total > 0 ? '<div style="margin-top:6px;height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;"><div style="height:100%;width:' + pct + '%;background:' + (statusColors[m.status] || '#6b7280') + ';border-radius:2px;"></div></div><div style="font-size:10px;color:rgba(168,162,153,.5);margin-top:2px;">' + done + '/' + total + ' tasks</div>' : '');
+
+        // Click → focus camera on house + open overlay
         c.addEventListener('click', function() {
-            window.closeBuildingPanel();
+            closeBuildingPanel();
             setTimeout(function() {
+                // Focus camera on house position
                 if (m.position && window.castleApp && window.castleApp.focusPosition) {
                     window.castleApp.focusPosition(m.position.x, m.position.z);
                 }
-                if (window.MissionHouses && window.MissionHouses.show) window.MissionHouses.show(m.id);
+                // Open mission detail overlay
+                if (window.MissionHouses && window.MissionHouses.show) {
+                    window.MissionHouses.show(m.id);
+                }
             }, 200);
         });
+
+        // Hover highlight
         c.addEventListener('mouseenter', function() { c.style.borderColor = 'rgba(201,169,89,.4)'; });
         c.addEventListener('mouseleave', function() { c.style.borderColor = ''; });
+
         return c;
     }
 
     // ── Render: Tavern ──────────────────────────────────────────────────
     function renderTavern(container) {
         container.innerHTML = [
-            '<div class="bp-section-title">🍺 Brainstorm Room</div>',
-            '<textarea class="bp-input" rows="3" placeholder="Type a question or topic to brainstorm…" id="bp-brainstorm-input" style="resize:vertical;"></textarea>',
-            '<div style="margin:6px 0 0;display:flex;gap:8px;">',
-            '<button class="bp-btn" id="bp-brainstorm-send" style="flex:1;">🍺 Brainstorm</button>',
+            '<div class="bp-section-title">Brainstorm Room</div>',
+            '<textarea class="bp-input" rows="3" placeholder="Type a question to brainstorm…" id="bp-brainstorm-input"></textarea>',
+            '<div style="margin:6px 0 16px;text-align:right">',
+            '<button class="bp-btn" id="bp-brainstorm-send">🍺 Start Brainstorm</button>',
             '</div>',
-            '<div id="bp-brainstorm-result" style="display:none;margin-top:12px;"></div>',
-            '<div class="bp-section-title" style="margin-top:16px;">Past Brainstorms</div>',
-            '<div id="bp-brainstorm-list"><div class="bp-empty">Loading…</div></div>',
+            '<div class="bp-section-title">Recent Brainstorms</div>',
+            '<div id="bp-brainstorm-list"><div class="bp-empty">Loading past brainstorms…</div></div>',
         ].join('');
 
+        // Load brainstorm history from localStorage + API
         loadBrainstormHistory();
 
-        document.getElementById('bp-brainstorm-send').addEventListener('click', async function() {
+        document.getElementById('bp-brainstorm-send').addEventListener('click', async function () {
             var input = document.getElementById('bp-brainstorm-input');
             var q = input.value.trim();
             if (!q) return;
-
             var btn = document.getElementById('bp-brainstorm-send');
-            var resultEl = document.getElementById('bp-brainstorm-result');
             btn.disabled = true;
             btn.textContent = '⏳ Consulting the oracle...';
-
-            // Show thinking indicator
-            resultEl.style.display = 'block';
-            resultEl.innerHTML = '<div style="color:rgba(201,169,89,0.7);font-size:12px;font-style:italic;padding:8px 0;">🧠 The oracle deliberates...</div>';
-
-            var reply = null;
+            // Save to localStorage
+            saveBrainstorm(q);
+            input.value = '';
+            // Send to agent via /api/oc/chat
             try {
                 var fetcher = (typeof ThemeAuth !== 'undefined' && ThemeAuth.fetch)
                     ? ThemeAuth.fetch.bind(ThemeAuth) : window.fetch.bind(window);
@@ -300,85 +285,24 @@
                     body: JSON.stringify({ message: '/brainstorm ' + q })
                 });
                 var data = await resp.json();
-                reply = data.reply || (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || null;
+                // Extract content from OpenAI-format response
+                var reply = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content)
+                    ? data.choices[0].message.content
+                    : (data.reply || data.text || data.response || 'Sent to agent');
+                saveBrainstorm(q + ' → ' + reply.substring(0, 120));
             } catch(e) {
-                reply = null;
+                saveBrainstorm(q + ' → [Queued — agent will respond shortly]');
             }
-
-            if (reply) {
-                // Save with reply attached
-                saveBrainstorm({ q: q, ts: new Date().toISOString(), source: 'tavern', reply: reply });
-                input.value = '';
-
-                // Render reply inline with CTAs
-                resultEl.innerHTML =
-                    '<div style="background:rgba(15,52,96,0.45);border:1px solid rgba(201,169,89,0.25);border-radius:6px;padding:12px;margin-bottom:10px;">' +
-                        '<div style="font-size:11px;color:rgba(201,169,89,0.7);font-weight:600;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em;">🧠 Oracle\'s Response</div>' +
-                        '<div id="bp-brainstorm-reply-text" style="font-size:12px;color:#f4e4bc;line-height:1.6;white-space:pre-wrap;word-break:break-word;max-height:280px;overflow-y:auto;">' + esc(reply) + '</div>' +
-                    '</div>' +
-                    '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-                        '<button class="bp-btn" id="bp-bs-create-mission" style="flex:1;background:rgba(201,169,89,0.15);border-color:rgba(201,169,89,0.5);color:#c9a959;font-size:11px;">⚔️ Create Mission</button>' +
-                        '<button class="bp-btn" id="bp-bs-new" style="flex:1;font-size:11px;">🔄 New Brainstorm</button>' +
-                    '</div>';
-
-                // Wire CTA: Create Mission → spawn 3D house
-                document.getElementById('bp-bs-create-mission').addEventListener('click', async function() {
-                    var mBtn = document.getElementById('bp-bs-create-mission');
-                    mBtn.disabled = true;
-                    mBtn.textContent = '⚔️ Creating...';
-                    try {
-                        var fetcher2 = (typeof ThemeAuth !== 'undefined' && ThemeAuth.fetch)
-                            ? ThemeAuth.fetch.bind(ThemeAuth) : window.fetch.bind(window);
-                        var mResp = await fetcher2('/api/oc/missions/create', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ name: q.substring(0, 60), description: reply.substring(0, 400), source: 'brainstorm' })
-                        });
-                        if (mResp.ok) {
-                            mBtn.textContent = '✅ Mission spawned!';
-                            mBtn.style.borderColor = 'rgba(74,222,128,0.5)';
-                            mBtn.style.color = '#4ade80';
-                            // Trigger mission houses refresh
-                            if (window.MissionHouses && typeof window.MissionHouses.refresh === 'function') {
-                                window.MissionHouses.refresh();
-                            }
-                        } else {
-                            mBtn.textContent = '⚠️ Failed';
-                            mBtn.disabled = false;
-                        }
-                    } catch(e) {
-                        mBtn.textContent = '⚠️ Error';
-                        mBtn.disabled = false;
-                    }
-                });
-
-                // Wire CTA: New Brainstorm → clear result panel
-                document.getElementById('bp-bs-new').addEventListener('click', function() {
-                    resultEl.style.display = 'none';
-                    resultEl.innerHTML = '';
-                    var inp = document.getElementById('bp-brainstorm-input');
-                    if (inp) { inp.value = ''; inp.focus(); }
-                });
-
-                loadBrainstormHistory();
-            } else {
-                resultEl.innerHTML = '<div style="color:rgba(220,100,80,0.8);font-size:12px;padding:8px 0;">⚠️ The oracle was silent. Try again.</div>';
-            }
-
+            loadBrainstormHistory();
             btn.disabled = false;
-            btn.textContent = '🍺 Brainstorm';
+            btn.textContent = '🍺 Start Brainstorm';
         });
     }
 
-    function saveBrainstorm(item) {
+    function saveBrainstorm(question) {
         var history = [];
         try { history = JSON.parse(localStorage.getItem('sk_brainstorms') || '[]'); } catch(e) {}
-        var entry = typeof item === 'string'
-            ? { q: item, ts: new Date().toISOString(), source: 'tavern' }
-            : item;
-        // Deduplicate by question text
-        history = history.filter(function(h) { return h.q !== entry.q; });
-        history.unshift(entry);
+        history.unshift({ q: question, ts: new Date().toISOString(), source: 'tavern' });
         if (history.length > 50) history = history.slice(0, 50);
         localStorage.setItem('sk_brainstorms', JSON.stringify(history));
     }
@@ -387,191 +311,88 @@
         var list = document.getElementById('bp-brainstorm-list');
         if (!list) return;
 
+        // Load local brainstorms
         var local = [];
         try { local = JSON.parse(localStorage.getItem('sk_brainstorms') || '[]'); } catch(e) {}
-        local = local.map(function(item) {
-            if (typeof item === 'string') return { q: item, ts: '', source: 'tavern' };
-            return item;
-        });
 
-        // Also pull from chat transcript
+        // Also fetch recent chat to find /brainstorm and /mr messages
         var fetcher = (typeof ThemeAuth !== 'undefined' && ThemeAuth.fetch) ? ThemeAuth.fetch.bind(ThemeAuth) : window.fetch.bind(window);
         fetcher('/api/oc/chat').then(function(r) { return r.json(); }).then(function(msgs) {
-            var arr = (msgs && msgs.messages) ? msgs.messages : (Array.isArray(msgs) ? msgs : []);
-            var pairs = [];
-            arr.forEach(function(m, idx) {
+            var arr = Array.isArray(msgs) ? msgs : [];
+            // Find brainstorm-related messages
+            var brainstorms = arr.filter(function(m) {
+                var text = (m.content || m.text || '').toLowerCase();
+                return text.startsWith('/brainstorm') || text.startsWith('/mr ') || text.includes('🧠 **brainstorm');
+            }).reverse().slice(0, 10);
+
+            // Merge: API brainstorms + local, deduplicated by timestamp proximity
+            var merged = local.slice();
+            brainstorms.forEach(function(m) {
                 var text = m.content || m.text || '';
-                if ((m.role === 'user' || m.role === 'human') &&
-                    /^\/(brainstorm|mr|mission|m)\s+/i.test(text)) {
-                    var qText = text.replace(/^\/(brainstorm|mr|mission|m)\s+/i, '').trim();
-                    var replyMsg = null;
-                    for (var i = idx + 1; i < arr.length && i < idx + 5; i++) {
-                        if (arr[i].role === 'assistant' || arr[i].role === 'system') {
-                            replyMsg = arr[i].content || arr[i].text || '';
-                            break;
-                        }
-                    }
-                    pairs.push({ q: qText, ts: m.timestamp || '', source: 'telegram', reply: replyMsg });
-                }
+                var ts = m.timestamp || '';
+                var isQuestion = text.startsWith('/');
+                merged.push({
+                    q: isQuestion ? text.replace(/^\/(brainstorm|mr)\s*/i, '') : text.substring(0, 200),
+                    ts: ts,
+                    source: isQuestion ? 'telegram' : 'response',
+                    role: m.role
+                });
             });
 
-            var seen = new Set();
-            var merged = [];
-            local.forEach(function(item) { if (!seen.has(item.q)) { seen.add(item.q); merged.push(item); } });
-            pairs.forEach(function(item) { if (!seen.has(item.q)) { seen.add(item.q); merged.push(item); } });
+            // Sort by timestamp, newest first
             merged.sort(function(a, b) { return (b.ts || '').localeCompare(a.ts || ''); });
+
             renderBrainstormList(list, merged.slice(0, 20));
         }).catch(function() {
+            // Fallback to local only
             renderBrainstormList(list, local);
         });
     }
 
     function renderBrainstormList(list, items) {
         if (!items.length) {
-            list.innerHTML = '<div class="bp-empty">The tavern is quiet… No brainstorms yet.</div>';
+            list.innerHTML = '<div class="bp-empty">The tavern is quiet… No brainstorms recorded yet.</div>';
             return;
         }
         list.innerHTML = '';
         items.forEach(function(item) {
             var card = document.createElement('div');
             card.className = 'bp-card';
-            var icon = item.source === 'telegram' ? '📨' : '🍺';
+            var icon = item.source === 'telegram' ? '📨' : (item.role === 'assistant' ? '🧠' : '🍺');
             var time = item.ts ? new Date(item.ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
-            var hasReply = !!(item.reply && item.reply.trim());
-
-            card.innerHTML =
-                '<div style="display:flex;align-items:flex-start;gap:6px;">' +
-                    '<span style="flex-shrink:0;font-size:13px;">' + icon + '</span>' +
-                    '<div style="flex:1;min-width:0;">' +
-                        '<div style="font-size:12px;color:rgba(201,169,89,0.9);line-height:1.4;">' + esc((item.q || '').substring(0, 120)) + '</div>' +
-                        (time ? '<div style="font-size:10px;color:rgba(168,162,153,0.4);margin-top:2px;">' + esc(time) + (item.source === 'telegram' ? ' · Telegram' : '') + (hasReply ? ' · ✓' : '') + '</div>' : '') +
-                    '</div>' +
-                    (hasReply ? '<span class="bp-expand-arrow" style="font-size:10px;color:rgba(201,169,89,0.5);flex-shrink:0;padding-top:2px;">▼</span>' : '') +
-                '</div>' +
-                (hasReply ? '<div class="bp-brainstorm-detail" style="display:none;margin-top:8px;padding:8px;background:rgba(15,52,96,0.35);border-radius:6px;border:1px solid rgba(201,169,89,0.12);">' +
-                    '<div style="font-size:11px;color:rgba(201,169,89,0.7);margin-bottom:4px;">🧠 Response</div>' +
-                    '<div style="font-size:11px;color:#f4e4bc;line-height:1.55;white-space:pre-wrap;word-break:break-word;max-height:240px;overflow-y:auto;">' + esc(item.reply || '') + '</div>' +
-                    '<div style="margin-top:8px;">' +
-                        '<button class="bp-btn bp-bs-spawn-btn" style="font-size:10px;padding:4px 8px;width:auto;" data-q="' + esc(item.q || '') + '" data-reply="' + esc((item.reply || '').substring(0, 400)) + '">⚔️ Create Mission</button>' +
-                    '</div>' +
-                '</div>' : '');
-
-            if (hasReply) {
-                var detail = card.querySelector('.bp-brainstorm-detail');
-                var arrow = card.querySelector('.bp-expand-arrow');
-                card.querySelector('div').addEventListener('click', function() {
-                    var open = detail.style.display === 'block';
-                    detail.style.display = open ? 'none' : 'block';
-                    if (arrow) arrow.textContent = open ? '▼' : '▲';
-                });
-                // Create Mission button in history card
-                var spawnBtn = card.querySelector('.bp-bs-spawn-btn');
-                if (spawnBtn) {
-                    spawnBtn.addEventListener('click', async function(e) {
-                        e.stopPropagation();
-                        spawnBtn.disabled = true; spawnBtn.textContent = '⚔️ Creating...';
-                        try {
-                            var f = (typeof ThemeAuth !== 'undefined' && ThemeAuth.fetch) ? ThemeAuth.fetch.bind(ThemeAuth) : window.fetch.bind(window);
-                            var r = await f('/api/oc/missions/create', {
-                                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ name: spawnBtn.dataset.q.substring(0, 60), description: spawnBtn.dataset.reply, source: 'brainstorm' })
-                            });
-                            if (r.ok) {
-                                spawnBtn.textContent = '✅ Spawned!';
-                                spawnBtn.style.color = '#4ade80';
-                                if (window.MissionHouses && window.MissionHouses.refresh) window.MissionHouses.refresh();
-                            } else { spawnBtn.textContent = '⚠️ Failed'; spawnBtn.disabled = false; }
-                        } catch(e) { spawnBtn.textContent = '⚠️ Error'; spawnBtn.disabled = false; }
-                    });
-                }
-            }
+            var text = (item.q || '').substring(0, 300);
+            card.innerHTML = '<div style="font-size:12px;color:rgba(201,169,89,0.8)">' + icon + ' ' + esc(text) + '</div>' +
+                (time ? '<div style="font-size:10px;color:rgba(168,162,153,0.4);margin-top:4px">' + esc(time) + (item.source === 'telegram' ? ' • via Telegram' : '') + '</div>' : '');
             list.appendChild(card);
         });
     }
 
     // ── Render: Library ─────────────────────────────────────────────────
-    // Shows: active agents + installed skills from /api/oc/skills + ClaWHub browse link
     function renderLibrary(container) {
-        container.innerHTML =
-            '<div class="bp-section-title">🤖 Knights of the Realm</div>' +
-            '<div id="bp-agent-list"><div class="bp-empty">Loading agents…</div></div>' +
-            '<div class="bp-section-title" style="margin-top:4px;">📜 Installed Skills</div>' +
-            '<div id="bp-skills-list"><div class="bp-empty">Loading skills…</div></div>' +
-            '<div style="margin-top:12px;">' +
-                '<a href="https://clawhub.com" target="_blank" rel="noopener" style="display:block;padding:10px 14px;background:rgba(201,169,89,0.1);border:1px solid rgba(201,169,89,0.35);border-radius:8px;color:#c9a959;font-size:13px;text-decoration:none;text-align:center;">' +
-                    '🌐 Browse ClaWHub Marketplace →' +
-                '</a>' +
-            '</div>';
+        container.innerHTML = '<div class="bp-section-title">Agents</div><div id="bp-agent-list"><div class="bp-empty">Loading agents…</div></div>';
+        var list = document.getElementById('bp-agent-list');
 
-        // Load agents
-        var agentList = document.getElementById('bp-agent-list');
         var agents = null;
         if (window.castleApp && window.castleApp.agents) {
-            agents = window.castleApp.agents instanceof Map
-                ? Array.from(window.castleApp.agents.values())
-                : Object.values(window.castleApp.agents);
+            if (window.castleApp.agents instanceof Map) {
+                agents = Array.from(window.castleApp.agents.values());
+            } else {
+                agents = Object.values(window.castleApp.agents);
+            }
         }
+
         if (agents && agents.length) {
-            renderAgentList(agentList, agents);
+            renderAgentList(list, agents);
         } else {
             var fetcher = (typeof ThemeAuth !== 'undefined' && ThemeAuth.fetch)
                 ? ThemeAuth.fetch.bind(ThemeAuth) : window.fetch.bind(window);
-            fetcher('/api/oc/agents').then(function(r) { return r.json(); }).then(function(data) {
-                renderAgentList(agentList, Array.isArray(data) ? data : (data.agents || []));
-            }).catch(function() {
-                agentList.innerHTML = '<div class="bp-empty">Could not load agents.</div>';
+            fetcher('/api/oc/agents').then(function (r) { return r.json(); }).then(function (data) {
+                var arr = Array.isArray(data) ? data : (data.agents || []);
+                renderAgentList(list, arr);
+            }).catch(function () {
+                list.innerHTML = '<div class="bp-empty">Could not load agents.</div>';
             });
         }
-
-        // Load skills
-        var skillList = document.getElementById('bp-skills-list');
-        var fetcher2 = (typeof ThemeAuth !== 'undefined' && ThemeAuth.fetch)
-            ? ThemeAuth.fetch.bind(ThemeAuth) : window.fetch.bind(window);
-        fetcher2('/api/oc/skills').then(function(r) { return r.json(); }).then(function(data) {
-            var skills = Array.isArray(data) ? data : (data.skills || []);
-            renderSkillList(skillList, skills);
-        }).catch(function() {
-            skillList.innerHTML = '<div class="bp-empty">Could not load skills.</div>';
-        });
-    }
-
-    var SKILL_ICONS = {
-        'coding-agent':'⚙️','github':'🐙','gh-issues':'🔖','healthcheck':'🛡️',
-        'weather':'🌦️','youtube-transcript':'🎥','openai-whisper-api':'🎙️',
-        'openai-image-gen':'🖼️','nano-banana-pro':'🍌','skill-creator':'🛠️',
-        'clawhub':'🌐','tmux':'💻','video-frames':'🎞️','large-build':'🏗️',
-        'systematic-debugging':'🐛','two-stage-review':'🔍','verify-before-done':'✅',
-        'awwwards-frontend':'🎨',
-    };
-
-    function renderSkillList(container, skills) {
-        if (!skills || !skills.length) {
-            container.innerHTML = '<div class="bp-empty">No skills installed.<br><a href="https://clawhub.com" target="_blank" style="color:rgba(201,169,89,0.7);">Browse ClaWHub →</a></div>';
-            return;
-        }
-        container.innerHTML = '';
-        skills.forEach(function(sk) {
-            var icon = SKILL_ICONS[sk.id] || sk.icon || '⚙️';
-            var card = document.createElement('div');
-            card.className = 'bp-skill-card';
-            card.innerHTML =
-                '<div style="display:flex;align-items:center;gap:8px;">' +
-                    '<span style="font-size:18px;flex-shrink:0;">' + icon + '</span>' +
-                    '<div style="flex:1;min-width:0;">' +
-                        '<div style="font-size:13px;color:#f4e4bc;font-weight:500;">' + esc(sk.name || sk.id) + '</div>' +
-                        '<div style="font-size:10px;color:rgba(168,162,153,0.6);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc((sk.description || '').substring(0, 80)) + '</div>' +
-                    '</div>' +
-                    '<span class="bp-tag" style="flex-shrink:0;background:rgba(16,185,129,0.15);color:#34d399;border-color:rgba(16,185,129,0.3);">✓ installed</span>' +
-                '</div>';
-            container.appendChild(card);
-        });
-        // Add ClaWHub browse as last card
-        var browse = document.createElement('div');
-        browse.className = 'bp-skill-card';
-        browse.style.cssText = 'cursor:pointer;border-style:dashed;text-align:center;';
-        browse.innerHTML = '<div style="font-size:12px;color:rgba(168,162,153,0.5);">+ Install more from ClaWHub</div>';
-        browse.addEventListener('click', function() { window.open('https://clawhub.com', '_blank'); });
-        container.appendChild(browse);
     }
 
     function renderAgentList(list, agents) {
@@ -592,6 +413,7 @@
                 '<div style="font-size:11px;color:rgba(168,162,153,0.7)">' + esc(a.role || '') + '</div></div>',
                 '</div>',
             ].join('');
+
             var detail = document.createElement('div');
             detail.style.display = 'none';
             detail.innerHTML = buildAgentDetail(a);
@@ -630,6 +452,8 @@
             container.innerHTML = '<div class="bp-empty">Skill Forge opened.</div>';
             return;
         }
+
+        // Medieval skill forge UI
         container.innerHTML =
             '<div class="bp-section-title">⚒️ The Forge — Craft a Skill</div>' +
             '<p style="font-size:12px;color:rgba(168,162,153,0.7);margin-bottom:12px;">Forge a custom skill for your knights. Skills are reusable instruction sets.</p>' +
@@ -663,6 +487,7 @@
                     setTimeout(function() { btn.textContent = '🔨 Forge Skill'; }, 2000);
                     return;
                 }
+                // Send to chat as a skill creation request
                 var msg = 'Please create a skill named "' + name + '". Description: ' + desc + '. Instructions: ' + instructions;
                 if (window.ThemeChat && window.ThemeChat._sendMessage) {
                     window.ThemeChat._sendMessage(msg);
@@ -689,112 +514,113 @@
             container.innerHTML = '<div class="bp-empty">Marketplace opened.</div>';
             return;
         }
-        container.innerHTML =
-            '<div class="bp-section-title">🏪 Skill Marketplace</div>' +
-            '<p style="font-size:12px;color:rgba(168,162,153,0.7);margin-bottom:14px;">Discover and install community skills from ClaWHub.</p>' +
-            '<a href="https://clawhub.com" target="_blank" rel="noopener" style="display:block;padding:12px 14px;background:rgba(201,169,89,0.1);border:1px solid rgba(201,169,89,0.35);border-radius:8px;color:#c9a959;font-size:13px;text-decoration:none;text-align:center;margin-bottom:14px;">' +
-                '🌐 Open ClaWHub.com →' +
-            '</a>' +
-            '<div class="bp-section-title">Installed Skills</div>' +
-            '<div id="bp-market-installed"><div class="bp-empty">Loading…</div></div>';
-
-        var grid = document.getElementById('bp-market-installed');
+        container.innerHTML = '<div class="bp-section-title">Available Skills</div><div class="bp-skill-grid" id="bp-skill-grid"><div class="bp-empty">Loading…</div></div>';
+        var grid = document.getElementById('bp-skill-grid');
         var fetcher = (typeof ThemeAuth !== 'undefined' && ThemeAuth.fetch)
             ? ThemeAuth.fetch.bind(ThemeAuth) : window.fetch.bind(window);
-        fetcher('/api/oc/skills').then(function(r) { return r.json(); }).then(function(data) {
+        fetcher('/api/oc/skills').then(function (r) { return r.json(); }).then(function (data) {
             var skills = Array.isArray(data) ? data : (data.skills || []);
-            renderSkillList(grid, skills);
-        }).catch(function() {
+            grid.innerHTML = '';
+            if (!skills.length) { grid.innerHTML = '<div class="bp-empty">No skills found.</div>'; return; }
+            skills.forEach(function (sk) {
+                var c = document.createElement('div');
+                c.className = 'bp-card';
+                c.innerHTML = '<div style="font-size:18px">' + esc(sk.icon || '⚙️') + '</div><div style="font-size:12px;color:#f4e4bc;margin-top:4px">' + esc(sk.name || sk.id) + '</div>';
+                grid.appendChild(c);
+            });
+        }).catch(function () {
             grid.innerHTML = '<div class="bp-empty">Could not load skills.</div>';
         });
     }
 
     // ── Render: Settings ────────────────────────────────────────────────
     function renderSettings(container) {
+        // Channel status — show real OpenClaw channel + wizard status
         var channelDefs = [
-            ['✈️', 'Telegram',  'telegram'],
-            ['📱', 'WhatsApp',  'whatsapp'],
-            ['🎮', 'Discord',   'discord'],
-            ['🔔', 'Signal',    'signal'],
-            ['🍎', 'iMessage',  'imessage'],
-            ['💼', 'Slack',     'slack'],
+            ['✈️', 'Telegram', 'telegram'],
+            ['📱', 'WhatsApp', 'whatsapp'],
+            ['🎮', 'Discord', 'discord'],
+            ['🔔', 'Signal', 'signal'],
+            ['🍎', 'iMessage', 'imessage'],
+            ['💼', 'Slack', 'slack'],
         ];
-
-        // Build rows using live channel data
-        function buildRows() {
-            return channelDefs.map(function(c) {
-                var ocConnected = Array.isArray(window._ocChannelList)
-                    ? window._ocChannelList.some(function(ch) { return ch.id === c[2] && ch.connected; })
-                    : false;
-                var wizConnected = window.ChannelOnboarding ? window.ChannelOnboarding.isChannelConnected(c[2]) : false;
-                var connected = ocConnected || wizConnected;
-                var statusHtml = connected
-                    ? '<span style="color:#4ade80;font-size:11px;font-weight:600;">✅ Active</span>'
-                    : '<span style="color:rgba(168,162,153,0.4);font-size:11px;">Not configured</span>';
-                return '<div class="bp-conn-row" style="cursor:pointer;" data-channel-id="' + c[2] + '">' +
-                    '<span>' + c[0] + ' ' + c[1] + '</span>' + statusHtml + '</div>';
-            }).join('');
-        }
-
-        function wireRows(root) {
-            root.querySelectorAll('[data-channel-id]').forEach(function(row) {
-                row.addEventListener('click', function() {
-                    var id = row.getAttribute('data-channel-id');
-                    if (window.ChannelOnboarding && typeof window.ChannelOnboarding.open === 'function') {
-                        window.ChannelOnboarding.open(id);
+        var rows = channelDefs.map(function(c) {
+            var wizardConnected = window.ChannelOnboarding ? window.ChannelOnboarding.isChannelConnected(c[2]) : false;
+            // Check if OpenClaw has this channel active (from runtime metadata)
+            var ocActive = false;
+            if (window._ocChannelInfo) ocActive = !!(window._ocChannelInfo[c[2]]);
+            var connected = wizardConnected || ocActive;
+            return '<div class="bp-conn-row" style="cursor:pointer;" onclick="' +
+                (window.ChannelOnboarding ? 'window.ChannelOnboarding.openQuickConnect(\"' + c[2] + '\")' : '') +
+                '">' +
+                '<span>' + c[0] + ' ' + c[1] + '</span>' +
+                '<span>' + (connected ? '✅ Active' : '<span style="color:rgba(168,162,153,0.4);font-size:11px">Not configured</span>') + '</span>' +
+                '</div>';
+        }).join('');
+        // Fetch real channel info from OC (only once per panel open, skip if already fetched)
+        if (!window._ocChannelFetched) {
+            window._ocChannelFetched = true;
+            (async function() {
+                try {
+                    var fetcher = (typeof ThemeAuth !== 'undefined' && ThemeAuth.fetch) ? ThemeAuth.fetch.bind(ThemeAuth) : window.fetch.bind(window);
+                    var resp = await fetcher('/api/oc/health');
+                    if (resp.ok) {
+                        var data = await resp.json();
+                        var channels = data.channels || data.activeChannels || {};
+                        window._ocChannelInfo = channels;
+                        // Re-render once with real data, reset fetch flag after
+                        if (Object.keys(channels).length > 0) {
+                            window._ocChannelFetched = false;
+                            renderSettings(container);
+                        }
                     }
-                });
-            });
+                } catch(e) {}
+                window._ocChannelFetched = false;
+            })();
         }
 
         container.innerHTML =
             '<div class="bp-section-title">⛪ Chapel — Royal Communications</div>' +
             '<p style="font-size:12px;color:rgba(168,162,153,0.7);margin-bottom:12px;">Connect your channels to receive messages from the realm.</p>' +
-            '<div id="bp-channel-rows" style="margin-bottom:12px;">' + buildRows() + '</div>' +
-            '<button class="bp-btn" style="width:100%;margin-bottom:16px;" id="bp-open-channel-wizard">⚙️ Channel Wizard</button>' +
-            '<div class="bp-section-title">⚙️ Tools</div>' +
-            '<button class="bp-btn" style="width:100%;margin-bottom:8px;border-color:rgba(201,169,89,.4);color:rgba(201,169,89,.9);" id="bp-open-wizard">📜 Forge Agent Blueprint</button>' +
-            '<button class="bp-btn" style="width:100%;margin-bottom:16px;" id="bp-open-theme-switcher">🎨 Switch Theme / Realm</button>' +
+            '<div style="margin-bottom:12px;">' + rows + '</div>' +
+            '<div style="display:flex;gap:8px;margin-bottom:16px;">' +
+            '<button class="bp-btn" style="flex:1;" id="bp-open-channel-wizard">⚙️ Channel Wizard</button>' +
+            '</div>' +
             '<div class="bp-section-title">🗺️ Realm</div>' +
             '<button class="bp-btn" style="width:100%;margin-bottom:8px;" id="bp-open-allied">🏰 Allied Kingdoms (Rookery)</button>' +
-            '<div style="font-size:11px;color:rgba(168,162,153,0.4);text-align:center;margin-top:12px;">Medieval Castle · v4.2</div>';
-
-        wireRows(container);
+            '<button class="bp-btn" style="width:100%;margin-bottom:8px;border-color:rgba(201,169,89,.4);color:rgba(201,169,89,.9);" id="bp-open-wizard">📜 Forge Agent Blueprint</button>' +
+            '<button class="bp-btn" style="width:100%;margin-bottom:8px;" id="bp-open-theme-switcher">🎨 Switch Theme / Realm</button>' +
+            '<div style="font-size:11px;color:rgba(168,162,153,0.5);text-align:center;">Medieval Castle · v4.1</div>';
 
         var wizBtn = document.getElementById('bp-open-channel-wizard');
-        if (wizBtn) wizBtn.addEventListener('click', function() {
-            if (window.ChannelOnboarding && typeof window.ChannelOnboarding.openQuickConnect === 'function') {
-                window.ChannelOnboarding.openQuickConnect();
-            }
-        });
+        if (wizBtn) {
+            wizBtn.addEventListener('click', function() {
+                if (window.ChannelOnboarding) window.ChannelOnboarding.open();
+            });
+        }
         var wizardBtn = document.getElementById('bp-open-wizard');
-        if (wizardBtn) wizardBtn.addEventListener('click', function() {
-            window.closeBuildingPanel();
-            setTimeout(function() { if (window.SetupWizard) window.SetupWizard.open('medieval'); }, 200);
-        });
+        if (wizardBtn) {
+            wizardBtn.addEventListener('click', function() {
+                closeBuildingPanel();
+                setTimeout(function() { if (window.SetupWizard) window.SetupWizard.open('medieval'); }, 200);
+            });
+        }
         var alliedBtn = document.getElementById('bp-open-allied');
-        if (alliedBtn) alliedBtn.addEventListener('click', function() {
-            window.closeBuildingPanel();
-            setTimeout(function() { if (typeof window.openBuildingPanel === 'function') window.openBuildingPanel('🏰 Rookery'); }, 200);
-        });
+        if (alliedBtn) {
+            alliedBtn.addEventListener('click', function() {
+                closeBuildingPanel();
+                setTimeout(function() { if (typeof window.openBuildingPanel === 'function') window.openBuildingPanel('🏰 Rookery'); }, 200);
+            });
+        }
         var themeBtn = document.getElementById('bp-open-theme-switcher');
-        if (themeBtn) themeBtn.addEventListener('click', function() {
-            if (window.openThemePicker) { window.openThemePicker(); return; }
-            var overlay = document.getElementById('themeSwitcherOverlay');
-            if (overlay) { overlay.style.display = 'flex'; setTimeout(function() { overlay.classList.add('visible'); }, 50); }
-        });
-
-        // Async: load real channel status from /api/oc/channels/status
-        if (!window._ocChannelFetching) {
-            window._ocChannelFetching = true;
-            var fetcher = (typeof ThemeAuth !== 'undefined' && ThemeAuth.fetch) ? ThemeAuth.fetch.bind(ThemeAuth) : window.fetch.bind(window);
-            fetcher('/api/oc/channels/status').then(function(r) { return r.ok ? r.json() : null; }).then(function(data) {
-                if (data && Array.isArray(data.channels)) {
-                    window._ocChannelList = data.channels;
-                    var rowsEl = document.getElementById('bp-channel-rows');
-                    if (rowsEl) { rowsEl.innerHTML = buildRows(); wireRows(rowsEl); }
+        if (themeBtn) {
+            themeBtn.addEventListener('click', function() {
+                var overlay = document.getElementById('themeSwitcherOverlay');
+                if (overlay) {
+                    overlay.style.display = 'flex';
+                    setTimeout(function() { overlay.classList.add('visible'); }, 50);
                 }
-            }).catch(function() {}).then(function() { window._ocChannelFetching = false; });
+            });
         }
     }
 
@@ -828,6 +654,7 @@
             });
         }
 
+        // Patch onSceneClick
         var origClick = app.onSceneClick.bind(app);
         app.onSceneClick = function (event) {
             var ndc = app.getMouseNDC(event);
@@ -846,12 +673,12 @@
                     if (obj && obj.userData.buildingName) {
                         if (obj.userData.buildingName === '🏰 Royal Court' && window.RoyalCourt) {
                             window.RoyalCourt.show();
-                        } else if (window.MissionHouses && window.MissionHouses.handleClick(obj.userData.buildingName, obj.userData.missionId)) {
+                        } else if (window.MissionHouses && window.MissionHouses.handleClick(obj.userData.buildingName)) {
                             // Mission house click consumed
                         } else {
                             window.openBuildingPanel(obj.userData.buildingName);
                         }
-                        return;
+                        return; // consumed
                     }
                 }
             }
@@ -859,19 +686,9 @@
         };
     }
 
-    // ── Init ─────────────────────────────────────────────────────────────
+    // ── Init: wait for castleApp ─────────────────────────────────────────
     function init() {
         ensurePanelDOM();
-
-        // Wire close button on pre-rendered panel (index.html uses onclick="closeBuildingPanel()")
-        // closeBuildingPanel is already defined globally above, so this works.
-        // But also attach via addEventListener as a safety net for dynamically created panels.
-        var closeBtn = document.getElementById('building-panel-close-btn');
-        if (closeBtn && !closeBtn._wired) {
-            closeBtn.addEventListener('click', window.closeBuildingPanel);
-            closeBtn._wired = true;
-        }
-
         var app = window.castleApp;
         if (app && app.scene && typeof app.onSceneClick === 'function') {
             patchBuildingClick(app);

@@ -30,7 +30,6 @@
     window.openMissionControl = function() {
         if (window.dismissAllOverlays) window.dismissAllOverlays('missionControl');
         if (mcRefreshTimer) { clearInterval(mcRefreshTimer); mcRefreshTimer = null; }
-        mcTranscriptContent = null; // reset so chat reloads fresh on each open
         mcOverlay.style.display = 'flex';
         requestAnimationFrame(function() { mcOverlay.classList.add('visible'); });
         loadMissionControl();
@@ -245,14 +244,11 @@
         var events = [];
         var arr = Array.isArray(sessions) ? sessions : [];
 
-        // Extract events with medieval theming — cap sub-agent history at 3 days
-        var MAX_FEED_AGE = 3 * 24 * 3600 * 1000;
+        // Extract events with medieval theming
         arr.forEach(function(s) {
             var name = (s.label || s.displayName || s.key || 'unknown').replace(/^Cron:\s*/i, '');
 
             if (s.kind === 'subagent') {
-                var age = Date.now() - (s.lastActive || 0);
-                if (s.status !== 'active' && age > MAX_FEED_AGE) return; // skip stale completed quests
                 events.push({
                     time: s.lastActive || 0,
                     icon: s.status === 'active' ? '⚔️' : '🛡️',
@@ -305,70 +301,33 @@
         return html;
     }
 
-    function sanitizeChatContent(raw) {
-        if (!raw) return '';
-        // Strip system injection noise: queued message wrappers, sender metadata, media paths
-        return raw
-            .replace(/\[Queued messages while agent was busy\][\s\S]*?(?=\n\n|\n---|\n#|$)/gi, '[queued messages]')
-            .replace(/^---\s*\nQueued #\d+[\s\S]*?(?=\n---|\n\n[A-Z]|$)/gm, '')
-            .replace(/\[media attached.*?\]/gi, '[📎 attachment]')
-            .replace(/\/home\/[^\s]+\.(jpg|png|jpeg|gif|webp)/gi, '[image]')
-            .replace(/Conversation info \(untrusted metadata\):[\s\S]*?```/g, '')
-            .replace(/Sender \(untrusted metadata\):[\s\S]*?```/g, '')
-            .replace(/System: \[[\d\- :UTC]+\][^\n]*/g, '')
-            .replace(/\n{3,}/g, '\n\n')
-            .trim();
-    }
-
     async function loadRawTranscript() {
         var el = document.getElementById('mcRawTranscript');
         if (!el) return;
-        if (mcTranscriptContent) { el.innerHTML = mcTranscriptContent; return; }
-        el.innerHTML = '<em style="color:rgba(168,162,153,0.6)">Scribes are transcribing the royal conversations...</em>';
+        if (mcTranscriptContent) { el.textContent = mcTranscriptContent; return; }
+        el.textContent = 'Scribes are transcribing the royal conversations...';
         try {
             var resp = await ThemeAuth.fetch(API_URL + '/api/oc/chat');
             if (resp.ok) {
                 var data = await resp.json();
                 var messages = data.messages || data || [];
                 if (Array.isArray(messages) && messages.length > 0) {
-                    var html = '';
+                    var text = '';
                     messages.slice(-50).forEach(function(m) {
-                        var isUser = m.role === 'user';
-                        var roleLabel = isUser ? '👤 Your Majesty' : '🤖 Sycopa';
-                        var raw = typeof m.content === 'string' ? m.content : (m.content && m.content[0] && m.content[0].text ? m.content[0].text : '[royal decree]');
-                        var content = sanitizeChatContent(raw).substring(0, 600);
-                        if (!content) return;
-                        // Escape HTML then apply basic markdown
-                        content = content.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-                        content = content
-                            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-                            .replace(/`([^`]+)`/g, '<code style="background:rgba(255,255,255,0.1);padding:1px 4px;border-radius:3px;font-size:11px;">$1</code>')
-                            .replace(/\n/g, '<br>');
-                        html += '<div style="margin-bottom:14px;">';
-                        html += '<div style="font-size:10px;color:rgba(201,169,89,0.7);font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.06em;">' + roleLabel + '</div>';
-                        html += '<div style="font-size:12px;color:rgba(232,213,176,0.85);line-height:1.5;background:rgba(255,255,255,0.03);border-left:2px solid rgba(201,169,89,' + (isUser ? '0.5' : '0.2') + ');padding:6px 10px;border-radius:0 4px 4px 0;">' + content + '</div>';
-                        html += '</div>';
+                        var role = m.role === 'user' ? '👤 Your Majesty' : '🤖 ApoMac';
+                        var content = typeof m.content === 'string' ? m.content : (m.content && m.content[0] && m.content[0].text ? m.content[0].text : '[royal decree]');
+                        text += role + ':\n' + content.substring(0, 500) + '\n\n';
                     });
-                    mcTranscriptContent = html || '<em style="color:rgba(168,162,153,0.6)">(The chronicle pages are blank)</em>';
+                    mcTranscriptContent = text || '(The chronicle pages are blank)';
                 } else {
-                    mcTranscriptContent = '<em style="color:rgba(168,162,153,0.6)">(No royal conversations recorded)</em>';
+                    mcTranscriptContent = '(No royal conversations recorded)';
                 }
             } else {
-                mcTranscriptContent = '<em style="color:rgba(168,162,153,0.6)">(Chronicle sealed — Royal Seal ' + resp.status + ')</em>';
+                mcTranscriptContent = '(Chronicle sealed — Royal Seal ' + resp.status + ')';
             }
-        } catch(e) { mcTranscriptContent = '<em style="color:rgba(168,162,153,0.6)">(The scribes have fled — reconnect the royal messenger)</em>'; }
+        } catch(e) { mcTranscriptContent = '(The scribes have fled — reconnect the royal messenger)'; }
         var el2 = document.getElementById('mcRawTranscript');
-        if (el2) {
-            // Preserve scroll position when updating content
-            var wasAtBottom = el2.scrollHeight - el2.scrollTop - el2.clientHeight < 50;
-            el2.innerHTML = mcTranscriptContent;
-            
-            // If user was at bottom, keep them at bottom (new messages)
-            // If they were scrolled up, preserve their position
-            if (wasAtBottom) {
-                el2.scrollTop = el2.scrollHeight;
-            }
-        }
+        if (el2) el2.textContent = mcTranscriptContent;
     }
 
     // ═══ RIGHT COLUMN — Court Status ═══
@@ -387,15 +346,7 @@
                 return s.label && s.label.toLowerCase().indexOf(id) >= 0 && s.kind === 'subagent';
             });
             var isActive = liveSession ? liveSession.status === 'active' : false;
-            
-            // Show idle agents even without sessions (demo mode)
-            var dotColor;
-            if (!isActive && arr.length === 0) {
-                // Demo mode - show all agents as idle
-                dotColor = '#64748b';
-            } else {
-                dotColor = isActive ? '#4ade80' : '#64748b';
-            }
+            var dotColor = isActive ? '#4ade80' : '#64748b';
 
             html += '<div class="mc-fleet-pill" data-agent="' + escMc(id) + '">';
             html += '<div class="mc-fleet-pill-dot" style="background:' + dotColor + ';' + (isActive ? 'animation:statusPulse 2.5s infinite;' : '') + '"></div>';
@@ -404,29 +355,21 @@
         });
         html += '</div>';
 
-        // Royal Knights (sub-agents) — only show recent (last 7 days)
-        var MAX_KNIGHT_AGE = 7 * 24 * 3600 * 1000; // 7 days
-        var allSubs = arr.filter(function(s) { return s.kind === 'subagent'; });
-        var subs = allSubs.filter(function(s) {
-            if (s.status === 'active') return true;
-            return (s.lastActive || 0) > Date.now() - MAX_KNIGHT_AGE;
-        });
+        // Royal Knights (sub-agents)
+        var subs = arr.filter(function(s) { return s.kind === 'subagent'; });
         subs.sort(function(a, b) { return (b.lastActive || 0) - (a.lastActive || 0); });
         var activeSubs = subs.filter(function(s) { return s.status === 'active'; });
 
         html += '<div class="mc-section-title" style="margin-top:12px;">⚔️ Royal Knights (' + subs.length + ' total, ' + activeSubs.length + ' active)</div>';
 
         if (subs.length === 0) {
-            html += '<div style="font-size:12px;color:var(--castle-stone-light);padding:8px 0;">No knights deployed recently. The realm is at peace.</div>';
+            html += '<div style="font-size:12px;color:var(--castle-stone-light);padding:8px 0;">No knights deployed in the field.</div>';
         } else {
             var showSubs = activeSubs.concat(subs.filter(function(s) { return s.status !== 'active'; })).slice(0, 8);
             showSubs.forEach(function(s) {
                 var isAct = s.status === 'active';
                 var ago = Date.now() - (s.lastActive || 0);
-                var agoStr = ago < 60000 ? 'now' :
-                    ago < 3600000 ? Math.floor(ago/60000) + 'm' :
-                    ago < 86400000 ? Math.floor(ago/3600000) + 'h' :
-                    Math.floor(ago/86400000) + 'd';
+                var agoStr = ago < 60000 ? 'now' : ago < 3600000 ? Math.floor(ago/60000) + 'm' : Math.floor(ago/3600000) + 'h';
                 var label = (s.label || s.displayName || 'knight').replace(/^Cron:\s*/i, '');
 
                 html += '<div class="mc-sub-item">';
@@ -828,13 +771,12 @@
             el.style.animation = 'ravenFly 1.2s ease-in-out';
             setTimeout(() => { el.style.animation = ''; }, 1200);
         });
-
-        // Show actual message content in notification — click reveals full text
+        
+        // Show actual message content in notification
         var lastMsg = Array.isArray(chat) ? chat[chat.length - 1] : null;
-        var fullBody = lastMsg ? (lastMsg.content || lastMsg.text || lastMsg.message || '') : '';
-        var preview = fullBody.substring(0, 55) + (fullBody.length > 55 ? '…' : '');
-        var notifText = preview ? '📜 ' + preview : '📜 New message from the realm';
-        addMedievalNotification(notifText, 'info', fullBody);
+        var msgBody = lastMsg ? (lastMsg.content || lastMsg.text || lastMsg.message || '').substring(0, 60) : '';
+        var notifText = msgBody ? '📜 ' + msgBody : '📜 New message from the realm';
+        addMedievalNotification(notifText, 'info');
     }
     
     function updateMedievalMissionControl(sessions, memory) {
@@ -846,45 +788,7 @@
         }
     }
     
-    function showMessagePopup(body) {
-        // Remove existing popup
-        var existing = document.getElementById('realm-msg-popup');
-        if (existing) existing.remove();
-
-        var overlay = document.createElement('div');
-        overlay.id = 'realm-msg-popup';
-        overlay.style.cssText = 'position:fixed;inset:0;z-index:9990;display:flex;align-items:center;justify-content:center;background:rgba(5,10,25,.8);backdrop-filter:blur(4px);opacity:0;transition:opacity .2s;';
-
-        // Convert light markdown to HTML
-        function mdToHtml(text) {
-            return text
-                .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-                .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
-                .replace(/\*(.+?)\*/g,'<em>$1</em>')
-                .replace(/`([^`]+)`/g,'<code style="background:rgba(201,169,89,.15);padding:1px 5px;border-radius:3px;font-size:12px;">$1</code>')
-                .replace(/\n/g,'<br>');
-        }
-
-        var box = document.createElement('div');
-        box.style.cssText = 'width:min(560px,92vw);max-height:75vh;overflow-y:auto;background:rgba(15,25,50,.96);border:1px solid rgba(201,169,89,.5);border-radius:6px;padding:24px;box-shadow:0 0 50px rgba(201,169,89,.2);';
-        box.innerHTML =
-            '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">' +
-                '<span style="font-family:Cinzel,serif;font-size:15px;color:#c9a959;letter-spacing:.05em;">📜 Message from the Realm</span>' +
-                '<button id="realm-msg-close" style="background:none;border:none;color:rgba(168,162,153,.7);font-size:20px;cursor:pointer;line-height:1;">✕</button>' +
-            '</div>' +
-            '<div style="font-family:Crimson Text,serif;font-size:14px;color:rgba(220,210,195,.9);line-height:1.7;white-space:pre-wrap;">' + mdToHtml(body) + '</div>';
-
-        overlay.appendChild(box);
-        document.body.appendChild(overlay);
-        requestAnimationFrame(function() { overlay.style.opacity = '1'; });
-
-        function close() { overlay.style.opacity = '0'; setTimeout(function() { overlay.remove(); }, 200); }
-        document.getElementById('realm-msg-close').addEventListener('click', close);
-        overlay.addEventListener('click', function(e) { if (e.target === overlay) close(); });
-        document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc); } });
-    }
-
-    function addMedievalNotification(message, type = 'info', fullContent = '') {
+    function addMedievalNotification(message, type = 'info') {
         const notification = document.createElement('div');
         notification.className = `medieval-notification medieval-notification--${type}`;
         notification.textContent = message;
@@ -903,23 +807,9 @@
             z-index: 2000;
             box-shadow: 0 4px 12px rgba(0,0,0,0.3);
             animation: medievalNotificationSlide 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-            max-width: 280px;
-            cursor: pointer;
+            max-width: 250px;
         `;
-
-        // Click → show full content popup, or open Mission Control
-        notification.addEventListener('click', function() {
-            notification.remove();
-            if (fullContent && fullContent.trim()) {
-                showMessagePopup(fullContent);
-            } else {
-                // No content — open Mission Control
-                if (typeof window.openMissionControl === 'function') {
-                    window.openMissionControl();
-                }
-            }
-        });
-
+        
         document.body.appendChild(notification);
         
         // Auto-remove after 4 seconds

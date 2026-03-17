@@ -59,8 +59,8 @@ class MedievalCastle3D {
 
     setupThreeJS() {
         const container = document.getElementById('scene-container');
-        const w = container.clientWidth || window.innerWidth;
-        const h = container.clientHeight || window.innerHeight;
+        const w = container.clientWidth;
+        const h = container.clientHeight;
 
         // Scene
         this.scene = new THREE.Scene();
@@ -241,8 +241,8 @@ class MedievalCastle3D {
 
     onResize() {
         const container = document.getElementById('scene-container');
-        const w = container.clientWidth || window.innerWidth;
-        const h = container.clientHeight || window.innerHeight;
+        const w = container.clientWidth;
+        const h = container.clientHeight;
         const aspect = w / h;
         const frustum = 18;
 
@@ -404,7 +404,6 @@ class MedievalCastle3D {
                     });
                     mat.needsUpdate = true;
                 });
-            }
         });
     }
 
@@ -1005,9 +1004,6 @@ class MedievalCastle3D {
 
     // ── Day/Night Cycle (60s = full day) ─────────────────
     updateDayNight(elapsed) {
-        // Respect forced override from hotbar toggle
-        if (window._forcedDayNight) return;
-
         // Sync cycle to real local time (6am=dawn, 8pm=dusk, 1hr in-game loop offset by current hour)
         const now = new Date();
         const realFraction = (now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600) / 24;
@@ -1966,15 +1962,10 @@ class MedievalCastle3D {
         document.getElementById('stat-resources').textContent = (totalTokens / 1000).toFixed(1) + 'k';
         document.getElementById('stat-uptime').textContent = this.calculateOverallUptime(sessions);
 
-        // Add recent activity (only log NEW sessions, not repeats)
+        // Add recent activity
         if (sessions.length > 0) {
             const recentSession = sessions.sort((a, b) => (b.lastActive || 0) - (a.lastActive || 0))[0];
-            const sessionKey = recentSession.label || recentSession.key || '';
-            // Skip cron heartbeat noise and already-logged sessions
-            if (!sessionKey.toLowerCase().includes('heartbeat') && sessionKey !== this._lastLoggedSession) {
-                this._lastLoggedSession = sessionKey;
-                this.addActivityLog(`Royal session active: ${sessionKey}`, 'system');
-            }
+            this.addActivityLog(`Royal session active: ${recentSession.label || recentSession.key}`, 'system');
         }
     }
 
@@ -2048,8 +2039,8 @@ class MedievalCastle3D {
                         }
                     }
 
-                    // Update activity with real data (every 5 min, not 30s)
-                    if (Date.now() - this.lastMetricsUpdate > 300000) {
+                    // Update activity with real data
+                    if (Date.now() - this.lastMetricsUpdate > 30000) { // Every 30s
                         this.addActivityLog(`Royal court status: ${totalSessions} sessions, ${(totalTokens/1000).toFixed(1)}k wisdom gathered`, 'Royal Herald');
                         this.lastMetricsUpdate = Date.now();
                     }
@@ -2076,19 +2067,7 @@ class MedievalCastle3D {
 
     updateAgentRoster(agents) {
         const c = document.getElementById('agents-list');
-        if (!c) return;
         if (!agents.length) agents = Array.from(this.agents.entries()).map(([id, a]) => ({ id, name: id, role: a.role, status: a.status, metrics: a.metrics }));
-        // Fallback: always show core agents even without live data
-        if (!agents.length) {
-            agents = [
-                { id: 'apomac', name: 'ApoMac', role: 'King', status: 'active', metrics: {} },
-                { id: 'sycopa', name: 'Sycopa', role: 'Advisor', status: 'idle', metrics: {} },
-                { id: 'forge', name: 'Forge', role: 'Smith', status: 'idle', metrics: {} },
-                { id: 'atlas', name: 'Atlas', role: 'Scribe', status: 'idle', metrics: {} },
-                { id: 'hunter', name: 'Hunter', role: 'Huntsman', status: 'idle', metrics: {} },
-                { id: 'sentinel', name: 'Sentinel', role: 'Guard', status: 'idle', metrics: {} }
-            ];
-        }
         c.innerHTML = agents.map(a => {
             const d = this.agents.get(a.id);
             const st = a.status || 'idle';

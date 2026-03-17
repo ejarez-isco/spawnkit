@@ -2,9 +2,10 @@
     'use strict';
 
     var themes = [
-        { name: 'Medieval Castle', path: '/office-medieval/', icon: '🏰', desc: '3D castle — Three.js (current)', current: true },
-        { name: 'Medieval v2', path: '/office-medieval-v2/', icon: '⚔️', desc: 'Castle v2 — lighter engine' },
         { name: 'Executive Office', path: '/server/', icon: '🏢', desc: 'Frosted glass, Apple aesthetic' },
+        { name: 'Medieval Castle', path: '/office-medieval/', icon: '🏰', desc: 'Three.js 3D castle (current)', current: true },
+
+        { name: 'Green Iso', path: '/green-iso/', icon: '🌿', desc: 'Isometric agent city' },
         { name: 'GameBoy', path: '/office-gameboy/', icon: '🎮', desc: 'Retro pixel handheld' },
     ];
 
@@ -65,7 +66,6 @@
 
     var pickerOverlay = null;
     window.openThemePicker = function() {
-        if (window.dismissAllOverlays) window.dismissAllOverlays('themePicker');
         if (!pickerOverlay) pickerOverlay = createPicker();
         pickerOverlay.style.display = 'flex';
     };
