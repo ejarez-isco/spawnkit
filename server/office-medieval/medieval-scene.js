@@ -1,7 +1,11 @@
-// Use global THREE.js (loaded by main page)
-const THREE = window.THREE;
-const OrbitControls = THREE.OrbitControls;
-const GLTFLoader = THREE.GLTFLoader;
+import * as THREE from 'three';
+// Expose THREE globally for non-module scripts (mission-houses, integration, etc.)
+window.THREE = THREE;
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 
 // ═══════════════════════════════════════════════════════════════
 // MedievalCastle3D — Three.js Scene

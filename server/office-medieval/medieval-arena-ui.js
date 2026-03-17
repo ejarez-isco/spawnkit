@@ -1,4 +1,9 @@
-// Placeholder file to prevent 404 errors
-// This file was removed but may still be referenced in cached HTML
-// The actual arena functionality is in medieval-arena.js and medieval-arena-fx.js
-console.log('[Arena] Placeholder loaded - actual arena system in medieval-arena.js');
+/**
+ * medieval-arena-ui.js — DEPRECATED
+ * The Arena UI now lives entirely in medieval-arena.js (render() method).
+ * This file is kept as a stub to avoid 404s on cached script tags.
+ */
+(function() {
+    'use strict';
+    console.warn('[ArenaUI] medieval-arena-ui.js is deprecated — UI lives in medieval-arena.js render()');
+})();

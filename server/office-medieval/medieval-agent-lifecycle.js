@@ -342,7 +342,6 @@ function applyRoutineWaypoints(app) {
         if (!targetZone) return;
 
         const jitter = () => (Math.random() - 0.5) * 3;
-        if (!charData.waypoints) charData.waypoints = [];
         charData.waypoints[0] = { x: targetZone.x + jitter(), z: targetZone.z + jitter() };
 
         state.lastThought = routine.thought;

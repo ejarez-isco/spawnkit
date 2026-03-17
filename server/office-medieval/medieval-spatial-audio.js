@@ -21,10 +21,6 @@
   }
 
   function setupAudioSystem() {
-    if (!window.castleApp || !window.castleApp.camera) {
-      console.warn('[SpatialAudio] Castle app camera not ready, retrying...');
-      return;
-    }
     // Create audio listener and attach to camera
     audioListener = new window.THREE.AudioListener();
     window.castleApp.camera.add(audioListener);
@@ -44,25 +40,15 @@
   }
 
   function createAmbientSounds() {
-    // Check if audio context is available and not suspended
-    if (!audioListener || !audioListener.context || audioListener.context.state === 'suspended') {
-      console.warn('[SpatialAudio] Audio context not ready or suspended, deferring ambient sounds');
-      return;
-    }
+    // Ambient medieval atmosphere
+    var audioLoader = new window.THREE.AudioLoader();
 
-    try {
-      // Ambient medieval atmosphere
-      var audioLoader = new window.THREE.AudioLoader();
-
-      // Create ambient audio (wind, distant activity)
-      ambientAudio = new window.THREE.Audio(audioListener);
+    // Create ambient audio (wind, distant activity)
+    ambientAudio = new window.THREE.Audio(audioListener);
     
-      // Create a simple ambient soundscape with Web Audio API
-      if (audioListener.context) {
-        createProceduralAmbient();
-      }
-    } catch (error) {
-      console.error('[SpatialAudio] Error creating ambient sounds:', error);
+    // Create a simple ambient soundscape with Web Audio API
+    if (audioListener.context) {
+      createProceduralAmbient();
     }
   }
 

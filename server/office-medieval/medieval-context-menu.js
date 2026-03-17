@@ -53,11 +53,8 @@
   }
 
   function bindEvents() {
-    if (!window.castleApp || !window.castleApp.renderer || !window.castleApp.renderer.domElement) {
-      console.warn('[ContextMenu] Castle app renderer not ready, retrying...');
-      return;
-    }
     var canvas = window.castleApp.renderer.domElement;
+    if (!canvas) return;
 
     canvas.addEventListener('contextmenu', handleRightClick, false);
   }
