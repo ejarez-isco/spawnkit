@@ -807,12 +807,24 @@
     <script>
     // Conditional engine loader: WebGL → Three.js, no WebGL → 2D canvas
     if (window._hasWebGL) {
-        // Load Three.js scripts (your polished 3D castle) - no longer modules
+        // Add import map for THREE.js before loading modules
+        var importMap = document.createElement('script');
+        importMap.type = 'importmap';
+        importMap.textContent = JSON.stringify({
+            "imports": {
+                "three": "https://unpkg.com/three@0.164.1/build/three.module.js",
+                "three/examples/jsm/": "https://unpkg.com/three@0.164.1/examples/jsm/"
+            }
+        });
+        document.head.appendChild(importMap);
+        
+        // Load Three.js modules (your polished 3D castle) - RESTORED MODULE TYPE
         ['medieval-scene.js','medieval-world.js','medieval-particles.js',
          'medieval-characters-v2.js','medieval-agent-lifecycle.js',
          'medieval-sky.js','medieval-weather.js'].forEach(function(src) {
             var s = document.createElement('script');
-            s.src = src + "?v=22"; // Increment version to force reload
+            s.type = 'module'; // FIXED: Restore module type for ES6 imports
+            s.src = src + "?v=23"; // Increment version to force reload
             document.head.appendChild(s);
         });
     } else {

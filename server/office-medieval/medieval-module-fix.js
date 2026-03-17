@@ -35,14 +35,16 @@
         initializationAttempts++;
         
         if (initializationAttempts > MAX_ATTEMPTS) {
-            console.error('[ModuleFix] ❌ Failed to initialize after', MAX_ATTEMPTS, 'attempts');
+            console.error('[ModuleFix] ❌ Failed to initialize after', MAX_ATTEMPTS, 'attempts - showing fallback');
             showFallbackInterface();
             return;
         }
         
         if (!checkDependencies()) {
-            console.log('[ModuleFix] ⏳ Dependencies not ready, attempt', initializationAttempts, '- retrying...');
-            setTimeout(safeInitialization, 100);
+            if (initializationAttempts % 10 === 0) { // Only log every 10th attempt to reduce spam
+                console.log('[ModuleFix] ⏳ Dependencies not ready, attempt', initializationAttempts, '- retrying...');
+            }
+            setTimeout(safeInitialization, 200); // Longer delay for module loading
             return;
         }
         
@@ -50,7 +52,16 @@
         const sceneContainer = document.getElementById('scene-container');
         if (!sceneContainer) {
             console.log('[ModuleFix] ⏳ Scene container not ready, attempt', initializationAttempts, '- retrying...');
-            setTimeout(safeInitialization, 100);
+            setTimeout(safeInitialization, 200);
+            return;
+        }
+        
+        // Check if MedievalCastle3D class is available (from ES6 module)
+        if (!window.MedievalCastle3D) {
+            if (initializationAttempts % 10 === 0) { // Reduce spam
+                console.log('[ModuleFix] ⏳ MedievalCastle3D class not loaded yet, attempt', initializationAttempts, '- waiting for ES6 modules...');
+            }
+            setTimeout(safeInitialization, 200);
             return;
         }
         
@@ -58,23 +69,12 @@
         
         try {
             // Initialize 3D scene if not already done
-            if (!window.medievalCastle3D && window.MedievalCastle3D) {
+            if (!window.medievalCastle3D) {
                 console.log('[ModuleFix] 🏰 Creating MedievalCastle3D instance...');
                 window.medievalCastle3D = new window.MedievalCastle3D();
-                
-                // Call init if it exists
-                if (window.medievalCastle3D.init) {
-                    console.log('[ModuleFix] 🚀 Calling init() method...');
-                    window.medievalCastle3D.init();
-                }
-                
                 console.log('[ModuleFix] ✅ Medieval Castle 3D initialized successfully');
-            } else if (window.medievalCastle3D) {
-                console.log('[ModuleFix] ℹ️ Medieval Castle 3D already exists');
             } else {
-                console.error('[ModuleFix] ❌ MedievalCastle3D class not available');
-                setTimeout(safeInitialization, 100);
-                return;
+                console.log('[ModuleFix] ℹ️ Medieval Castle 3D already exists');
             }
         } catch (error) {
             console.error('[ModuleFix] ❌ Failed to initialize 3D scene:', error);
@@ -164,13 +164,15 @@
             console.log('[ModuleFix] 📋 DOM loaded, starting module loading tracker...');
             trackModuleLoading();
             fixAudioContext();
-            setTimeout(safeInitialization, 500);
+            // Wait longer for ES6 modules to load
+            setTimeout(safeInitialization, 2000);
         });
     } else {
         console.log('[ModuleFix] 📋 DOM already loaded, starting immediately...');
         trackModuleLoading();
         fixAudioContext();
-        setTimeout(safeInitialization, 100);
+        // Wait longer for ES6 modules to load
+        setTimeout(safeInitialization, 1500);
     }
     
     // Expose debugging function
