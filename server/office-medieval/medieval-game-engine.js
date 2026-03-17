@@ -332,32 +332,78 @@
     if (!bar) {
       bar = document.createElement('div');
       bar.id = 'game-engine-status';
-      bar.style.cssText = 'position:fixed;top:52px;right:12px;z-index:150;' +
+      // Positioned top-left, shifted right so it never overlaps the left-panel close button
+      bar.style.cssText = 'position:fixed;bottom:80px;left:12px;z-index:160;' +
         'background:rgba(26,26,46,0.92);border:1px solid rgba(201,169,89,0.4);' +
         'border-radius:8px;padding:8px 12px;font-family:Crimson Text,serif;' +
-        'color:#f4e4bc;font-size:11px;max-width:220px;backdrop-filter:blur(8px);' +
-        'box-shadow:0 2px 12px rgba(0,0,0,0.3);pointer-events:none;';
+        'color:#f4e4bc;font-size:11px;max-width:220px;min-width:120px;backdrop-filter:blur(8px);' +
+        'box-shadow:0 2px 12px rgba(0,0,0,0.3);pointer-events:auto;overflow:hidden;' +
+        'transition:all 0.3s cubic-bezier(0.4,0,0.2,1);';
       document.body.appendChild(bar);
     }
 
+    // Track collapsed state on the element itself
+    if (bar._questCollapsed === undefined) bar._questCollapsed = false;
+
+    // Reposition dynamically: shift right when left sidebar is open
+    var sidebar = document.querySelector('.castle-sidebar');
+    var sidebarOpen = sidebar && sidebar.classList.contains('panel-open');
+    bar.style.left = '12px'; // always bottom-left, sidebar doesn't overlap
+
+    // Show real missions from SpawnKit data (Option A)
+    var missions = (window.SpawnKit && window.SpawnKit.data && window.SpawnKit.data.missions) || [];
+    var activeMissions = missions.filter(function(m) { return m.status === 'in_progress' || m.status === 'active'; });
+
     var lines = [];
-    agentActions.forEach(function (state, agentId) {
-      if (state.action === 'idle') return;
-      var elapsed = Math.floor((Date.now() - state.since) / 1000);
-      var timeStr = elapsed < 60 ? elapsed + 's' : Math.floor(elapsed / 60) + 'm';
+    activeMissions.forEach(function (m) {
+      var pct = Math.round((m.progress || 0) * 100);
+      var priorityColor = m.priority === 'critical' ? '#ff6b6b' : m.priority === 'high' ? '#ffaa33' : '#4ade80';
       lines.push(
         '<div style="display:flex;align-items:center;gap:4px;margin:2px 0;">' +
-        '<span>' + state.emoji + '</span>' +
-        '<span style="color:#c9a959;font-weight:600;">' + agentId + '</span>' +
-        '<span style="opacity:0.7;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">— ' + state.label + '</span>' +
-        '<span style="color:#4ade80;font-size:9px;">' + timeStr + '</span>' +
+        '<span style="color:' + priorityColor + ';font-size:9px;">●</span>' +
+        '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + (m.title || m.name) + '</span>' +
+        '<span style="color:#4ade80;font-size:9px;">' + pct + '%</span>' +
         '</div>'
       );
     });
 
+    // Make bar clickable → open Mission Control
+    bar.style.pointerEvents = 'auto';
+    bar.style.cursor = 'pointer';
+    bar.onclick = function() {
+      var mcToggle = document.querySelector('.mc-toggle');
+      if (mcToggle) mcToggle.click();
+    };
+
     if (lines.length > 0) {
-      bar.innerHTML = '<div style="color:#c9a959;font-weight:600;margin-bottom:4px;font-size:12px;">' +
-        '⚔️ Active Quests (' + lines.length + ')</div>' + lines.join('');
+      // Collapse / expand toggle
+      var collapseIcon = bar._questCollapsed ? '▶' : '▼';
+      var collapseBtn = '<button id="game-engine-collapse" style="' +
+        'background:none;border:none;color:#c9a959;cursor:pointer;font-size:10px;' +
+        'padding:2px 4px;margin-left:6px;line-height:1;' +
+        'pointer-events:auto;opacity:0.8;" title="' + (bar._questCollapsed ? 'Expand' : 'Collapse') + '">' +
+        collapseIcon + '</button>';
+      var header = '<div style="color:#c9a959;font-weight:600;font-size:12px;' +
+        'display:flex;align-items:center;justify-content:space-between;cursor:pointer;' +
+        'user-select:none;' +
+        (bar._questCollapsed ? '' : 'margin-bottom:4px;') + '" title="Click to open Mission Control">' +
+        '<span>⚔️ Active Quests (' + lines.length + ')</span>' +
+        collapseBtn + '</div>';
+      var body = bar._questCollapsed
+        ? ''
+        : '<div id="game-engine-body">' + lines.join('') + '</div>';
+      bar.innerHTML = header + body;
+
+      // Clicking anywhere on the header toggles collapse
+      var headerEl = bar.querySelector('div');
+      if (headerEl) {
+        headerEl.addEventListener('click', function (e) {
+          e.stopPropagation();
+          bar._questCollapsed = !bar._questCollapsed;
+          updateStatusDisplay();
+        });
+      }
+
       bar.style.display = 'block';
     } else {
       // Hide completely when no active quests

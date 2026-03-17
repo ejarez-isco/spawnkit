@@ -20,6 +20,25 @@
     function warn() { console.warn.apply(console, [LOG_PREFIX].concat(Array.prototype.slice.call(arguments))); }
     function err() { console.error.apply(console, [LOG_PREFIX].concat(Array.prototype.slice.call(arguments))); }
 
+    // ── Chat formatting helpers ──────────────────────────────────────
+    function formatChatMsg(raw) {
+        var text = (raw || '').substring(0, 2000);
+        return esc(text)
+            .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*(.+?)\*/g, '<em>$1</em>')
+            .replace(/`([^`]+)`/g, '<code style="background:rgba(201,169,89,.1);padding:1px 4px;border-radius:3px;font-size:11px;">$1</code>')
+            .replace(/^### (.+)$/gm, '<strong style="color:#c9a959;font-size:13px;">$1</strong>')
+            .replace(/^## (.+)$/gm, '<strong style="color:#c9a959;font-size:14px;">$1</strong>')
+            .replace(/^- (.+)$/gm, '• $1')
+            .replace(/\n/g, '<br>');
+    }
+    function autoScrollChat(el) {
+        // Only auto-scroll if user is near the bottom (within 80px)
+        if (el.scrollHeight - el.scrollTop - el.clientHeight < 80) {
+            el.scrollTop = el.scrollHeight;
+        }
+    }
+
     // ── Color palette ─────────────────────────────────────────────────
     var HOUSE_COLORS = [
         { name: 'Indigo',  roof: 0x6366f1 }, { name: 'Emerald', roof: 0x10b981 },
@@ -92,6 +111,8 @@
                     }
                 });
             }
+            // Notify any open overlays that data refreshed
+            window.dispatchEvent(new CustomEvent('missions-synced', { detail: { count: missions.length } }));
         }).catch(function(e) { warn('Backend load failed (using localStorage):', e.message || e); });
 
         return missions;
@@ -111,6 +132,16 @@
             if (data.ok) log('Synced', data.count, 'missions to backend');
             else warn('Backend sync error:', data.error);
         }).catch(function(e) { warn('Backend sync failed:', e.message || e); });
+    }
+
+    // Patch a single mission field to backend (fast, avoids full array write race)
+    function patchMission(missionId, updates) {
+        var fetcher = (typeof ThemeAuth !== 'undefined' && ThemeAuth.fetch) ? ThemeAuth.fetch.bind(ThemeAuth) : fetch.bind(window);
+        return fetcher('/api/oc/missions/' + missionId, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(updates),
+        }).then(function(r) { return r.json(); }).catch(function(e) { warn('PATCH mission failed:', e); return {}; });
     }
 
     function genId() { return 'mission_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 5); }
@@ -199,11 +230,11 @@
 
         group.position.set(pos.x, 0, pos.z);
         group.userData.missionId = mission.id;
-        group.userData.buildingName = '🏠 ' + mission.name;
+        group.userData.buildingName = (mission.icon || '🏠') + ' ' + mission.name;
         group.traverse(function(child) {
             if (child.isMesh) {
                 child.userData.missionId = mission.id;
-                child.userData.buildingName = '🏠 ' + mission.name;
+                child.userData.buildingName = (mission.icon || '🏠') + ' ' + mission.name;
             }
         });
 
@@ -423,6 +454,25 @@
         var mission = missions.find(function(m) { return m.id === missionId; });
         if (!mission) { warn('Mission not found:', missionId); return; }
 
+        // Refresh from backend before rendering (picks up server-created tasks + status changes)
+        var fetcher2 = (typeof ThemeAuth !== 'undefined' && ThemeAuth.fetch) ? ThemeAuth.fetch.bind(ThemeAuth) : fetch.bind(window);
+        fetcher2('/api/oc/missions').then(function(r) { return r.json(); }).then(function(data) {
+            var backend = data.missions || [];
+            var fresh = backend.find(function(m) { return m.id === missionId; });
+            if (fresh) {
+                // Merge backend state into local missions array
+                var idx = missions.findIndex(function(m) { return m.id === missionId; });
+                if (idx !== -1) missions[idx] = fresh;
+                else missions.push(fresh);
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(missions)); } catch(e) {}
+                mission = fresh;
+            }
+        }).catch(function() {}).finally(function() {
+            _renderMissionOverlay(missionId, mission);
+        });
+    }
+
+    function _renderMissionOverlay(missionId, mission) {
         log('Opening overlay for:', mission.name);
         if (window.dismissAllOverlays) window.dismissAllOverlays('missionOverlay');
         if (activeOverlay) { activeOverlay.remove(); activeOverlay = null; }
@@ -457,8 +507,8 @@
 
             // Progress
             '<div style="margin-bottom:16px;">' +
-                '<div style="display:flex;justify-content:space-between;font-size:12px;color:rgba(168,162,153,.7);margin-bottom:4px;"><span>Progress</span><span>' + doneTasks + '/' + tasks.length + ' (' + pct + '%)</span></div>' +
-                '<div style="height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;"><div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,#c9a959,#f59e0b);border-radius:3px;"></div></div>' +
+                '<div style="display:flex;justify-content:space-between;font-size:12px;color:rgba(168,162,153,.7);margin-bottom:4px;"><span>Progress</span><span data-progress-text>' + doneTasks + '/' + tasks.length + ' (' + pct + '%)</span></div>' +
+                '<div style="height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;"><div data-progress-bar style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,#c9a959,#f59e0b);border-radius:3px;transition:width 0.3s;"></div></div>' +
             '</div>' +
 
             // Tasks
@@ -515,10 +565,10 @@
             } else {
                 chatEl.innerHTML = messages.slice(-20).map(function(m) {
                     var role = m.role === 'user' ? '👤' : '🤖';
-                    var text = (m.content || m.text || '').substring(0, 300);
-                    return '<div style="margin-bottom:6px;"><span style="color:rgba(201,169,89,.6);">' + role + '</span> <span style="color:rgba(168,162,153,.8);">' + esc(text) + '</span></div>';
+                    var roleLabel = m.role === 'user' ? 'You' : (m.agent || 'Agent');
+                    return '<div style="margin-bottom:8px;padding:6px 8px;background:rgba(0,0,0,.15);border-radius:4px;border-left:2px solid rgba(201,169,89,' + (m.role === 'user' ? '.2' : '.4') + ');"><span style="color:rgba(201,169,89,.6);font-size:11px;">' + role + ' ' + esc(roleLabel) + '</span><br><span style="color:rgba(220,210,195,.85);font-size:12px;line-height:1.5;">' + formatChatMsg(m.content || m.text || '') + '</span></div>';
                 }).join('');
-                chatEl.scrollTop = chatEl.scrollHeight;
+                autoScrollChat(chatEl);
             }
         });
 
@@ -549,11 +599,31 @@
         overlay.addEventListener('click', function(e) { if (e.target === overlay) closeMissionOverlay(); });
         document.addEventListener('keydown', _escHandler);
 
-        // Task checkboxes
+        // Task checkboxes — FIX 4: update progress bar inline
         content.querySelectorAll('.mh-task-check').forEach(function(cb) {
             cb.addEventListener('change', function() {
                 var idx = parseInt(this.dataset.idx);
-                if (mission.tasks[idx]) { mission.tasks[idx].done = this.checked; saveMissions(); updateHouseStatus(missionId); }
+                if (mission.tasks[idx]) {
+                    mission.tasks[idx].done = this.checked;
+                    // Persist: localStorage + full backend sync + targeted PATCH
+                    saveMissions();
+                    patchMission(missionId, { tasks: mission.tasks });
+                    updateHouseStatus(missionId);
+                    // Update progress bar inline without closing overlay
+                    var done = mission.tasks.filter(function(t) { return t.done; }).length;
+                    var total = mission.tasks.length;
+                    var pct = total > 0 ? Math.round(done / total * 100) : 0;
+                    var progressText = content.querySelector('[data-progress-text]');
+                    var progressBar = content.querySelector('[data-progress-bar]');
+                    if (progressText) progressText.textContent = done + '/' + total + ' (' + pct + '%)';
+                    if (progressBar) progressBar.style.width = pct + '%';
+                    // Update task text style (strikethrough when done)
+                    var taskSpan = this.parentElement.querySelector('span');
+                    if (taskSpan) {
+                        taskSpan.style.color = this.checked ? 'rgba(168,162,153,.4)' : '#f4e4bc';
+                        taskSpan.style.textDecoration = this.checked ? 'line-through' : 'none';
+                    }
+                }
             });
         });
 
@@ -586,10 +656,10 @@
             var chatEl = document.getElementById('mh-chat-history');
             if (chatEl) {
                 var newMsg = document.createElement('div');
-                newMsg.style.cssText = 'margin-bottom:6px;';
-                newMsg.innerHTML = '<span style="color:rgba(201,169,89,.6);">👤</span> <span style="color:rgba(168,162,153,.8);">' + esc(text) + '</span>';
+                newMsg.style.cssText = 'margin-bottom:8px;padding:6px 8px;background:rgba(0,0,0,.15);border-radius:4px;border-left:2px solid rgba(201,169,89,.2);';
+                newMsg.innerHTML = '<span style="color:rgba(201,169,89,.6);font-size:11px;">👤 You</span><br><span style="color:rgba(220,210,195,.85);font-size:12px;line-height:1.5;">' + formatChatMsg(text) + '</span>';
                 chatEl.appendChild(newMsg);
-                chatEl.scrollTop = chatEl.scrollHeight;
+                autoScrollChat(chatEl);
             }
             // Send via mission-scoped API
             sendMissionChat(missionId, text, function(data) {
@@ -599,12 +669,12 @@
                     data.results.forEach(function(r) {
                         if (r.ok && r.reply) {
                             var replyMsg = document.createElement('div');
-                            replyMsg.style.cssText = 'margin-bottom:6px;';
-                            replyMsg.innerHTML = '<span style="color:rgba(201,169,89,.6);">🤖 ' + esc(r.agent) + '</span> <span style="color:rgba(168,162,153,.8);">' + esc(r.reply.substring(0, 500)) + '</span>';
+                            replyMsg.style.cssText = 'margin-bottom:8px;padding:6px 8px;background:rgba(0,0,0,.15);border-radius:4px;border-left:2px solid rgba(201,169,89,.4);';
+                            replyMsg.innerHTML = '<span style="color:rgba(201,169,89,.6);font-size:11px;">🤖 ' + esc(r.agent) + '</span><br><span style="color:rgba(220,210,195,.85);font-size:12px;line-height:1.5;">' + formatChatMsg(r.reply) + '</span>';
                             chatEl.appendChild(replyMsg);
                         }
                     });
-                    chatEl.scrollTop = chatEl.scrollHeight;
+                    autoScrollChat(chatEl);
                 }
             });
         });
@@ -618,7 +688,7 @@
                     closeMissionOverlay(); decommissionHouse(missionId); return;
                 }
                 if (action === 'activate') {
-                    this.textContent = '⏳ Deploying...';
+                    this.textContent = '⏳ Deploying agents & generating tasks...';
                     this.disabled = true;
                     activateMission(missionId, function(data) {
                         if (data.error) {
@@ -626,6 +696,10 @@
                         } else {
                             mission.activatedAt = new Date().toISOString();
                             mission.status = 'active';
+                            // FIX 1: Pick up auto-generated tasks from backend
+                            if (data.tasks && Array.isArray(data.tasks) && data.tasks.length > 0) {
+                                mission.tasks = data.tasks;
+                            }
                             saveMissions();
                         }
                         closeMissionOverlay(); showMissionOverlay(missionId);
@@ -644,23 +718,54 @@
             var statusPollTimer = setInterval(function() {
                 if (!activeOverlay) { clearInterval(statusPollTimer); return; }
                 fetchMissionStatus(missionId, function(status) {
+                    if (!status) return;
+                    // Update live status panel
                     var el = document.getElementById('mh-live-status');
-                    if (!el || !status) return;
-                    el.style.display = 'block';
-                    var agentHtml = (status.agents || []).map(function(a) {
-                        var dot = a.status === 'working' ? '🟢' : '⚪';
-                        var actionLabel = a.action !== 'idle' ? ' — ' + a.action : '';
-                        return '<div style="display:flex;align-items:center;gap:6px;padding:3px 0;">' +
-                            '<span>' + dot + '</span>' +
-                            '<span style="color:#f4e4bc;font-size:12px;">' + esc(a.agent) + '</span>' +
-                            '<span style="color:rgba(168,162,153,.5);font-size:11px;">' + a.status + actionLabel + '</span>' +
-                            (a.sessions > 0 ? '<span style="color:rgba(201,169,89,.4);font-size:10px;">(' + a.sessions + ' session' + (a.sessions > 1 ? 's' : '') + ')</span>' : '') +
-                        '</div>';
-                    }).join('');
-                    el.innerHTML =
-                        '<div style="font-family:Crimson Text,serif;color:rgba(201,169,89,.6);font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px;">⚡ Live Status</div>' +
-                        agentHtml +
-                        '<div style="margin-top:6px;font-size:10px;color:rgba(168,162,153,.4);">Auto-refreshing every 10s</div>';
+                    if (el) {
+                        el.style.display = 'block';
+                        var agentHtml = (status.agents || []).map(function(a) {
+                            var dot = a.status === 'working' ? '🟢' : '⚪';
+                            var actionLabel = a.action !== 'idle' ? ' — ' + a.action : '';
+                            return '<div style="display:flex;align-items:center;gap:6px;padding:3px 0;">' +
+                                '<span>' + dot + '</span>' +
+                                '<span style="color:#f4e4bc;font-size:12px;">' + esc(a.agent) + '</span>' +
+                                '<span style="color:rgba(168,162,153,.5);font-size:11px;">' + a.status + actionLabel + '</span>' +
+                                (a.sessions > 0 ? '<span style="color:rgba(201,169,89,.4);font-size:10px;">(' + a.sessions + ' session' + (a.sessions > 1 ? 's' : '') + ')</span>' : '') +
+                            '</div>';
+                        }).join('');
+                        el.innerHTML =
+                            '<div style="font-family:Crimson Text,serif;color:rgba(201,169,89,.6);font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px;">⚡ Live Status</div>' +
+                            agentHtml +
+                            '<div style="margin-top:6px;font-size:10px;color:rgba(168,162,153,.4);">Auto-refreshing every 10s</div>';
+                    }
+                    // FIX 4: Sync progress bar from backend status
+                    if (status.progress) {
+                        var progressText = content.querySelector('[data-progress-text]');
+                        var progressBar = content.querySelector('[data-progress-bar]');
+                        if (progressText) progressText.textContent = status.progress.done + '/' + status.progress.total + ' (' + status.progress.percent + '%)';
+                        if (progressBar) progressBar.style.width = status.progress.percent + '%';
+                    }
+                    // Sync tasks from backend (update data without closing overlay)
+                    if (status.tasks && Array.isArray(status.tasks) && status.tasks.length > 0) {
+                        var backendTasks = status.tasks;
+                        var backendDone = backendTasks.filter(function(t) { return t.done; }).length;
+                        var localDone = (mission.tasks || []).filter(function(t) { return t.done; }).length;
+                        if (backendDone > localDone) {
+                            // Agent completed tasks — update data silently
+                            mission.tasks = backendTasks;
+                            saveMissions();
+                            // Update task checkboxes inline without closing overlay
+                            var taskChecks = content.querySelectorAll('.mh-task-check');
+                            taskChecks.forEach(function(cb) {
+                                var idx = parseInt(cb.dataset.idx);
+                                if (backendTasks[idx] && backendTasks[idx].done && !cb.checked) {
+                                    cb.checked = true;
+                                    var span = cb.parentElement.querySelector('span');
+                                    if (span) { span.style.color = 'rgba(168,162,153,.4)'; span.style.textDecoration = 'line-through'; }
+                                }
+                            });
+                        }
+                    }
                 });
             }, 10000);
             // Initial fetch
@@ -888,9 +993,11 @@
             if (label) label.textContent = selectedIcon + ' ' + newName;
             var group = houseGroups.get(missionId);
             if (group) {
-                group.userData.buildingName = '🏠 ' + newName;
+                var buildTag = selectedIcon + ' ' + newName;
+                group.userData.buildingName = buildTag;
+                group.userData.missionId = missionId;
                 group.traverse(function(c) {
-                    if (c.isMesh) c.userData.buildingName = '🏠 ' + newName;
+                    if (c.isMesh) { c.userData.buildingName = buildTag; c.userData.missionId = missionId; }
                     if (c.name === 'roof' && c.material) c.material.color.setHex(parseInt(newColor.replace('#',''), 16));
                 });
             }
@@ -900,11 +1007,18 @@
     }
 
     // ── Click Handler ─────────────────────────────────────────────────
-    function handleBuildingClick(name) {
-        if (!name || !name.startsWith('🏠 ')) return false;
-        var missionName = name.substring(3);
-        var mission = missions.find(function(m) { return m.name === missionName; });
-        if (!mission) { warn('Click on unknown mission house:', missionName); return false; }
+    function handleBuildingClick(name, missionId) {
+        // Support click by missionId (from 3D userData) or by building name
+        var mission;
+        if (missionId) {
+            mission = missions.find(function(m) { return m.id === missionId; });
+        }
+        if (!mission && name) {
+            // Strip leading emoji + space to find mission by name
+            var missionName = name.replace(/^.\s+/, '');
+            mission = missions.find(function(m) { return m.name === missionName; });
+        }
+        if (!mission) { warn('Click on unknown mission house:', name || missionId); return false; }
 
         if (editModeActive) {
             showEditDialog(mission.id);
