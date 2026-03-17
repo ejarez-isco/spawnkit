@@ -800,6 +800,10 @@
     <script src="medieval-spatial-audio.js?v=2"></script>
     <script src="medieval-agent-visuals.js?v=2"></script>
     <script src="src/data-bridge.js"></script>
+    <!-- Version Logger - Shows commit hash first -->
+    <script src="medieval-version-logger.js?v=1"></script>
+    <!-- Medieval Module Loading Fix -->
+    <script src="medieval-module-fix.js?v=1"></script>
     <script>
     // Conditional engine loader: WebGL → Three.js, no WebGL → 2D canvas
     if (window._hasWebGL) {
@@ -808,7 +812,7 @@
          'medieval-characters-v2.js','medieval-agent-lifecycle.js',
          'medieval-sky.js','medieval-weather.js'].forEach(function(src) {
             var s = document.createElement('script');
-            s.src = src + "?v=21";
+            s.src = src + "?v=22"; // Increment version to force reload
             document.head.appendChild(s);
         });
     } else {
