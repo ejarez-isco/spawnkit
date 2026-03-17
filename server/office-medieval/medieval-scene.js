@@ -1,11 +1,36 @@
-import * as THREE from 'three';
-// Expose THREE globally for non-module scripts (mission-houses, integration, etc.)
-window.THREE = THREE;
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+// Use global THREE object (loaded via script tag)
+// Fallback OrbitControls implementation
+const OrbitControls = window.THREE?.OrbitControls || class {
+    constructor(camera, domElement) {
+        this.object = camera;
+        this.domElement = domElement;
+        this.enabled = true;
+        this.enableDamping = false;
+        this.dampingFactor = 0.05;
+        this.enableZoom = true;
+        this.autoRotate = false;
+    }
+    update() {}
+    dispose() {}
+};
+
+// Fallback GLTFLoader
+const GLTFLoader = window.THREE?.GLTFLoader || class {
+    load(url, onLoad, onProgress, onError) {
+        if (onError) onError(new Error('GLTFLoader not available'));
+    }
+};
+
+// Fallback EffectComposer
+const EffectComposer = window.THREE?.EffectComposer || class {
+    constructor() {}
+    addPass() {}
+    render() {}
+    setSize() {}
+};
+
+const RenderPass = window.THREE?.RenderPass || class {};
+const UnrealBloomPass = window.THREE?.UnrealBloomPass || class {};
 
 // ═══════════════════════════════════════════════════════════════
 // MedievalCastle3D — Three.js Scene
