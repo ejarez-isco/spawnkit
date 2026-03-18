@@ -4517,3 +4517,220 @@ body:not([data-theme="dark"]) .dw-overlay {
     font-weight: 700;
     color: var(--text-primary, #111827);
 }
+
+/* Task Queue Manager v1.7.0 Styles */
+.task-queue-panel {
+    background: var(--bg-primary, white);
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 12px;
+    padding: 20px;
+    margin: 20px 0;
+}
+
+.tqp-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.tqp-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.tqp-controls {
+    display: flex;
+    gap: 8px;
+}
+
+.tqp-btn {
+    padding: 6px 12px;
+    border: 1px solid var(--border-color, #e5e7eb);
+    background: var(--bg-primary, white);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.tqp-btn:hover {
+    background: var(--bg-secondary, #f3f4f6);
+}
+
+.tqp-btn--add {
+    background: #10b981;
+    color: white;
+    border-color: #10b981;
+}
+
+.tqp-btn--add:hover {
+    background: #059669;
+}
+
+.tqp-overview {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.tqp-metric {
+    text-align: center;
+    padding: 12px;
+    background: var(--bg-secondary, #f9fafb);
+    border-radius: 8px;
+}
+
+.tqp-metric-label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-secondary, #6b7280);
+    margin-bottom: 4px;
+}
+
+.tqp-metric-value {
+    display: block;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary, #111827);
+}
+
+.tqp-queues {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+}
+
+.agent-queue {
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 8px;
+    padding: 12px;
+    background: #fafbfc;
+}
+
+.aq-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-color, #e5e7eb);
+}
+
+.aq-agent-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.aq-agent-name {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.aq-agent-role {
+    font-size: 12px;
+    color: var(--text-secondary, #6b7280);
+}
+
+.aq-stats {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+}
+
+.aq-queue-count {
+    font-weight: 700;
+    font-size: 16px;
+    color: #3b82f6;
+}
+
+.aq-processing {
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 500;
+}
+
+.aq-processing--idle {
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+.aq-processing--active {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.aq-priorities {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.aq-priority {
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 6px;
+    padding: 8px;
+    background: white;
+}
+
+.aq-priority--critical {
+    border-left: 4px solid #ef4444;
+}
+
+.aq-priority--high {
+    border-left: 4px solid #f97316;
+}
+
+.aq-priority--medium {
+    border-left: 4px solid #eab308;
+}
+
+.aq-priority--low {
+    border-left: 4px solid #22c55e;
+}
+
+.aq-priority-label {
+    font-weight: 600;
+    font-size: 12px;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.aq-priority-count {
+    font-weight: 700;
+    font-size: 11px;
+    padding: 2px 6px;
+    background: var(--bg-secondary, #f3f4f6);
+    border-radius: 3px;
+}
+
+.aq-task-list {
+    margin-top: 6px;
+}
+
+.aq-task {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 6px;
+    margin-bottom: 2px;
+    background: #f9fafb;
+    border-radius: 4px;
+    font-size: 11px;
+}
+
+.aq-task-title {
+    font-weight: 500;
+}
+
+.aq-task-time {
+    color: var(--text-secondary, #6b7280);
+    font-family: monospace;
+}
