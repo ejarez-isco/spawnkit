@@ -4,7 +4,7 @@ const path = require('path');
 const { execSync } = require('child_process');
 
 module.exports = async function deployRoutes(req, res, ctx) {
-  const { readBody, proxyFetch, proxyRequest, WORKSPACE } = ctx;
+  const { readBody, proxyFetch, proxyRequest, WORKSPACE, PORT } = ctx;
 
   // ─── Deploy Assets (static files for cloud-init) ────────────────────
   if (req.url.startsWith('/api/deploy/assets/') && req.method === 'GET') {
