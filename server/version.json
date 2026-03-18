@@ -1,48 +1,48 @@
 {
-  "version": "2.2.0",
-  "buildDate": "2026-03-10T00:30:00Z",
+  "version": "1.70.0",
+  "buildDate": "2026-03-18T05:00:00Z",
   "channel": "main",
-  "tag": "mission-orchestrator",
+  "tag": "stable-features-complete",
   "changes": [
-    "Mission Orchestrator: real agent-mission binding (activate, chat, status, log)",
-    "5 new API endpoints: activate, status, chat (send/get), event log",
-    "Deploy Agents button + Live Status section in mission overlay",
-    "Mission-scoped chat: messages routed to assigned agents via gateway",
-    "Global overlay manager: dismissAllOverlays() prevents stacking popups",
-    "THREE.js crash fix: _sanitizeMaterials() for GLTF cloned materials",
-    "Eliminated all material.clone() calls (4 files)",
-    "Array material support in sanitizer (multi-mat GLTF meshes)",
-    "CSRF guard on missions API (origin/referer check)",
-    "500KB body size limit on POST /api/oc/missions",
-    "MISSIONS_FILE moved to module scope",
-    "Atomic writes for mission persistence (.tmp → rename)",
-    "Fetch timeout (30s) with AbortController on gateway calls",
-    "Staggered polling startup (no thundering herd)",
-    "Forge-reviewed architecture (Sonnet 4.6)"
+    "v1.7.0 FEATURE 3: Smart Notification System - real-time alerts and status updates",
+    "v1.7.0 FEATURE 2: Advanced Task Queue Management - prioritized execution pipeline",
+    "v1.7.0 FEATURE 1: Enhanced Agent Management Panel - comprehensive agent controls",
+    "CHANGE 6/10: Arena integration - connect 3D arena to real battles",
+    "CHANGE 5/10: Agent actions repositioning - better visibility in UI",
+    "CHANGE 4/10: UI Polish - Arena button added to hotbar navigation",
+    "CHANGE 3/10: Empty agents fallback - always show core team members",
+    "CHANGE 2/10: Cache bust 3D modules (v19→v20) for better performance",
+    "Dark screen WebGL fix - proper rendering in low-light themes",
+    "Empty agents fallback stability - robust core team display",
+    "UI polish improvements - consistent Arena button integration",
+    "Agent actions repositioning - enhanced user interaction flows",
+    "Complete Arena integration - seamless 3D battle system connection",
+    "All 6 stable changes successfully deployed and tested"
   ],
   "changelog": [
     {
+      "version": "1.70.0",
+      "date": "2026-03-18",
+      "title": "Stable Features Complete",
+      "items": [
+        "✨ 3 Major Features: Smart Notifications + Task Queue + Enhanced Agent Panel",
+        "🎮 Complete Arena Integration: 3D battles connected to real agent system",
+        "🎨 UI Polish: Dark screen fixes, agent actions repositioning, hotbar improvements",
+        "⚡ Performance: Cache busting, module optimization, stable fallback systems",
+        "🔧 6 Stable Changes: All deployed, tested, and production-ready",
+        "📊 Version tracking: Proper v1.70.0 alignment with codebase"
+      ]
+    },
+    {
       "version": "2.2.0",
       "date": "2026-03-10",
-      "title": "Mission Orchestrator",
+      "title": "Mission Orchestrator (Legacy)",
       "items": [
         "🏰 Real missions: agents receive briefs, chat is scoped, status is live",
         "🔧 6 overlay systems unified — no more stacking popups",
         "🎮 THREE.js GLTF crash eliminated (sanitize cloned materials)",
         "🔒 CSRF + body size limits on API",
         "⚒️ Forge-reviewed with 9/13 issues fixed"
-      ]
-    },
-    {
-      "version": "2.1.0",
-      "date": "2026-03-06",
-      "title": "Cleanup",
-      "items": [
-        "Route fix: / serves office-executive",
-        "SimCity theme removed",
-        "Fake buttons → real <button> elements",
-        "Dead code cleanup: 261→83 files, 180K→47K LOC",
-        "Version footer added"
       ]
     }
   ]
