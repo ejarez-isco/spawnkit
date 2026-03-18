@@ -35,9 +35,9 @@
                 if (window.castleApp) window.castleApp.resetCamera();
             }
         }},
-        { key: '5', icon: '⚙️', label: 'Settings', action: function() {
-            if (typeof window.openBuildingPanel === 'function') window.openBuildingPanel('🏠 Chapel');
-            else if (window.ThemeCustomize) ThemeCustomize.show();
+        { key: '5', icon: '⚡', label: 'Arena', action: function() {
+            if (typeof window.openBuildingPanel === 'function') window.openBuildingPanel('🏟️ Arena');
+            else if (window.showToast) window.showToast('Arena battles coming soon!', 'info');
         }},
         { key: '6', icon: '⚔️', label: 'Summon', action: function() {
             // Prefer the new SummonKnight wizard when available
