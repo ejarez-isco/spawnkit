@@ -59,8 +59,8 @@ class MedievalCastle3D {
 
     setupThreeJS() {
         const container = document.getElementById('scene-container');
-        const w = container.clientWidth;
-        const h = container.clientHeight;
+        const w = container.clientWidth || window.innerWidth;
+        const h = container.clientHeight || window.innerHeight;
 
         // Scene
         this.scene = new THREE.Scene();
@@ -241,8 +241,8 @@ class MedievalCastle3D {
 
     onResize() {
         const container = document.getElementById('scene-container');
-        const w = container.clientWidth;
-        const h = container.clientHeight;
+        const w = container.clientWidth || window.innerWidth;
+        const h = container.clientHeight || window.innerHeight;
         const aspect = w / h;
         const frustum = 18;
 
