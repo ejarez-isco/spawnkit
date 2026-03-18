@@ -1,8 +1,8 @@
 {
-  "version": "1.70.3",
-  "buildDate": "2026-03-18T11:20:00Z",
+  "version": "1.70.4",
+  "buildDate": "2026-03-18T11:25:00Z",
   "channel": "main",
-  "tag": "village-customizer-added",
+  "tag": "3d-engine-stability-complete",
   "changes": [
     "v1.70.3 VILLAGE CUSTOMIZER: Advanced building placement and color editing system",
     "v1.70.2 ARENA BATTLES: Frontend battle system with 3D colosseum integration",
