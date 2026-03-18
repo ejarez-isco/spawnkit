@@ -4,33 +4,62 @@
   "channel": "main",
   "tag": "village-customizer-added",
   "changes": [
-    "v1.7.0 FEATURE 3: Smart Notification System - real-time alerts and status updates",
-    "v1.7.0 FEATURE 2: Advanced Task Queue Management - prioritized execution pipeline",
-    "v1.7.0 FEATURE 1: Enhanced Agent Management Panel - comprehensive agent controls",
-    "CHANGE 6/10: Arena integration - connect 3D arena to real battles",
-    "CHANGE 5/10: Agent actions repositioning - better visibility in UI",
-    "CHANGE 4/10: UI Polish - Arena button added to hotbar navigation",
-    "CHANGE 3/10: Empty agents fallback - always show core team members",
-    "CHANGE 2/10: Cache bust 3D modules (v19→v20) for better performance",
-    "Dark screen WebGL fix - proper rendering in low-light themes",
-    "Empty agents fallback stability - robust core team display",
-    "UI polish improvements - consistent Arena button integration",
-    "Agent actions repositioning - enhanced user interaction flows",
-    "Complete Arena integration - seamless 3D battle system connection",
-    "All 6 stable changes successfully deployed and tested"
+    "v1.70.3 VILLAGE CUSTOMIZER: Advanced building placement and color editing system",
+    "v1.70.2 ARENA BATTLES: Frontend battle system with 3D colosseum integration",
+    "v1.70.1 CINEMATIC TOUR: 6-waypoint camera tour after onboarding complete",
+    "v1.70.0 BASE: Smart notifications, task queue, enhanced agent panel",
+    "WebGL Stability Validator: Bulletproof 3D engine with error handling",
+    "Village Customizer: Interactive building placement and thematic variations",
+    "Arena Battle System: AI agent battles with scoring and arena UI",
+    "Cinematic Camera Tour: Letterbox bars, easeInOutCubic transitions, RPG captions",
+    "3D Engine stability improvements with validation framework",
+    "All features tested with 30-second load validation protocol"
   ],
   "changelog": [
     {
-      "version": "1.70.0",
+      "version": "1.70.3",
       "date": "2026-03-18",
-      "title": "Stable Features Complete",
+      "title": "Village Customizer Added",
       "items": [
-        "✨ 3 Major Features: Smart Notifications + Task Queue + Enhanced Agent Panel",
-        "🎮 Complete Arena Integration: 3D battles connected to real agent system",
-        "🎨 UI Polish: Dark screen fixes, agent actions repositioning, hotbar improvements",
-        "⚡ Performance: Cache busting, module optimization, stable fallback systems",
-        "🔧 6 Stable Changes: All deployed, tested, and production-ready",
-        "📊 Version tracking: Proper v1.70.0 alignment with codebase"
+        "🏘️ Village Customizer: Interactive building placement system",
+        "🎨 Custom village layouts: Save/load village configurations",
+        "🏗️ Thematic variations: Multiple building styles and colors",
+        "⚡ WebGL Stability: Bulletproof validation framework added",
+        "🔧 Error handling: Context loss recovery and graceful fallbacks",
+        "📊 Version bumping: Per-feature versioning implemented"
+      ]
+    },
+    {
+      "version": "1.70.2",
+      "date": "2026-03-18",
+      "title": "Arena Battles Live",
+      "items": [
+        "🏟️ Arena Battle System: AI agent battle colosseum",
+        "⚔️ Combat mechanics: Real agent vs agent battles",
+        "🎮 3D Arena: Physical colosseum with gates and scoreboards",
+        "✨ Battle effects: Visual combat animations and scoring"
+      ]
+    },
+    {
+      "version": "1.70.1", 
+      "date": "2026-03-18",
+      "title": "Cinematic Tour Active",
+      "items": [
+        "🎬 Cinematic Camera Tour: 6-waypoint guided tour",
+        "📹 Letterbox bars: Cinematic feel with proper framing",
+        "✨ RPG-style captions: Beautiful fonts and progress dots",
+        "🎯 easeInOutCubic transitions: Smooth camera movements"
+      ]
+    },
+    {
+      "version": "1.70.0",
+      "date": "2026-03-18", 
+      "title": "Foundation Features",
+      "items": [
+        "✨ Smart Notifications: Real-time alerts and status updates",
+        "📋 Task Queue Management: Prioritized execution pipeline", 
+        "👥 Enhanced Agent Panel: Comprehensive agent controls",
+        "🎨 UI Polish: Dark screen fixes and improved interactions"
       ]
     },
     {
