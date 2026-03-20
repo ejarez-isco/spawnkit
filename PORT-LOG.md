@@ -45,12 +45,66 @@ if (req.url.startsWith('/api/memory'))      { if (await memoryRoutes(req, res, c
 
 ---
 
+### F002-F003: Live Logs + Metrics UI — v1.71.1-F003
+**Date:** 2026-03-20 21:36 UTC  
+**Branch:** feature/F002-F003  
+**Base:** v1.70.4-clean (post F009 merge)  
+**Source:** backup-v1.71.2-agent  
+
+**Files Added:**
+- `server/lib/websocket-logs.js` — WebSocket log streaming manager
+- `server/routes/logs-routes.js` — REST API for agent logs (/api/logs/*)
+- `server/routes/metrics-routes.js` — Usage metrics API (/api/metrics/*)
+- `server/office-executive/log-stream-ui.js` — Executive log dashboard UI
+- `server/office-executive/usage-metrics-ui.js` — Executive metrics dashboard UI
+
+**Files Modified:**
+- `server/server.js` — Added logs + metrics route imports and handlers
+- `server/version.json` — Version bump + changelog entry
+- `server/office-medieval/index.html` — Version badge update
+- `server/office-executive/index.html` — Version badge update
+
+**Server.js Changes (exact):**
+```javascript
+// Imports added after F009 memory import:
+const logsRoutes = require('./routes/logs-routes');       // F002: Live Logs
+const metricsRoutes = require('./routes/metrics-routes'); // F003: Metrics UI
+
+// Route handlers added after /api/memory:
+if (req.url.startsWith('/api/logs'))        { if (await logsRoutes(req, res, ctx) !== false) return; }    // F002
+if (req.url.startsWith('/api/metrics'))     { if (await metricsRoutes(req, res, ctx) !== false) return; } // F003
+```
+
+**API Endpoints Added:**
+- `GET /api/logs/agents` — List agent logs
+- `GET /api/logs/agent/:id/history` — Agent log history
+- `GET /api/logs/stats` — Aggregate log statistics
+- `POST /api/logs/agent/:id/simulate` — Simulate agent log
+- `GET /api/metrics/usage` — Usage analytics
+- `WS /api/logs/stream` — Real-time log WebSocket stream
+
+**Test Results:**
+- Before (F009): 330 pass / 11 fail / 448 total
+- After (F002-F003): 330 pass / 11 fail / 448 total
+- **Zero regressions**
+
+**Server Validation:**
+- ✅ node --check server/server.js — Syntax OK
+- ✅ PM2 restart — Server online
+- ✅ /api/logs/agents — Route responding (auth required)
+- ✅ /api/logs/stats — Route responding (auth required)
+- ✅ /api/metrics/usage — Route responding (auth required)
+
+**Status:** ✅ PASSED — Ready for merge
+
+---
+
 ## Pending Features
 
 | Feature | Status | Dependencies | Risk |
 |---------|--------|-------------|------|
 | F009 | ✅ Ported | None | 🟡 Medium |
-| F002-F003 | ⏳ Next | None | 🟡 Medium |
+| F002-F003 | ✅ Ported | None | 🟡 Medium |
 | F010 | ⏳ Pending | F009 ✅ | 🟡 Medium |
 | F011 | ⏳ Pending | F010 | 🟡 Medium |
 | F013 | ⏳ Pending | F010 | 🟡 Medium |

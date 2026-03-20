@@ -56,6 +56,8 @@ const setupRoutes = require('./routes/setup');
 const ocDataRoutes = require('./routes/oc-data');
 const subagentRoutes = require('./routes/subagent');
 const memoryRoutes = require('./routes/memory');         // F009: Shared Memory System
+const logsRoutes = require('./routes/logs-routes');       // F002: Live Logs
+const metricsRoutes = require('./routes/metrics-routes'); // F003: Metrics UI
 
 // ── Version Management ──────────────────────────────────────────────────
 function performUpdate() {
@@ -156,6 +158,8 @@ const server = http.createServer(async (req, res) => {
     if (req.url.startsWith('/api/spawn') ||
         req.url.startsWith('/api/subagent'))   { if (await subagentRoutes(req, res, ctx) !== false) return; }
     if (req.url.startsWith('/api/memory'))      { if (await memoryRoutes(req, res, ctx) !== false) return; }  // F009
+    if (req.url.startsWith('/api/logs'))        { if (await logsRoutes(req, res, ctx) !== false) return; }    // F002
+    if (req.url.startsWith('/api/metrics'))     { if (await metricsRoutes(req, res, ctx) !== false) return; } // F003
     if (req.url.startsWith('/api/oc/'))        { if (await ocDataRoutes(req, res, ctx) !== false) return; }
 
   } catch (error) {
