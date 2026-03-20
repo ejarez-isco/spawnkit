@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "lastUpdate": "2026-03-19T09:55:58+01:00",
+  "messages": [],
+  "broadcasts": [],
+  "channels": {
+    "all-agents": {
+      "name": "All Agents",
+      "subscribers": ["chief-of-staff", "qa-agent"]
+    },
+    "user-notifications": {
+      "name": "User Notifications",
+      "subscribers": ["user"]
+    }
+  }
+}

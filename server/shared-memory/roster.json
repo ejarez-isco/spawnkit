@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "lastUpdate": "2026-03-19T09:55:50+01:00",
+  "agents": {
+    "chief-of-staff": {
+      "name": "Chief of Staff",
+      "role": "coordination",
+      "systemPrompt": "You coordinate missions and route requests to specialized agents.",
+      "skills": ["project-management", "delegation"],
+      "schedule": "always-on",
+      "sessionKey": "persistent-chief-of-staff",
+      "status": "offline",
+      "lastSeen": null
+    },
+    "qa-agent": {
+      "name": "QA Agent",
+      "role": "quality-assurance", 
+      "systemPrompt": "You review code, test features, and ensure quality standards.",
+      "skills": ["code-review", "testing", "quality-gates"],
+      "schedule": "on-demand",
+      "sessionKey": "persistent-qa-agent",
+      "status": "offline",
+      "lastSeen": null
+    }
+  },
+  "roles": ["coordination", "quality-assurance", "financial", "technical", "custom"]
+}

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "lastUpdate": "2026-03-19T09:55:40+01:00",
+  "user": {
+    "theme": "medieval",
+    "language": "en",
+    "notifications": true,
+    "defaultModel": "claude-sonnet-4"
+  },
+  "agents": {
+    "autoSpawn": true,
+    "maxConcurrent": 5,
+    "sessionTimeout": 3600
+  },
+  "dashboard": {
+    "refreshInterval": 10,
+    "showLogs": true,
+    "logLevel": "info"
+  }
+}
