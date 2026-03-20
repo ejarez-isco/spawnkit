@@ -15,6 +15,7 @@
     var STORAGE_KEY = 'spawnkit-mission-houses';
     var MAX_HOUSES = 12;
     var LOG_PREFIX = '[MissionHouses]';
+    var MAIN_GROUP_ID = -1003753447849; // Telegram group for topics
 
     function log() { console.log.apply(console, [LOG_PREFIX].concat(Array.prototype.slice.call(arguments))); }
     function warn() { console.warn.apply(console, [LOG_PREFIX].concat(Array.prototype.slice.call(arguments))); }
@@ -503,6 +504,14 @@
 
             // Description
             (mission.description ? '<div style="text-align:center;margin-bottom:16px;padding:10px 16px;background:rgba(244,228,188,.05);border:1px solid rgba(201,169,89,.15);border-radius:4px;font-size:13px;color:rgba(168,162,153,.8);font-style:italic;">' + esc(mission.description) + '</div>' : '') +
+            
+            // Telegram Topic Link
+            (mission.metadata && mission.metadata.topic_thread_id ? '<div style="text-align:center;margin-bottom:16px;padding:8px 12px;background:rgba(0,136,204,.05);border:1px solid rgba(0,136,204,.2);border-radius:4px;">' +
+                '<a href="https://t.me/c/' + Math.abs(MAIN_GROUP_ID).toString().slice(4) + '/' + mission.metadata.topic_thread_id + '" target="_blank" style="color:#0ea5e9;text-decoration:none;font-size:12px;display:inline-flex;align-items:center;gap:4px;">' +
+                '💬 <span>Open Telegram Topic</span> <span style="font-size:10px;opacity:0.6;">↗</span></a>' +
+                '<div style="font-size:10px;color:rgba(168,162,153,.5);margin-top:2px;">' + esc(mission.metadata.topic_name || 'Mission Topic') + '</div>' +
+            '</div>' : '') +
+            
             '<div style="width:60%;margin:0 auto 16px;height:1px;background:linear-gradient(90deg,transparent,rgba(201,169,89,.4),transparent);"></div>' +
 
             // Progress

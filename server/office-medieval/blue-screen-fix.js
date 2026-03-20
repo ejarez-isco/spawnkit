@@ -149,6 +149,7 @@
         const scripts = [
             'medieval-integration.js',
             'medieval-game-engine.js',
+            'medieval-scene.js',
             'medieval-panels.js'
         ];
         
@@ -189,15 +190,44 @@
             }, 500);
         }
         
-        // Initialize basic UI if main engine failed
-        if (!window.castleApp) {
-            log('Main engine not available, initializing basic UI');
-            window.castleApp = {
-                engineReady: true,
-                onEngineReady: () => {},
-                addActivityLog: (msg) => log(`Activity: ${msg}`)
-            };
+        // Wait for MedievalCastle3D to be defined, then initialize
+        const waitForEngine = () => {
+            if (typeof window.MedievalCastle3D !== 'undefined' && !window.castleApp) {
+                log('MedievalCastle3D found, creating proper castleApp');
+                try {
+                    const app = new window.MedievalCastle3D();
+                    window._app = app;
+                    window.castleApp = app;
+                    log('Real MedievalCastle3D engine initialized successfully');
+                } catch (e) {
+                    log(`Failed to create MedievalCastle3D: ${e.message}`, 'error');
+                    createFallbackApp();
+                }
+            } else if (!window.castleApp) {
+                // Try again in a bit, or give up after 5 seconds
+                const elapsed = Date.now() - window._engineWaitStart || 0;
+                if (elapsed < 5000) {
+                    setTimeout(waitForEngine, 100);
+                } else {
+                    log('Timeout waiting for MedievalCastle3D, using fallback');
+                    createFallbackApp();
+                }
+            }
+        };
+        
+        function createFallbackApp() {
+            if (!window.castleApp) {
+                log('Main engine not available, initializing basic UI');
+                window.castleApp = {
+                    engineReady: true,
+                    onEngineReady: () => {},
+                    addActivityLog: (msg) => log(`Activity: ${msg}`)
+                };
+            }
         }
+        
+        window._engineWaitStart = Date.now();
+        waitForEngine();
         
         // Try to trigger engine ready event
         if (window.castleApp.onEngineReady) {
