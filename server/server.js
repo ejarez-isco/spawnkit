@@ -55,6 +55,7 @@ const missionRoutes = require('./routes/missions');
 const setupRoutes = require('./routes/setup');
 const ocDataRoutes = require('./routes/oc-data');
 const subagentRoutes = require('./routes/subagent');
+const memoryRoutes = require('./routes/memory');         // F009: Shared Memory System
 
 // ── Version Management ──────────────────────────────────────────────────
 function performUpdate() {
@@ -154,6 +155,7 @@ const server = http.createServer(async (req, res) => {
         req.url.startsWith('/api/wizard'))     { if (await setupRoutes(req, res, ctx) !== false) return; }
     if (req.url.startsWith('/api/spawn') ||
         req.url.startsWith('/api/subagent'))   { if (await subagentRoutes(req, res, ctx) !== false) return; }
+    if (req.url.startsWith('/api/memory'))      { if (await memoryRoutes(req, res, ctx) !== false) return; }  // F009
     if (req.url.startsWith('/api/oc/'))        { if (await ocDataRoutes(req, res, ctx) !== false) return; }
 
   } catch (error) {
