@@ -2137,22 +2137,9 @@ class MedievalCastle3D {
     }
 }
 
-function initMedievalScene() {
-    if (!window.castleApp || !window.castleApp.scene) {
-        try {
-            const app = new MedievalCastle3D();
-            window._app = app;
-            window.castleApp = app;
-            console.log('🏰 MedievalCastle3D successfully initialized');
-        } catch (e) {
-            console.error('Failed to initialize MedievalCastle3D', e);
-        }
-    }
-}
-
 // Initialize
-if (document.readyState === 'complete') {
-    initMedievalScene();
-} else {
-    window.addEventListener('load', initMedievalScene);
-}
+window.addEventListener('load', () => {
+    const app = new MedievalCastle3D();
+    window._app = app;
+    window.castleApp = app;
+});

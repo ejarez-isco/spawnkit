@@ -1125,13 +1125,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         break;
         
-      case 'create-agent':
-        // Open agent creation wizard
-        if (window.AgentWizard && typeof window.AgentWizard.open === 'function') {
-          window.AgentWizard.open();
-        }
-        break;
-        
       case 'briefing':
         if (typeof window.openDailyBriefingPanel === 'function') {
           window.openDailyBriefingPanel();
@@ -1171,113 +1164,6 @@ document.addEventListener('DOMContentLoaded', function() {
           window.openCommunicationsPanel();
         }
         break;
-        
-      case 'agent-comm':
-        if (window.AgentComm && typeof window.AgentComm.showCommunicationPanel === 'function') {
-          window.AgentComm.showCommunicationPanel();
-        }
-        break;
     }
   });
 });
-
-/* ── Mission UX Pattern Integration ──────────────────────────────── */
-
-// Initialize mission features when Mission Desk loads
-function initializeMissionFeatures() {
-  // Initialize 3D mission houses if Three.js is available
-  if (window.THREE && window.MissionHouses) {
-    try {
-      window.MissionHouses.init('missionHouses3D');
-      console.log('[MissionDesk] Mission Houses 3D initialized');
-      
-      // Update mission house counter
-      updateMissionHouseCounter();
-    } catch (e) {
-      console.warn('[MissionDesk] Failed to initialize Mission Houses:', e);
-      // Hide 3D container if initialization fails
-      var container = document.getElementById('missionHouses3D');
-      if (container) container.style.display = 'none';
-    }
-  }
-  
-  // Setup mission approval flow integration
-  if (window.MissionApproval) {
-    // Hook into brainstorm completion events
-    document.addEventListener('brainstorm-complete', function(e) {
-      var brainstormData = e.detail;
-      
-      // Cache brainstorm data for approval flow
-      if (window.MissionApproval.cacheBrainstormData) {
-        window.MissionApproval.cacheBrainstormData(brainstormData.id, brainstormData);
-      }
-      
-      // Look for brainstorm result container and add approval buttons
-      setTimeout(function() {
-        var resultContainer = document.querySelector('.brainstorm-result, #brainstormResult, .md-chat-thread .md-msg:last-child');
-        if (resultContainer && window.MissionApproval.renderApprovalButtons) {
-          var approvalContainer = document.createElement('div');
-          approvalContainer.id = 'mission-approval-' + brainstormData.id;
-          resultContainer.appendChild(approvalContainer);
-          
-          window.MissionApproval.renderApprovalButtons(brainstormData, approvalContainer.id);
-          console.log('[MissionDesk] Mission approval buttons rendered for:', brainstormData.id);
-        }
-      }, 500);
-    });
-    
-    console.log('[MissionDesk] Mission approval flow integrated');
-  }
-  
-  // Listen for mission events to update counter
-  document.addEventListener('mission-created', function(e) {
-    updateMissionHouseCounter();
-  });
-  
-  document.addEventListener('mission-archived', function(e) {
-    updateMissionHouseCounter();
-  });
-}
-
-// Update the mission house counter display
-function updateMissionHouseCounter() {
-  var countEl = document.getElementById('missionHousesCount');
-  if (!countEl) return;
-  
-  // Count active mission houses
-  var activeCount = 0;
-  if (window.MissionHouses && window.MissionHouses.state && window.MissionHouses.state.houses) {
-    activeCount = Array.from(window.MissionHouses.state.houses.values())
-      .filter(house => house.mission.status !== 'archived').length;
-  }
-  
-  countEl.textContent = activeCount;
-}
-
-// Enhanced sendToAgent with mission context awareness
-function sendToAgentWithMissionContext(message, agent, missionId) {
-  var payload = {
-    message: message,
-    agent: agent,
-    timestamp: new Date().toISOString()
-  };
-  
-  // Add mission context if available
-  if (missionId) {
-    payload.missionId = missionId;
-    payload.context = 'mission';
-  }
-  
-  return sendToAgent(payload);
-}
-
-// Initialize when DOM is ready
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initializeMissionFeatures);
-} else {
-  initializeMissionFeatures();
-}
-
-// Export mission-related functions
-window.sendToAgentWithMissionContext = sendToAgentWithMissionContext;
-window.updateMissionHouseCounter = updateMissionHouseCounter;

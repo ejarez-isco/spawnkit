@@ -1,10 +1,9 @@
 {
-  "version": "1.71.6-F004",
-  "buildDate": "2026-03-20T22:41:00Z",
+  "version": "1.71.5-F012",
+  "buildDate": "2026-03-20T22:32:00Z",
   "channel": "main",
-  "tag": "3d-assets-ui",
+  "tag": "mission-dashboards",
   "changes": [
-    "v1.71.6-F004 3D ASSETS & UI: Mission houses, agent wizard, summoner, notifications, real-time clients",
     "v1.71.5-F012 MISSION DASHBOARDS: Real-time WebSocket mission streaming + dashboard UI + demo data",
     "v1.71.4-F013 AGENT COMMS: Inter-agent messaging, registration, and broadcast channels",
     "v1.71.3-F011 REQUEST ROUTING: Intent classification and intelligent agent routing",
@@ -23,22 +22,6 @@
     "All features tested with 30-second load validation protocol"
   ],
   "changelog": [
-    {
-      "version": "1.71.6-F004",
-      "date": "2026-03-20",
-      "title": "3D Assets & UI",
-      "items": [
-        "🏰 Mission Houses: 3D mission visualization for executive + medieval themes",
-        "👤 Agent Creation Wizard: Full agent creation flow with capabilities and roles",
-        "⚔️ Medieval Agent Summoner: Knight-themed agent spawning UI (1230 lines)",
-        "💬 Medieval Chat Submenu: In-theme chat interaction overlay",
-        "🔔 Notifications: spawnkit-notifications.js client for push + in-app alerts",
-        "🤝 Agent Comm Client: Frontend client for F013 agent-to-agent messaging API",
-        "📡 Mission Realtime Client: WebSocket client for F012 mission streaming",
-        "🎨 UI updates: Mission approval flow, component library, mission desk enhancements",
-        "🏗️ Medieval updates: hotbar, scene, blue-screen-fix, village-customizer, mission-houses"
-      ]
-    },
     {
       "version": "1.71.5-F012",
       "date": "2026-03-20",

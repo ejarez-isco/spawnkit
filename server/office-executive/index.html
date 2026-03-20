@@ -326,14 +326,6 @@
             <div class="md-section-label">Your Team</div>
             <div class="md-team" id="missionDeskTeam"></div>
 
-            <!-- Mission Houses 3D View -->
-            <div class="md-section-label">Active Missions</div>
-            <div id="missionHouses3D" class="mission-houses-container" style="margin-bottom:24px;">
-              <div class="mission-houses-overlay">
-                <span id="missionHousesCount">0</span> missions active
-              </div>
-            </div>
-
             <!-- Today's Tasks -->
             <div class="md-section-label" style="display:flex;align-items:center;justify-content:space-between;">
               <span>Today's Tasks</span>
@@ -349,13 +341,11 @@
             <div class="md-section-label">Quick Actions</div>
             <div class="md-actions" id="missionDeskActions">
               <button class="md-action" data-action="missions"><span class="md-action-icon">🎯</span><span class="md-action-label">Missions</span><span class="md-action-hint">Give a task to your AI</span></button>
-              <button class="md-action" data-action="create-agent"><span class="md-action-icon">👤</span><span class="md-action-label">Create Agent</span><span class="md-action-hint">Add a new AI team member</span></button>
               <button class="md-action" data-action="briefing"><span class="md-action-icon">📋</span><span class="md-action-label">Daily Briefing</span><span class="md-action-hint">Weather, news & tasks</span></button>
               <button class="md-action" data-action="boardroom"><span class="md-action-icon">🧠</span><span class="md-action-label">Brainstorm</span><span class="md-action-hint">Think through ideas together</span></button>
               <button class="md-action" data-action="skills"><span class="md-action-icon">⚡</span><span class="md-action-label">Skills</span><span class="md-action-hint">Add new abilities</span></button>
               <button class="md-action" data-action="schedule"><span class="md-action-icon">📅</span><span class="md-action-label">Scheduled Tasks</span><span class="md-action-hint">Recurring automations</span></button>
               <button class="md-action" data-action="communications"><span class="md-action-icon">📬</span><span class="md-action-label">Communications</span><span class="md-action-hint">Connect Telegram, WhatsApp…</span></button>
-              <button class="md-action" data-action="agent-comm"><span class="md-action-icon">🤝</span><span class="md-action-label">Agent Chat</span><span class="md-action-hint">Agent-to-agent messaging</span></button>
             </div>
 
             <!-- Channels -->
@@ -953,11 +943,6 @@
     <script src="app.js"></script>
     <script src="./src/data-bridge.js?v=2"></script>
 
-    <!-- ═══ Mission UX Pattern Integration ═══ -->
-    <script src="mission-approval-flow.js"></script>
-    <script src="mission-houses.js"></script>
-    <script src="mission-component-library.js"></script>
-
     <!-- ═══ Main App Logic ═══ -->
     <script src="main.js"></script>
     <script src="overlay-manager.js"></script>
@@ -1122,19 +1107,9 @@
 <script src="task-queue-manager.js"></script>
 <script src="smart-notifications.js"></script>
     
-    <!-- F004/F005/F013 Features -->
-    <script src="../shared/spawnkit-notifications.js"></script>
-    <script src="agent-creation-wizard.js"></script>
-    <script src="../shared/agent-communication-client.js"></script>
-    
-    <!-- F012 Real-time Mission Updates -->
-    <script src="../shared/mission-realtime-client.js"></script>
-    
     <!-- Version footer -->
-    <div id="sk-version" style="position:fixed;bottom:4px;right:8px;font-size:10px;color:rgba(142,142,147,0.5);z-index:99999;font-family:-apple-system,sans-serif;pointer-events:auto;cursor:pointer;" onclick="document.getElementById('themePickerOverlay').classList.add('open')">v1.71.6-F004 · 🎨 Themes</div>
+    <div id="sk-version" style="position:fixed;bottom:4px;right:8px;font-size:10px;color:rgba(142,142,147,0.5);z-index:99999;font-family:-apple-system,sans-serif;pointer-events:auto;cursor:pointer;" onclick="document.getElementById('themePickerOverlay').classList.add('open')">v1.71.5-F012 · 🎨 Themes</div>
     <script src="upgrade-integration.js"></script>
-    <script src="log-stream-ui.js"></script>
-    <script src="usage-metrics-ui.js"></script>
     
 </body>
 </html>

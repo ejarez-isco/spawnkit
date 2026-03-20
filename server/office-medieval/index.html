@@ -12,18 +12,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Cinzel:wght@400;500;600;700&family=Crimson+Text:wght@400;600&display=swap" rel="stylesheet">
-    <!-- Load engine protection first -->
-    <script src="engine-ready-guard.js?v=1"></script>
-    <script src="fix-three-js-loading.js?v=1"></script>
-    <script src="medieval-fallback.js?v=2"></script>
-    <script src="blue-screen-fix.js?v=1"></script>
-    <script src="emergency-fix.js?v=1"></script>
-    <script src="loading-sequence-fix.js?v=1"></script>
-    <script src="emergency-module-fix.js?v=1"></script>
-    <script src="engine-initialization-fix.js?v=1"></script>
-    <script src="consciousness-resonance.js?v=1"></script>
-    <script src="village-customizer.js?v=1"></script>
-    <script src="debug-recent-features.js?v=1"></script>
     <script>
     // WebGL detection — determines which engine to load
     window._hasWebGL = (function() {
@@ -772,20 +760,18 @@
                     <div class="stat-item"><span class="stat-value" id="stat-uptime">99.8%</span><span class="stat-label">Uptime</span></div>
                 </div>
             </div>
-            <!-- Real-time Tasks -->
-            <div id="medieval-tasks" style="padding:8px 12px;border-top:1px solid rgba(180,150,100,0.15);max-height:180px;overflow-y:auto;font-size:12px;color:#E8D5B0;"></div>
             <div class="activity-scroll" id="activity-log"></div>
         </aside>
     </div>
 
     <div class="demo-badge" id="demo-badge" style="display: none;">Demo Mode</div>
     
-    <!-- Mobile menu toggle -->
-    <button class="mobile-menu-toggle" id="mobileMenuToggle">☰</button>
-    <div class="mobile-backdrop" id="mobileBackdrop"></div>
+    <!-- Version Badge -->
+    <div id="version-badge" style="position:fixed;bottom:8px;right:8px;background:rgba(26,26,46,0.9);border:1px solid rgba(201,169,89,0.4);border-radius:6px;padding:4px 8px;font-size:10px;color:#c9a959;font-family:monospace;z-index:1000;backdrop-filter:blur(4px);">
+        v1.71.5-F012
+    </div>
 
-    <link rel="stylesheet" href="../responsive.css">
-    <link rel="stylesheet" href="mobile-responsive.css">
+    <!-- <link rel="stylesheet" href="../responsive.css"> <!-- DISABLED: Causes unclosable tab bug 770-811px --> -->
     <script src="../lib/theme-auth.js"></script>
     <script src="../lib/routines.js"></script>
     <script src="../lib/activity-bubbles.js"></script>
@@ -796,15 +782,8 @@
     <script src="../lib/theme-feedback.js"></script>
     <script src="onboarding.js?v=13"></script>
     <script src="medieval-hints.js?v=1"></script>
-    <script src="medieval-map-editor.js?v=1"></script>
     <script src="medieval-cinematic.js?v=1"></script>
-    <script src="medieval-tasks.js?v=2"></script>
-    <script src="medieval-mobile.js?v=1"></script>
-    <script src="medieval-a11y.js?v=1"></script>
-    <script src="medieval-arena-integration.js?v=1"></script>
-    <script src="medieval-context-menu.js?v=2"></script>
-    <script src="medieval-spatial-audio.js?v=2"></script>
-    <script src="medieval-agent-visuals.js?v=1"></script>
+    <script src="webgl-stability-validator.js?v=1"></script>
     <script src="src/data-bridge.js"></script>
     <script>
     // Conditional engine loader: WebGL → Three.js, no WebGL → 2D canvas
@@ -889,14 +868,14 @@
         </div>
     </div>
 
-    <!-- ═══ Summon Knight Modal (legacy, kept for quick quests; new Summoner handles full agent creation) ═══ -->
+    <!-- ═══ Summon Knight Modal ═══ -->
     <div class="agent-detail-overlay" id="summonOverlay">
         <div class="agent-detail-panel" style="max-width:460px;">
             <div class="agent-detail-header">
                 <div class="agent-detail-avatar" style="background:linear-gradient(135deg,#FFD700,#B8860B);">⚔️</div>
                 <div class="agent-detail-info">
                     <h3 style="font-family:var(--font-medieval);">Summon a Knight</h3>
-                    <p>Send a quick quest to the realm</p>
+                    <p>Send a new knight on a quest</p>
                 </div>
                 <button class="agent-detail-close" onclick="document.getElementById('summonOverlay').style.display='none';document.getElementById('summonOverlay').classList.remove('visible');">✕</button>
             </div>
@@ -916,7 +895,7 @@
         </div>
     </div>
 
-    <!-- ═══ Summon Knight Logic (legacy overlay, kept for backward compat) ═══ -->
+    <!-- ═══ Summon Knight Logic ═══ -->
     <script>
     (function() {
         document.addEventListener('DOMContentLoaded', function() {
@@ -942,14 +921,7 @@
                     var model = activeModel ? activeModel.dataset.model : 'sonnet';
                     var modelMap = { sonnet: 'Sonnet', opus: 'Opus', gpt: 'GPT' };
                     
-                    // Also spawn via central agent creation API for parity with new Summoner
-                    if (window.KnightSummoner && window.KnightSummoner.summonKnight) {
-                        // Use minimal data; full flow handled by KnightSummoner
-                        window.KnightSummoner.open();
-                        return;
-                    }
-
-                    // Fallback: Send via chat to OpenClaw
+                    // Send via chat to OpenClaw
                     var message = 'Spawn a sub-agent (' + modelMap[model] + ') for this task: ' + task;
                     
                     if (window.ThemeChat && window.ThemeChat._sendMessage) {
@@ -1178,9 +1150,9 @@
     </script>
 
     <!-- ═══ MODULAR JS ═══ -->
-    <script src="medieval-mission-control.js?v=23"></script>
+    <script src="medieval-mission-control.js?v=22"></script>
     <script src="medieval-integration.js?v=21"></script>
-    <script src="medieval-game-engine.js?v=24"></script>
+    <script src="medieval-game-engine.js?v=22"></script>
 
     <!-- Roblox-style Hotbar -->
     <div id="roblox-hotbar" style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:4px;z-index:100;pointer-events:auto;max-width:calc(100vw - 32px);overflow-x:auto;padding:4px;"></div>
@@ -1191,8 +1163,11 @@
     <script src="medieval-peering-ws.js?v=13"></script>
     <script src="medieval-arena.js?v=18"></script>
     <script src="medieval-arena-fx.js?v=16"></script>
-    <script src="medieval-mission-houses.js?v=19"></script>
-    <script src="medieval-hotbar.js?v=24"></script>
+    <script src="medieval-arena-ui.js?v=16"></script>
+    <script src="medieval-arena-integration.js?v=21"></script>
+    <script src="medieval-mission-houses.js?v=20"></script>
+    <script src="medieval-hotbar.js?v=23"></script>
+    <script src="village-customizer.js?v=1"></script>
     <script src="medieval-audio.js?v=20"></script>
     <script src="medieval-minimap.js?v=13"></script>
     <script src="medieval-mission-hero.js?v=13"></script>
@@ -1201,7 +1176,6 @@
     <script src="medieval-lifecycle-patch.js?v=13"></script>
     <script src="medieval-persona-card.js?v=13"></script>
     <script src="medieval-royal-court.js?v=13"></script>
-    <script src="mobile-court-fix.js?v=1"></script>
 
     <!-- ═══ Theme Switcher Modal ═══ -->
     <div class="agent-detail-overlay" id="themeSwitcherOverlay">
@@ -1248,7 +1222,7 @@
     <!-- Summon Knight Wizard -->
     <script src="summon-wizard.js?v=13"></script>
     <!-- Version footer -->
-    <div id="sk-version" style="position:fixed;bottom:4px;right:8px;font-size:10px;color:rgba(201,169,89,0.3);cursor:pointer;z-index:99999;font-family:Crimson Text,serif;" title="Click for changelog">v1.71.6-F004</div>
+    <div id="sk-version" style="position:fixed;bottom:4px;right:8px;font-size:10px;color:rgba(201,169,89,0.3);cursor:pointer;z-index:99999;font-family:Crimson Text,serif;" title="Click for changelog">v1.71.5-F012</div>
     <script>
     // Version badge — click to show changelog
     (function() {
@@ -1289,14 +1263,5 @@
         });
     })();
     </script>
-
-    <!-- F004/F005/F013 Features -->
-    <script src="../shared/spawnkit-notifications.js"></script>
-    <script src="medieval-agent-summoner.js"></script>
-    <script src="../shared/agent-communication-client.js"></script>
-    <script src="medieval-chat-submenu.js"></script>
-    
-    <!-- F012 Real-time Mission Updates -->
-    <script src="../shared/mission-realtime-client.js"></script>
 </body>
 </html>

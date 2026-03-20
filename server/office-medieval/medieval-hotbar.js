@@ -10,21 +10,15 @@
             else if (typeof openMissionControl === 'function') openMissionControl();
         }},
         { key: '2', icon: '💬', label: 'Chat', action: function() {
-            // Show chat submenu: Kingdom, Allies, Council
-            if (typeof window.showChatSubmenu === 'function') {
-                window.showChatSubmenu();
-            } else {
-                // Fallback: toggle medieval chat
-                var chatEl = document.getElementById('medievalChat');
-                if (chatEl) {
-                    if (chatEl.style.display === 'none' || !chatEl.style.display) {
-                        chatEl.style.display = 'flex';
-                        chatEl.style.flexDirection = 'column';
-                        if (window.ThemeChat) ThemeChat.show();
-                    } else {
-                        chatEl.style.display = 'none';
-                        if (window.ThemeChat) ThemeChat.hide();
-                    }
+            var chatEl = document.getElementById('medievalChat');
+            if (chatEl) {
+                if (chatEl.style.display === 'none' || !chatEl.style.display) {
+                    chatEl.style.display = 'flex';
+                    chatEl.style.flexDirection = 'column';
+                    if (window.ThemeChat) ThemeChat.show();
+                } else {
+                    chatEl.style.display = 'none';
+                    if (window.ThemeChat) ThemeChat.hide();
                 }
             }
         }},
@@ -46,13 +40,7 @@
             else if (window.showToast) window.showToast('Arena battles coming soon!', 'info');
         }},
         { key: '6', icon: '⚔️', label: 'Summon', action: function() {
-            // F004: Prefer the new KnightSummoner wizard when available
-            if (window.KnightSummoner && typeof window.KnightSummoner.open === 'function') {
-                window.KnightSummoner.open();
-                return;
-            }
-            
-            // Fallback: legacy summon wizard
+            // Prefer the new SummonKnight wizard when available
             if (window.SummonWizard && typeof window.SummonWizard.open === 'function') {
                 window.SummonWizard.open();
                 return;
