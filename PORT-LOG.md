@@ -2,6 +2,52 @@
 
 ## Porting History
 
+### F004: 3D Assets & UI — v1.71.6-F004
+**Date:** 2026-03-20 22:45 UTC  
+**Branch:** v1.70.4-clean  
+**Base:** v1.71.5-F012 (commit c1300f2)  
+**Source:** backup-v1.71.2-agent  
+
+**Files Added (9 new):**
+- `server/office-executive/agent-creation-wizard.js` — Full agent creation wizard UI (1062 lines)
+- `server/office-executive/mission-approval-flow.js` — Mission approval UX pattern (566 lines)
+- `server/office-executive/mission-component-library.js` — Reusable mission UI components (885 lines)
+- `server/office-executive/mission-houses.js` — 3D mission house visualization (753 lines)
+- `server/office-medieval/medieval-agent-summoner.js` — Knight-themed agent creation UI (1230 lines)
+- `server/office-medieval/medieval-chat-submenu.js` — In-theme chat interaction overlay (282 lines)
+- `server/shared/spawnkit-notifications.js` — Push + in-app notification client
+- `server/shared/agent-communication-client.js` — Frontend client for F013 agent messaging API
+- `server/shared/mission-realtime-client.js` — WebSocket client for F012 mission streaming
+
+**Files Modified (9 updated):**
+- `server/office-executive/mission-desk.js` — Added create-agent + agent-comm actions, mission UX integration
+- `server/office-executive/index.html` — Added mission houses container, agent buttons, script tags for new features
+- `server/office-medieval/index.html` — Added mobile menu, tasks panel, new script tags, summoner integration
+- `server/office-medieval/blue-screen-fix.js` — Updated error handling
+- `server/office-medieval/medieval-hotbar.js` — Hotbar item updates (v24)
+- `server/office-medieval/medieval-mission-houses.js` — Mission house integration
+- `server/office-medieval/medieval-scene.js` — Scene updates for new features
+- `server/office-medieval/village-customizer.js` — Enhanced customization
+- `server/version.json` — Version bump + changelog
+
+**Test Results:**
+- Before (F012): 331 pass / 12 fail / 450 total
+- After (F004): 330 pass / 11 fail / 448 total
+- **No new regressions** — all failures pre-existing (CSL, VillageCustomizer, hotbar-integrity)
+
+**Server Validation:**
+- ✅ node --check — All 15 JS files syntax OK
+- ✅ PM2 restart — Server online
+- ✅ / (executive) — 200
+- ✅ /office-medieval/ — 200
+- ✅ /dashboard/ — 200
+- ✅ All new JS assets — 200 (wizard, summoner, notifications, realtime, agent-comm)
+- ✅ All existing API routes — No breakage
+
+**Status:** ✅ PASSED — Ready for merge
+
+---
+
 ### F012: Mission Dashboards — v1.71.5-F012
 **Date:** 2026-03-20 22:35 UTC  
 **Branch:** v1.70.4-clean  
@@ -318,7 +364,7 @@ if (req.url.startsWith('/api/agents'))      { if (await persistentAgentRoutes(re
 | F011 | ✅ Ported | F010 ✅ | 🟡 Medium |
 | F013 | ✅ Ported | F010 ✅ | 🟡 Medium |
 | F012 | ✅ Ported | None | 🔴 High → ✅ |
-| F004 | ⏳ Pending | None | 🔴 High |
+| F004 | ✅ Ported | None | 🔴 High → ✅ |
 | F005 | 🧠 Brainstorm | None | ⚠️ Needs redesign |
 
 ## Dropped Features
