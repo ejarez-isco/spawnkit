@@ -2,6 +2,62 @@
 
 ## Porting History
 
+### F013: Agent Communication — v1.71.4-F013
+**Date:** 2026-03-20 22:10 UTC  
+**Branch:** v1.70.4-clean  
+**Base:** v1.71.3-F011 (commit 58344dd)  
+**Source:** backup-v1.71.2-agent  
+
+**Files Added:**
+- `server/routes/agent-communication.js` — Agent messaging, registration, broadcast, and message history
+
+**Files Modified:**
+- `server/server.js` — Added handleAgentCommunication import + 5 route matchers before /api/oc/agents
+- `server/version.json` — Version bump + changelog entry
+- `server/office-medieval/index.html` — Version badge update
+- `server/office-executive/index.html` — Version badge update
+
+**Server.js Changes (exact):**
+```javascript
+// Import:
+const { handleAgentCommunication } = require('./routes/agent-communication'); // F013: Agent Comms
+
+// Route handlers (before generic /api/oc/agents):
+if (req.url.startsWith('/api/oc/agents/message') ||
+    req.url.startsWith('/api/oc/agents/register') ||
+    req.url.startsWith('/api/oc/agents/active') ||
+    req.url.startsWith('/api/oc/agents/broadcast') ||
+    req.url.match(/^\/api\/oc\/agents\/[^\/]+\/messages/)) { if (await handleAgentCommunication(req, res, ctx) !== false) return; } // F013
+```
+
+**API Endpoints Added:**
+- `POST /api/oc/agents/message` — Direct agent-to-agent message delivery
+- `POST /api/oc/agents/register` — Register agent with capabilities
+- `GET /api/oc/agents/active` — List active agents with online status
+- `POST /api/oc/agents/broadcast` — Broadcast to named channels
+- `GET /api/oc/agents/:id/messages` — Agent message inbox
+
+**Message Types:** task-assignment, status-update, question, response, coordination, alert  
+**Default Channels:** all-agents, department-heads, user-notifications
+
+**Test Results:**
+- Before (F011): 330 pass / 11 fail / 448 total
+- After (F013): 330 pass / 11 fail / 448 total
+- **Zero regressions**
+
+**Server Validation:**
+- ✅ node --check server/server.js — Syntax OK
+- ✅ PM2 restart — Server online
+- ✅ /api/oc/agents/register — Agent registration working
+- ✅ /api/oc/agents/message — Message delivery working
+- ✅ /api/oc/agents/active — Active agents list working
+- ✅ /api/oc/agents (original) — Still returning OpenClaw agent data (no collision)
+- ✅ /api/agents (F010) — Still returning persistent roster
+
+**Status:** ✅ PASSED — Ready for merge
+
+---
+
 ### F011: Request Routing — v1.71.3-F011
 **Date:** 2026-03-20 22:05 UTC  
 **Branch:** v1.70.4-clean  
@@ -194,7 +250,7 @@ if (req.url.startsWith('/api/agents'))      { if (await persistentAgentRoutes(re
 | F002-F003 | ✅ Ported | None | 🟡 Medium |
 | F010 | ✅ Ported | F009 ✅ | 🟡 Medium |
 | F011 | ✅ Ported | F010 ✅ | 🟡 Medium |
-| F013 | ⏳ Pending | F010 | 🟡 Medium |
+| F013 | ✅ Ported | F010 ✅ | 🟡 Medium |
 | F012 | ⏳ Pending | None | 🔴 High |
 | F004 | ⏳ Pending | None | 🔴 High |
 | F005 | 🧠 Brainstorm | None | ⚠️ Needs redesign |
