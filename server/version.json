@@ -1,9 +1,10 @@
 {
-  "version": "1.71.0-F009",
-  "buildDate": "2026-03-20T21:22:00Z",
+  "version": "1.71.1-F003",
+  "buildDate": "2026-03-20T21:36:00Z",
   "channel": "main",
-  "tag": "shared-memory-system",
+  "tag": "live-logs-metrics",
   "changes": [
+    "v1.71.1-F003 LIVE LOGS + METRICS: Real-time log streaming and usage analytics",
     "v1.71.0-F009 SHARED MEMORY: Cross-agent memory pools with persistent storage",
     "v1.70.3 VILLAGE CUSTOMIZER: Advanced building placement and color editing system",
     "v1.70.2 ARENA BATTLES: Frontend battle system with 3D colosseum integration",
@@ -17,6 +18,18 @@
     "All features tested with 30-second load validation protocol"
   ],
   "changelog": [
+    {
+      "version": "1.71.1-F003",
+      "date": "2026-03-20",
+      "title": "Live Logs + Metrics UI",
+      "items": [
+        "📡 WebSocket log streaming: Real-time agent log delivery via /api/logs/stream",
+        "📊 Usage metrics API: /api/metrics/usage endpoint for analytics",
+        "📜 Log history: Per-agent log retrieval with /api/logs/agent/:id/history",
+        "📈 Log statistics: Aggregate stats via /api/logs/stats",
+        "🖥️ Executive UI: log-stream-ui.js and usage-metrics-ui.js dashboards"
+      ]
+    },
     {
       "version": "1.71.0-F009",
       "date": "2026-03-20",
