@@ -231,20 +231,65 @@ class MedievalCastle3D {
         }
         groundGeo.computeVertexNormals();
 
-        // River — blue plane running E-W at z=12
-        const riverGeo = new THREE.PlaneGeometry(60, 3);
+        // U1: River system — meandering river with banks and pond
+        // Main river material (shared)
         const riverMat = new THREE.MeshStandardMaterial({
-            color: 0x3388cc,
-            roughness: 0.1,
-            metalness: 0.3,
+            color: 0x2266aa,
+            roughness: 0.05,
+            metalness: 0.4,
             transparent: true,
-            opacity: 0.75,
+            opacity: 0.8,
         });
-        const river = new THREE.Mesh(riverGeo, riverMat);
-        river.rotation.x = -Math.PI / 2;
-        river.position.set(0, 0.01, 12);
-        river.receiveShadow = true;
-        this.scene.add(river);
+
+        // River segments — curving path from W to E through the village
+        const riverSegments = [
+            { x: -60, z: 14, w: 40, h: 3.5, ry: 0 },         // Far west
+            { x: -20, z: 13, w: 22, h: 3.5, ry: 0.05 },      // Approach west
+            { x: 0,   z: 12, w: 20, h: 3.0, ry: 0 },         // Under bridge (narrow)
+            { x: 18,  z: 11, w: 18, h: 3.5, ry: -0.08 },     // East of bridge, slight curve south
+            { x: 35,  z: 10, w: 16, h: 4.0, ry: -0.12 },     // Widening east
+            { x: 52,  z: 8,  w: 18, h: 5.0, ry: -0.15 },     // Wide east section
+            { x: 70,  z: 5,  w: 20, h: 6.0, ry: -0.2 },      // Far east, curving south
+            { x: -80, z: 16, w: 24, h: 4.0, ry: 0.08 },      // Far far west
+            { x: -100,z: 19, w: 22, h: 5.0, ry: 0.12 },      // Distant west origin
+        ];
+        riverSegments.forEach(seg => {
+            const geo = new THREE.PlaneGeometry(seg.w, seg.h);
+            const mesh = new THREE.Mesh(geo, riverMat);
+            mesh.rotation.x = -Math.PI / 2;
+            mesh.rotation.z = seg.ry;
+            mesh.position.set(seg.x, 0.02, seg.z);
+            mesh.receiveShadow = true;
+            this.scene.add(mesh);
+        });
+
+        // Riverbank material — darker earth along edges
+        const bankMat = new THREE.MeshStandardMaterial({
+            color: 0x3a5a20,
+            roughness: 0.9,
+            metalness: 0.0,
+        });
+        // North and south banks along the main river path
+        const bankSegments = [
+            { x: -40, z: 10, w: 100, h: 1.2 },  // South bank
+            { x: -40, z: 15.5, w: 100, h: 1.2 }, // North bank
+            { x: 40,  z: 6,  w: 60,  h: 1.5 },   // South bank east
+            { x: 40,  z: 14, w: 60,  h: 1.2 },   // North bank east
+        ];
+        bankSegments.forEach(seg => {
+            const geo = new THREE.PlaneGeometry(seg.w, seg.h);
+            const mesh = new THREE.Mesh(geo, bankMat);
+            mesh.rotation.x = -Math.PI / 2;
+            mesh.position.set(seg.x, 0.005, seg.z);
+            this.scene.add(mesh);
+        });
+
+        // Small pond near the village (southeast, decorative)
+        const pondGeo = new THREE.CircleGeometry(2.5, 24);
+        const pond = new THREE.Mesh(pondGeo, riverMat);
+        pond.rotation.x = -Math.PI / 2;
+        pond.position.set(18, 0.02, 18);
+        this.scene.add(pond);
     }
 
     onResize() {
@@ -645,7 +690,7 @@ class MedievalCastle3D {
             });
         }
 
-        // Rock clusters (18)
+        // Rock clusters (18) — near village
         {
             const rockSpots = [
                 { x: -14, z:  8 }, { x:  15, z: 10 }, { x: -12, z: -12 }, { x: 13, z: -9 },
@@ -658,6 +703,54 @@ class MedievalCastle3D {
                 defs.push({ path: i % 2 === 0 ? 'assets/castle/rocks-large.glb' : 'assets/castle/rocks-small.glb',
                     x: r.x, y: 0, z: r.z, ry: Math.random() * Math.PI * 2, scale: 1, label: 'Rocks' });
             });
+        }
+
+        // ─────────────────────────────────────────────────────────────────
+        // U1: DISTANT FOREST — fills the extended 400×400 terrain
+        // Sparse outer forest (radius 40-80, 60 trees)
+        // ─────────────────────────────────────────────────────────────────
+        {
+            const _rng = (min, max) => min + Math.random() * (max - min);
+            // Mid-distance forest (radius 40-70, 70 trees)
+            for (let i = 0; i < 70; i++) {
+                const angle = (i / 70) * Math.PI * 2 + _rng(-0.2, 0.2);
+                const r = _rng(40, 70);
+                defs.push({ path: Math.random() > 0.3 ? 'assets/castle/tree-large.glb' : 'assets/castle/tree-small.glb',
+                    x: Math.cos(angle) * r, y: 0, z: Math.sin(angle) * r,
+                    ry: Math.random() * Math.PI * 2, scale: 1.0 + Math.random() * 0.6, label: 'Tree' });
+            }
+            // Distant sparse forest (radius 70-120, 80 trees — large only for silhouette)
+            for (let i = 0; i < 80; i++) {
+                const angle = (i / 80) * Math.PI * 2 + _rng(-0.3, 0.3);
+                const r = _rng(70, 120);
+                defs.push({ path: 'assets/castle/tree-large.glb',
+                    x: Math.cos(angle) * r, y: 0, z: Math.sin(angle) * r,
+                    ry: Math.random() * Math.PI * 2, scale: 1.2 + Math.random() * 0.8, label: 'Tree' });
+            }
+            // Scattered distant rocks (radius 50-100, 20 clusters)
+            for (let i = 0; i < 20; i++) {
+                const angle = (i / 20) * Math.PI * 2 + _rng(-0.3, 0.3);
+                const r = _rng(50, 100);
+                defs.push({ path: i % 2 === 0 ? 'assets/castle/rocks-large.glb' : 'assets/castle/rocks-small.glb',
+                    x: Math.cos(angle) * r, y: 0, z: Math.sin(angle) * r,
+                    ry: Math.random() * Math.PI * 2, scale: 1.0 + Math.random() * 0.5, label: 'Rocks' });
+            }
+            // Distant ground-hills patches (radius 60-130, 12 patches)
+            for (let i = 0; i < 12; i++) {
+                const angle = (i / 12) * Math.PI * 2 + _rng(-0.2, 0.2);
+                const r = _rng(60, 130);
+                defs.push({ path: 'assets/castle/ground-hills.glb',
+                    x: Math.cos(angle) * r, y: 0, z: Math.sin(angle) * r,
+                    ry: Math.random() * Math.PI * 2, scale: 2.0 + Math.random() * 1.5, label: 'Distant hills' });
+            }
+            // Additional dead wood in mid-distance
+            for (let i = 0; i < 12; i++) {
+                const angle = (i / 12) * Math.PI * 2 + _rng(-0.4, 0.4);
+                const r = _rng(35, 65);
+                defs.push({ path: i % 2 === 0 ? 'assets/castle/tree-log.glb' : 'assets/castle/tree-trunk.glb',
+                    x: Math.cos(angle) * r, y: 0, z: Math.sin(angle) * r,
+                    ry: Math.random() * Math.PI * 2, scale: 0.8 + Math.random() * 0.4, label: 'Dead wood' });
+            }
         }
 
         return defs;
