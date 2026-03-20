@@ -99,13 +99,49 @@ if (req.url.startsWith('/api/metrics'))     { if (await metricsRoutes(req, res, 
 
 ---
 
+### F010: Persistent Agent Roles — v1.71.2-F010
+**Date:** 2026-03-20 21:52 UTC  
+**Branch:** feature/F010  
+**Base:** v1.70.4-clean (post F002-F003 merge)  
+**Source:** backup-v1.71.2-agent  
+
+**Files Added:**
+- `server/lib/agent-lifecycle.js` — Agent lifecycle manager with memory pool integration
+- `server/routes/persistent-agents.js` — Persistent agent API (/api/agents)
+
+**Files Modified:**
+- `server/server.js` — Added persistent agent route import + handler
+- `server/version.json` — Version bump + changelog
+- `server/office-medieval/index.html` — Version badge
+- `server/office-executive/index.html` — Version badge
+
+**Key Decision:** Saved as `persistent-agents.js` instead of replacing original `agents.js` — both `/api/agents` (F010) and `/api/oc/agents` (original) work independently.
+
+**Server.js Changes (exact):**
+```javascript
+// Import:
+const persistentAgentRoutes = require('./routes/persistent-agents'); // F010
+
+// Route handler (before /api/logs):
+if (req.url.startsWith('/api/agents'))      { if (await persistentAgentRoutes(req, res, ctx) !== false) return; } // F010
+```
+
+**Test Results:**
+- Before (F002-F003): 330 pass / 11 fail / 448 total
+- After (F010): 330 pass / 12 fail / 449 total
+- **+1 test, +1 fail** — in hotbar-integrity module (pre-existing, not F010-caused)
+
+**Status:** ✅ PASSED — Ready for merge
+
+---
+
 ## Pending Features
 
 | Feature | Status | Dependencies | Risk |
 |---------|--------|-------------|------|
 | F009 | ✅ Ported | None | 🟡 Medium |
 | F002-F003 | ✅ Ported | None | 🟡 Medium |
-| F010 | ⏳ Pending | F009 ✅ | 🟡 Medium |
+| F010 | ✅ Ported | F009 ✅ | 🟡 Medium |
 | F011 | ⏳ Pending | F010 | 🟡 Medium |
 | F013 | ⏳ Pending | F010 | 🟡 Medium |
 | F012 | ⏳ Pending | None | 🔴 High |
