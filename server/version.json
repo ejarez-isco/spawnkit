@@ -1,9 +1,10 @@
 {
-  "version": "1.71.1-F003",
-  "buildDate": "2026-03-20T21:36:00Z",
+  "version": "1.71.2-F010",
+  "buildDate": "2026-03-20T21:52:00Z",
   "channel": "main",
-  "tag": "live-logs-metrics",
+  "tag": "persistent-agent-roles",
   "changes": [
+    "v1.71.2-F010 PERSISTENT AGENTS: Agent roster with lifecycle management via memory pools",
     "v1.71.1-F003 LIVE LOGS + METRICS: Real-time log streaming and usage analytics",
     "v1.71.0-F009 SHARED MEMORY: Cross-agent memory pools with persistent storage",
     "v1.70.3 VILLAGE CUSTOMIZER: Advanced building placement and color editing system",
@@ -18,6 +19,18 @@
     "All features tested with 30-second load validation protocol"
   ],
   "changelog": [
+    {
+      "version": "1.71.2-F010",
+      "date": "2026-03-20",
+      "title": "Persistent Agent Roles",
+      "items": [
+        "👥 Agent roster: Persistent agent definitions via shared memory pools",
+        "🔄 Agent lifecycle: Managed agent spawning and state tracking",
+        "📋 /api/agents endpoint: Read roster with roles and capabilities",
+        "🔗 Memory integration: Reads from F009 shared memory roster pool",
+        "⚡ Non-destructive: Original /api/oc/agents preserved alongside"
+      ]
+    },
     {
       "version": "1.71.1-F003",
       "date": "2026-03-20",
