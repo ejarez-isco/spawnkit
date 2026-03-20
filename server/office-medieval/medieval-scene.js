@@ -74,10 +74,12 @@ class MedievalCastle3D {
         grad.addColorStop(0, '#0a1025');
         grad.addColorStop(0.2, '#1a2545');
         grad.addColorStop(0.45, '#2a4a7a');
-        grad.addColorStop(0.65, '#5a8ab0');
-        grad.addColorStop(0.8, '#8ab8d0');
-        grad.addColorStop(0.92, '#d4a574');
-        grad.addColorStop(1.0, '#e8c49a');
+        grad.addColorStop(0.6, '#5a8ab0');
+        grad.addColorStop(0.72, '#8ab8d0');
+        grad.addColorStop(0.82, '#d4a574');
+        grad.addColorStop(0.9, '#6a7a5e');   // U1: transition to earth tones
+        grad.addColorStop(0.96, '#3a4a2e');  // U1: dark green earth
+        grad.addColorStop(1.0, '#1a2a1e');   // U1: dark forest — matches ground at horizon
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 2, 512);
         const skyTex = new THREE.CanvasTexture(skyCanvas);
@@ -85,7 +87,8 @@ class MedievalCastle3D {
         this.scene.background = skyTex;
 
         // Fog for depth
-        this.scene.fog = new THREE.FogExp2(0x5a7a9a, 0.006);
+        // U1: Slightly denser fog to blend extended ground edges into horizon
+        this.scene.fog = new THREE.FogExp2(0x5a7a9a, 0.008);
 
         // Orthographic camera for isometric view
         const aspect = w / h;
@@ -196,8 +199,8 @@ class MedievalCastle3D {
     }
 
     createGround() {
-        // Expanded terrain (120×120)
-        const groundGeo = new THREE.PlaneGeometry(120, 120, 48, 48);
+        // U1 fix: Extended terrain (400×400) — prevents sky bleed at horizontal camera angles
+        const groundGeo = new THREE.PlaneGeometry(400, 400, 48, 48);
         const groundMat = new THREE.MeshStandardMaterial({
             color: 0x4a7a2e,
             roughness: 0.95,
@@ -211,14 +214,19 @@ class MedievalCastle3D {
         ground.receiveShadow = true;
         this.scene.add(ground);
 
-        // Terrain variation — keep center flat, hills outside
+        // Terrain variation — keep center flat, gentle hills mid-range, fade to flat at far edges
         const pos = groundGeo.attributes.position;
         for (let i = 0; i < pos.count; i++) {
             const x = pos.getX(i);
             const y = pos.getY(i);
             const dist = Math.sqrt(x * x + y * y);
-            if (dist > 12) {
+            if (dist > 12 && dist < 80) {
+                // Mid-range: gentle hills
                 pos.setZ(i, (Math.sin(x * 0.5) * Math.cos(y * 0.3) * 0.3 + Math.random() * 0.08));
+            } else if (dist >= 80) {
+                // U1: Far edges — slight depression so they fade into fog/horizon
+                const fade = Math.min((dist - 80) / 100, 1.0);
+                pos.setZ(i, -fade * 0.5 + Math.random() * 0.03);
             }
         }
         groundGeo.computeVertexNormals();

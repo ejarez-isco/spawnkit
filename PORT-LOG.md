@@ -385,3 +385,25 @@ if (req.url.startsWith('/api/agents'))      { if (await persistentAgentRoutes(re
 | Feature | Reason |
 |---------|--------|
 | F006-F008 | AI Course Platform — Not core product, dropped by Kira |
+
+### U1: White Section Fix — v1.71.7-U1
+**Date:** 2026-03-21 00:00 UTC  
+**Branch:** v1.70.4-clean  
+**Base:** v1.71.6-F005  
+
+**Problem:** At horizontal/low-angle camera POV, the sky gradient's light beige bottom (#e8c49a, #d4a574) was visible below the 120×120 ground plane, creating a large "white section" between the village and the hotbar.
+
+**Root Cause:** Ground plane too small (120×120) + sky gradient bottom colors too light. At horizontal angles, camera sees past terrain edges into the light-colored sky.
+
+**Fix (Option B — extend ground + darken sky):**
+
+**Files Modified:**
+- `server/office-medieval/medieval-scene.js`:
+  - Ground plane: 120×120 → 400×400
+  - Sky gradient: added 3 new dark earth-tone stops at bottom (0.9→#6a7a5e, 0.96→#3a4a2e, 1.0→#1a2a1e)
+  - Fog density: 0.006 → 0.008 for better edge blending
+  - Terrain: far edges (>80 units) gently depress to fade into fog
+- `server/office-medieval/index.html`:
+  - Version badge: v1.71.6-F005 → v1.71.7-U1 (both locations)
+
+**Test:** Tilt camera to horizontal POV → no white/cream gap visible below terrain. Sunset gradient still visible at sky level. Village remains visually unchanged at default isometric angle.
