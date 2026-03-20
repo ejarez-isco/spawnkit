@@ -2,6 +2,65 @@
 
 ## Porting History
 
+### F005: Notifications — v1.71.6-F005
+**Date:** 2026-03-20 23:04 UTC  
+**Branch:** v1.70.4-clean  
+**Base:** v1.71.5-F012 (post F004 rollback)  
+**Source:** NEW BUILD (Option B from brainstorm — not ported from backup)  
+
+**Design Decision:** The backup's `spawnkit-notifications.js` (513 lines) used global monkey-patching of `WebSocket` and `fetch` constructors. Instead, built a clean server-side notification aggregator API with WebSocket push that hooks directly into F012/F013 internals.
+
+**Files Added:**
+- `server/lib/notification-store.js` — In-memory notification store with filters, pruning, and broadcast
+- `server/routes/notifications.js` — REST API + WebSocket endpoint + F012/F013 integration hooks
+
+**Files Modified:**
+- `server/server.js` — Added notification route import, `/api/notifications` handler, and post-listen init (WS + hooks)
+- `server/version.json` — Version bump + changelog
+- `server/office-medieval/index.html` — Version badge
+- `server/office-executive/index.html` — Version badge
+
+**Server.js Changes (exact):**
+```javascript
+// Import:
+const notificationRoutes = require('./routes/notifications'); // F005
+
+// Route handler (before /api/f011):
+if (req.url.startsWith('/api/notifications')) { if (await notificationRoutes(req, res, ctx) !== false) return; } // F005
+
+// Post-listen initialization:
+notificationRoutes.initWebSocket(server);
+notificationRoutes.hookMissionEvents(global.missionWebSocketManager);
+notificationRoutes.hookAgentEvents();
+```
+
+**API Endpoints:**
+- `GET /api/notifications` — List with filters (type, priority, unread, limit, since)
+- `GET /api/notifications/unread` — Counts by type (mission/agent/system/error)
+- `POST /api/notifications/mark-read` — Mark single, batch, or all as read
+- `POST /api/notifications` — Create notification (admin/internal)
+- `WS /api/notifications/stream` — Real-time push to connected clients
+
+**Integration Hooks:**
+- F012: Auto-generates notifications on mission create/complete/status change
+- F013: Auto-generates notifications on agent alert-type messages
+- Auto-prune: Read notifications expire after 24h, max 500 in store
+
+**Test Results:**
+- Before: 331 pass / 12 fail / 450 total
+- After: 331 pass / 12 fail / 450 total
+- **Zero regressions**
+
+**Server Validation:**
+- ✅ All endpoints responding with correct data
+- ✅ Filtering by type, priority, unread works
+- ✅ Mark-read works (single, batch, all)
+- ✅ All existing routes unaffected
+
+**Status:** ✅ PASSED — Deployed
+
+---
+
 ### F012: Mission Dashboards — v1.71.5-F012
 **Date:** 2026-03-20 22:35 UTC  
 **Branch:** v1.70.4-clean  
@@ -319,7 +378,7 @@ if (req.url.startsWith('/api/agents'))      { if (await persistentAgentRoutes(re
 | F013 | ✅ Ported | F010 ✅ | 🟡 Medium |
 | F012 | ✅ Ported | None | 🔴 High → ✅ |
 | F004 | ⏳ Pending | None | 🔴 High |
-| F005 | 🧠 Brainstorm | None | ⚠️ Needs redesign |
+| F005 | ✅ Built (Option B) | F012 + F013 | 🟢 Low (new build) |
 
 ## Dropped Features
 
