@@ -60,6 +60,7 @@ const logsRoutes = require('./routes/logs-routes');       // F002: Live Logs
 const metricsRoutes = require('./routes/metrics-routes'); // F003: Metrics UI
 const persistentAgentRoutes = require('./routes/persistent-agents'); // F010: Persistent Agent Roles
 const f011Routes = require('./routes/f011-test-routes');              // F011: Request Routing
+const { handleAgentCommunication } = require('./routes/agent-communication'); // F013: Agent Comms
 
 // ── Version Management ──────────────────────────────────────────────────
 function performUpdate() {
@@ -150,6 +151,11 @@ const server = http.createServer(async (req, res) => {
         req.url.startsWith('/api/remote'))     { if (await fleetRoutes(req, res, ctx) !== false) return; }
     if (req.url.startsWith('/api/deploy'))      { if (await deployRoutes(req, res, ctx) !== false) return; }
     if (req.url.startsWith('/api/oc/channels')) { if (await channelRoutes(req, res, ctx) !== false) return; }
+    if (req.url.startsWith('/api/oc/agents/message') ||
+        req.url.startsWith('/api/oc/agents/register') ||
+        req.url.startsWith('/api/oc/agents/active') ||
+        req.url.startsWith('/api/oc/agents/broadcast') ||
+        req.url.match(/^\/api\/oc\/agents\/[^\/]+\/messages/)) { if (await handleAgentCommunication(req, res, ctx) !== false) return; } // F013
     if (req.url.startsWith('/api/oc/agents') ||
         req.url.startsWith('/api/oc/mcp'))     { if (await agentRoutes(req, res, ctx) !== false) return; }
     if (req.url.startsWith('/api/oc/missions')) { if (await missionRoutes(req, res, ctx) !== false) return; }
