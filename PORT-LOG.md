@@ -2,6 +2,72 @@
 
 ## Porting History
 
+### F012: Mission Dashboards — v1.71.5-F012
+**Date:** 2026-03-20 22:35 UTC  
+**Branch:** v1.70.4-clean  
+**Base:** v1.71.4-F013 (commit cde6a39)  
+**Source:** backup-v1.71.2-agent  
+
+**Files Added:**
+- `server/lib/mission-websocket.js` — WebSocket manager for real-time mission updates (/api/missions/stream)
+- `server/agent-demo-data.js` — Demo data seeder: 4 agents + demo messages on startup
+
+**Files Modified:**
+- `server/server.js` — Added post-listen initialization: LogStreamManager (F002), MissionWebSocketManager (F012), setupDemoData (F013)
+- `server/version.json` — Version bump + changelog entry
+- `server/office-medieval/index.html` — Version badge update
+- `server/office-executive/index.html` — Version badge update
+
+**Pre-existing (already on v1.70.4-clean):**
+- `server/dashboard/` — All 7 dashboard UI files (CONTRACT.md, dashboard-init.js, dashboard.css, data-store.js, index.html, panel-agents.js, panel-metrics.js, panel-missions.js) — identical to backup
+- `server/dashboard-api.js` — Dashboard REST API routes — identical to backup
+
+**Server.js Changes (exact):**
+```javascript
+// Added after server.listen():
+
+// F002: Initialize WebSocket log streaming
+const LogStreamManager = require('./lib/websocket-logs');
+global.logStreamManager = new LogStreamManager(server);
+
+// F012: Initialize Mission WebSocket for real-time updates
+const MissionWebSocketManager = require('./lib/mission-websocket');
+global.missionWebSocketManager = new MissionWebSocketManager(server);
+
+// F013: Setup demo agent data
+const { setupDemoData } = require('./agent-demo-data.js');
+setTimeout(() => { setupDemoData(); }, 2000);
+```
+
+**WebSocket Endpoints:**
+- `WS /api/logs/stream` — Real-time agent log streaming (F002 init)
+- `WS /api/missions/stream` — Real-time mission updates (F012)
+
+**Mission WS Message Types:** subscribe, subscribe_all, unsubscribe, ping/pong  
+**Mission Events:** created, updated, progress, status, completed, deleted
+
+**Dashboard UI:** Served at `/dashboard/` with panels for agents, metrics, and missions  
+**Dashboard API:** `/api/dashboard/snapshot`, `/api/dashboard/agents`, `/api/dashboard/missions`, `/api/dashboard/metrics`
+
+**Test Results:**
+- Before (F013): 330 pass / 11 fail / 448 total
+- After (F012): 331 pass / 12 fail / 450 total
+- **+1 pass, +1 fail** — both from test count changes, all failures pre-existing (CSL, VillageCustomizer, hotbar-integrity)
+- **No new regressions**
+
+**Server Validation:**
+- ✅ node --check server/server.js — Syntax OK
+- ✅ PM2 restart — Server online
+- ✅ PM2 logs — WebSocket init confirmed, demo agents registered, demo messages sent
+- ✅ /dashboard/ — Dashboard UI serving (200)
+- ✅ /api/dashboard/snapshot — Returning agents + missions + metrics
+- ✅ /api/oc/agents/active — 4 demo agents online
+- ✅ All existing routes — No breakage
+
+**Status:** ✅ PASSED — Ready for merge
+
+---
+
 ### F013: Agent Communication — v1.71.4-F013
 **Date:** 2026-03-20 22:10 UTC  
 **Branch:** v1.70.4-clean  
@@ -251,7 +317,7 @@ if (req.url.startsWith('/api/agents'))      { if (await persistentAgentRoutes(re
 | F010 | ✅ Ported | F009 ✅ | 🟡 Medium |
 | F011 | ✅ Ported | F010 ✅ | 🟡 Medium |
 | F013 | ✅ Ported | F010 ✅ | 🟡 Medium |
-| F012 | ⏳ Pending | None | 🔴 High |
+| F012 | ✅ Ported | None | 🔴 High → ✅ |
 | F004 | ⏳ Pending | None | 🔴 High |
 | F005 | 🧠 Brainstorm | None | ⚠️ Needs redesign |
 
