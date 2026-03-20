@@ -61,6 +61,7 @@ const metricsRoutes = require('./routes/metrics-routes'); // F003: Metrics UI
 const persistentAgentRoutes = require('./routes/persistent-agents'); // F010: Persistent Agent Roles
 const f011Routes = require('./routes/f011-test-routes');              // F011: Request Routing
 const { handleAgentCommunication } = require('./routes/agent-communication'); // F013: Agent Comms
+const notificationRoutes = require('./routes/notifications');                 // F005: Notifications
 
 // ── Version Management ──────────────────────────────────────────────────
 function performUpdate() {
@@ -167,6 +168,7 @@ const server = http.createServer(async (req, res) => {
         req.url.startsWith('/api/subagent'))   { if (await subagentRoutes(req, res, ctx) !== false) return; }
     if (req.url.startsWith('/api/memory'))      { if (await memoryRoutes(req, res, ctx) !== false) return; }  // F009
     if (req.url.startsWith('/api/agents'))      { if (await persistentAgentRoutes(req, res, ctx) !== false) return; } // F010
+    if (req.url.startsWith('/api/notifications')) { if (await notificationRoutes(req, res, ctx) !== false) return; } // F005
     if (req.url.startsWith('/api/f011'))        { if (await f011Routes(req, res, ctx) !== false) return; }    // F011
     if (req.url.startsWith('/api/logs'))        { if (await logsRoutes(req, res, ctx) !== false) return; }    // F002
     if (req.url.startsWith('/api/metrics'))     { if (await metricsRoutes(req, res, ctx) !== false) return; } // F003
@@ -240,6 +242,12 @@ console.log('📡 WebSocket log streaming enabled');
 const MissionWebSocketManager = require('./lib/mission-websocket');
 global.missionWebSocketManager = new MissionWebSocketManager(server);
 console.log('🎯 Mission WebSocket streaming enabled');
+
+// F005: Initialize Notification WebSocket + hook into F012/F013
+notificationRoutes.initWebSocket(server);
+notificationRoutes.hookMissionEvents(global.missionWebSocketManager);
+notificationRoutes.hookAgentEvents();
+console.log('🔔 Notification system enabled');
 
 // F013: Setup demo agent data
 const { setupDemoData } = require('./agent-demo-data.js');

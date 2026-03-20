@@ -1,9 +1,10 @@
 {
-  "version": "1.71.5-F012",
-  "buildDate": "2026-03-20T22:32:00Z",
+  "version": "1.71.6-F005",
+  "buildDate": "2026-03-20T23:00:00Z",
   "channel": "main",
-  "tag": "mission-dashboards",
+  "tag": "notifications",
   "changes": [
+    "v1.71.6-F005 NOTIFICATIONS: Unified notification API with WebSocket real-time push + F012/F013 hooks",
     "v1.71.5-F012 MISSION DASHBOARDS: Real-time WebSocket mission streaming + dashboard UI + demo data",
     "v1.71.4-F013 AGENT COMMS: Inter-agent messaging, registration, and broadcast channels",
     "v1.71.3-F011 REQUEST ROUTING: Intent classification and intelligent agent routing",
@@ -22,6 +23,20 @@
     "All features tested with 30-second load validation protocol"
   ],
   "changelog": [
+    {
+      "version": "1.71.6-F005",
+      "date": "2026-03-20",
+      "title": "Notifications",
+      "items": [
+        "🔔 Notification API: GET/POST /api/notifications with type, priority, and time filters",
+        "📊 Unread counts: GET /api/notifications/unread — counts by type (mission/agent/system/error)",
+        "✅ Mark read: POST /api/notifications/mark-read — single, batch, or all",
+        "📡 WebSocket push: WS /api/notifications/stream — real-time notification delivery",
+        "🎯 F012 hooks: Auto-generates notifications on mission create/complete/status change",
+        "🤝 F013 hooks: Auto-generates notifications on agent alert messages",
+        "🧹 Auto-prune: Read notifications expire after 24h, max 500 in store"
+      ]
+    },
     {
       "version": "1.71.5-F012",
       "date": "2026-03-20",
