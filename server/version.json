@@ -1,9 +1,10 @@
 {
-  "version": "1.71.4-F013",
-  "buildDate": "2026-03-20T22:10:00Z",
+  "version": "1.71.5-F012",
+  "buildDate": "2026-03-20T22:32:00Z",
   "channel": "main",
-  "tag": "agent-communication",
+  "tag": "mission-dashboards",
   "changes": [
+    "v1.71.5-F012 MISSION DASHBOARDS: Real-time WebSocket mission streaming + dashboard UI + demo data",
     "v1.71.4-F013 AGENT COMMS: Inter-agent messaging, registration, and broadcast channels",
     "v1.71.3-F011 REQUEST ROUTING: Intent classification and intelligent agent routing",
     "v1.71.2-F010 PERSISTENT AGENTS: Agent roster with lifecycle management via memory pools",
@@ -21,6 +22,20 @@
     "All features tested with 30-second load validation protocol"
   ],
   "changelog": [
+    {
+      "version": "1.71.5-F012",
+      "date": "2026-03-20",
+      "title": "Mission Dashboards",
+      "items": [
+        "🎯 Mission WebSocket: Real-time mission updates via /api/missions/stream",
+        "📡 Subscribe/unsubscribe: Per-mission or wildcard (*) subscription support",
+        "🔄 Lifecycle events: created, updated, progress, status, completed, deleted",
+        "📊 Dashboard UI: Existing panels (agents, metrics, missions) + dashboard-api already wired",
+        "🧹 Auto-cleanup: Inactive client pruning, mission state cache",
+        "👥 Demo data: Auto-seeds 4 agents + demo messages on startup",
+        "📡 Log streaming: WebSocket log init (F002 companion) now active"
+      ]
+    },
     {
       "version": "1.71.4-F013",
       "date": "2026-03-20",

@@ -228,5 +228,21 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log(`   Static: ${STATIC_DIR}`);
   console.log(`   API: /api/oc/*`);
   console.log(`   Workspace: ${WORKSPACE}`);
-  console.log(`   Routes: ${['auth','fleet','deploy','channels','agents','chat','missions','setup','oc-data','subagent'].join(', ')}`);
+  console.log(`   Routes: ${['auth','fleet','deploy','channels','agents','chat','missions','setup','oc-data','memory','persistent-agents','f011','agent-comms','subagent'].join(', ')}`);
 });
+
+// F002: Initialize WebSocket log streaming
+const LogStreamManager = require('./lib/websocket-logs');
+global.logStreamManager = new LogStreamManager(server);
+console.log('📡 WebSocket log streaming enabled');
+
+// F012: Initialize Mission WebSocket for real-time updates
+const MissionWebSocketManager = require('./lib/mission-websocket');
+global.missionWebSocketManager = new MissionWebSocketManager(server);
+console.log('🎯 Mission WebSocket streaming enabled');
+
+// F013: Setup demo agent data
+const { setupDemoData } = require('./agent-demo-data.js');
+setTimeout(() => {
+  setupDemoData();
+}, 2000);
