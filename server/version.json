@@ -1,9 +1,10 @@
 {
-  "version": "1.73.0-TP2",
-  "buildDate": "2026-03-21T14:00:00Z",
+  "version": "1.73.1-TP3",
+  "buildDate": "2026-03-21T14:30:00Z",
   "channel": "main",
-  "tag": "theme-pluggability-phase2",
+  "tag": "theme-pluggability-phase3",
   "changes": [
+    "v1.73.1-TP3 QUALITY GATE: 83 theme tests, manifest validation, SDK contract tests, CI integration",
     "v1.73.0-TP2 THEME DX: Template scaffold, generator script, dev guide, auto-discovery, /api/themes endpoint",
     "v1.72.8-TP1 THEME SDK: Unified spawnkit-sdk.js, theme manifests, Executive+Medieval migration",
     "v1.72.7-U4P2 UI SPRINT: U1-U9 complete \u2014 terrain fix, quest tracker, hotbar, village editor, roleplay, notifications, debug, decommission, docs",
@@ -26,6 +27,19 @@
     "All features tested with 30-second load validation protocol"
   ],
   "changelog": [
+    {
+      "version": "1.73.1-TP3",
+      "date": "2026-03-21",
+      "title": "Theme Pluggability Phase 3 \u2014 Quality Gate",
+      "items": [
+        "\u2705 T12: theme.json manifest validation tests (8 checks per theme)",
+        "\u2705 T13: Script tag order validation (SDK after auth, demo-data before SDK)",
+        "\u2705 T14: SDK integration tests (API surface, backward compat, events, data fields)",
+        "\u2705 T14: Theme discovery route unit tests (8 tests)",
+        "\u2705 T15: npm run test:themes command (83 tests, 0 failures)",
+        "\u2705 T16: CI workflow \u2014 test-themes job added to .github/workflows/ci.yml"
+      ]
+    },
     {
       "version": "1.73.0-TP2",
       "date": "2026-03-21",
