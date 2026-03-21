@@ -62,6 +62,7 @@ const persistentAgentRoutes = require('./routes/persistent-agents'); // F010: Pe
 const f011Routes = require('./routes/f011-test-routes');              // F011: Request Routing
 const { handleAgentCommunication } = require('./routes/agent-communication'); // F013: Agent Comms
 const notificationRoutes = require('./routes/notifications');                 // F005: Notifications
+const villageRoutes = require('./routes/village');                            // U4: Village persistence
 
 // ── Version Management ──────────────────────────────────────────────────
 function performUpdate() {
@@ -172,6 +173,8 @@ const server = http.createServer(async (req, res) => {
     if (req.url.startsWith('/api/f011'))        { if (await f011Routes(req, res, ctx) !== false) return; }    // F011
     if (req.url.startsWith('/api/logs'))        { if (await logsRoutes(req, res, ctx) !== false) return; }    // F002
     if (req.url.startsWith('/api/metrics'))     { if (await metricsRoutes(req, res, ctx) !== false) return; } // F003
+    // U4 Phase 2: Village persistence
+    if (req.url.startsWith('/api/oc/village'))  { if (await villageRoutes(req, res, ctx) !== false) return; }
     if (req.url.startsWith('/api/oc/'))        { if (await ocDataRoutes(req, res, ctx) !== false) return; }
 
   } catch (error) {

@@ -599,3 +599,101 @@
   }
 
 })();
+
+// ── U4 Phase 2: Village Server Sync ────────────────────────────────
+(function() {
+  'use strict';
+
+  var SYNC_KEYS = ['spawnkit-mission-houses', 'spawnkit-missions', 'spawnkit-map-objects'];
+  var API_BASE = window.location.origin;
+  var _syncing = false;
+  var _syncDebounce = null;
+
+  // Load village data from server on page load
+  function loadFromServer() {
+    if (!window.ThemeAuth) return;
+    window.ThemeAuth.fetch(API_BASE + '/api/oc/village')
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(data) {
+        if (!data) return;
+        // Merge server data into localStorage (server wins if newer)
+        var serverTime = data.updatedAt ? new Date(data.updatedAt).getTime() : 0;
+        var localTime = parseInt(localStorage.getItem('spawnkit-village-sync-time') || '0');
+
+        if (serverTime > localTime) {
+          console.log('[VillageSync] Loading from server (newer:', new Date(serverTime).toISOString(), ')');
+          SYNC_KEYS.forEach(function(key) {
+            if (data[key] !== undefined) {
+              localStorage.setItem(key, JSON.stringify(data[key]));
+            }
+          });
+          localStorage.setItem('spawnkit-village-sync-time', String(serverTime));
+          // Reload page to apply new data (only if data actually changed)
+          if (serverTime > localTime && localTime > 0) {
+            console.log('[VillageSync] Data updated from server — reloading');
+            window.location.reload();
+          }
+        } else {
+          console.log('[VillageSync] Local data is current');
+        }
+      })
+      .catch(function(e) { console.warn('[VillageSync] Load failed:', e.message); });
+  }
+
+  // Save village data to server
+  function saveToServer() {
+    if (_syncing || !window.ThemeAuth) return;
+    _syncing = true;
+
+    var payload = { version: 1 };
+    SYNC_KEYS.forEach(function(key) {
+      try {
+        var raw = localStorage.getItem(key);
+        if (raw) payload[key] = JSON.parse(raw);
+      } catch(e) {}
+    });
+
+    window.ThemeAuth.fetch(API_BASE + '/api/oc/village', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data.ok) {
+        localStorage.setItem('spawnkit-village-sync-time', String(Date.now()));
+        console.log('[VillageSync] Saved to server');
+      }
+    })
+    .catch(function(e) { console.warn('[VillageSync] Save failed:', e.message); })
+    .finally(function() { _syncing = false; });
+  }
+
+  // Debounced save — triggers 2s after last localStorage change
+  function debouncedSave() {
+    if (_syncDebounce) clearTimeout(_syncDebounce);
+    _syncDebounce = setTimeout(saveToServer, 2000);
+  }
+
+  // Watch localStorage changes
+  var _origSetItem = localStorage.setItem;
+  localStorage.setItem = function(key, value) {
+    _origSetItem.call(localStorage, key, value);
+    if (SYNC_KEYS.indexOf(key) !== -1) {
+      debouncedSave();
+    }
+  };
+
+  // Init: load from server after auth is ready
+  setTimeout(function() {
+    loadFromServer();
+  }, 3000);
+
+  window.VillageSync = {
+    save: saveToServer,
+    load: loadFromServer,
+  };
+
+  console.log('[VillageSync] Initialized — watching:', SYNC_KEYS.join(', '));
+})();
+
