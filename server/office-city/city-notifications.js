@@ -250,7 +250,7 @@
     function setupEventIntegration() {
         // Listen for city app events
         window.addEventListener('buildingClick', function(e) {
-            var building = e.detail.building;
+            var building = e.detail.buildingName;
             addNotification(
                 'Accessed ' + building + ' building',
                 'info',

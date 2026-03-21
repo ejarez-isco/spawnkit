@@ -116,7 +116,7 @@
         var missions = getMissionsData();
         
         if (missions.length === 0) {
-            content += '<div class="city-card"><div style="text-align: center; color: #64748b;">No active missions</div></div>';
+            content += '<div class="city-card"><div style="text-align: center; color: #64748b; padding: 20px;">No active missions — create one with /mission</div></div>';
         } else {
             missions.forEach(function(mission) {
                 var progress = mission.completed / mission.total * 100;
@@ -143,6 +143,10 @@
         var content = '<div class="chat-container">' +
                      '<div class="chat-messages" id="city-chat-messages">';
         
+        if (messages.length === 0) {
+            content += '<div style="text-align:center; color:#64748b; padding:40px 20px;">No messages yet — start a conversation</div>';
+        }
+        
         messages.forEach(function(msg) {
             content += '<div class="chat-message">' +
                       '<div class="chat-sender">' + msg.sender + '</div>' +
@@ -165,7 +169,11 @@
         var agents = getAgentsData();
         var stats = getSystemStats();
         
-        var content = '<div class="city-grid cols-3 agent-status-grid">';
+        var content = '';
+        if (agents.length === 0) {
+            content += '<div class="city-card" style="text-align:center; color:#64748b; padding:20px;">No active agents — connect to OpenClaw to see live data</div>';
+        }
+        content += '<div class="city-grid cols-3 agent-status-grid">';
         
         agents.forEach(function(agent) {
             content += '<div class="agent-card">' +
@@ -232,64 +240,91 @@
                '</div>';
     }
 
-    // ── Data Fetchers ──
+    // ── Data Fetchers (real SDK data, no mocks) ──
     function getMissionsData() {
         try {
-            if (window.SpawnKit && window.SpawnKit.data && window.SpawnKit.data.missions) {
-                return window.SpawnKit.data.missions;
+            var sk = window.SpawnKit;
+            if (sk && sk.data && sk.data.missions && Array.isArray(sk.data.missions)) {
+                return sk.data.missions.map(function(m) {
+                    var tasks = m.tasks || [];
+                    var completed = tasks.filter(function(t) {
+                        return t.status === 'done' || t.status === 'complete';
+                    }).length;
+                    return {
+                        icon: m.icon || '🎯',
+                        name: m.name || 'Unnamed Mission',
+                        status: m.status || 'active',
+                        completed: completed,
+                        total: tasks.length || 1
+                    };
+                });
             }
-            // Fallback to API fetch
-            return [
-                { icon: '🎯', name: 'Code Review', status: 'active', completed: 3, total: 5 },
-                { icon: '🔧', name: 'System Optimization', status: 'pending', completed: 0, total: 3 },
-                { icon: '🚀', name: 'Feature Deployment', status: 'complete', completed: 4, total: 4 }
-            ];
-        } catch (e) {
-            console.error('Error loading missions:', e);
-            return [];
-        }
+        } catch (e) { console.error('[CityPanels] Missions error:', e); }
+        return [];
     }
 
     function getChatData() {
-        return [
-            { sender: 'System', content: 'City HQ systems online', time: '2 min ago' },
-            { sender: 'Agent Alpha', content: 'Mission status updated', time: '5 min ago' },
-            { sender: 'Control', content: 'All units report ready', time: '8 min ago' }
-        ];
+        try {
+            var sk = window.SpawnKit;
+            if (sk && sk.data && sk.data.events && Array.isArray(sk.data.events)) {
+                return sk.data.events.slice(-20).map(function(ev) {
+                    return {
+                        sender: ev.agent || ev.from || 'System',
+                        content: ev.text || ev.message || ev.summary || '',
+                        time: ev.timestamp ? new Date(ev.timestamp).toLocaleTimeString() : ''
+                    };
+                });
+            }
+        } catch (e) { console.error('[CityPanels] Chat error:', e); }
+        return [];
     }
 
     function getAgentsData() {
-        return [
-            { name: 'Agent Alpha', status: 'online', currentAction: 'Code Analysis', zone: 'Sector A' },
-            { name: 'Agent Beta', status: 'busy', currentAction: 'Data Processing', zone: 'Sector B' },
-            { name: 'Agent Gamma', status: 'online', currentAction: 'System Monitor', zone: 'Sector C' },
-            { name: 'Agent Delta', status: 'offline', currentAction: 'Standby', zone: 'Sector D' },
-            { name: 'Agent Echo', status: 'busy', currentAction: 'Network Scan', zone: 'Sector E' },
-            { name: 'Agent Foxtrot', status: 'online', currentAction: 'Security Audit', zone: 'Sector F' }
-        ];
+        try {
+            var sk = window.SpawnKit;
+            if (sk && sk.data && sk.data.sessions && Array.isArray(sk.data.sessions)) {
+                return sk.data.sessions.map(function(s) {
+                    var isActive = s.status === 'running' || s.status === 'active' || (s.lastActivity && (Date.now() - new Date(s.lastActivity).getTime()) < 300000);
+                    return {
+                        name: s.label || s.name || s.sessionKey || 'Agent',
+                        status: s.status === 'running' ? 'busy' : (isActive ? 'online' : 'offline'),
+                        currentAction: s.task ? s.task.substring(0, 40) : (s.model || 'Idle'),
+                        zone: s.runtime || 'main'
+                    };
+                });
+            }
+        } catch (e) { console.error('[CityPanels] Agents error:', e); }
+        return [];
     }
 
     function getSystemStats() {
-        return [
-            { value: '24h 15m', label: 'Uptime' },
-            { value: '7', label: 'Active Missions' },
-            { value: '142', label: 'Tasks Completed Today' }
-        ];
+        try {
+            var sk = window.SpawnKit;
+            var missions = getMissionsData();
+            var agents = getAgentsData();
+            var activeAgents = agents.filter(function(a) { return a.status !== 'offline'; }).length;
+            return [
+                { value: String(activeAgents), label: 'Active Agents' },
+                { value: String(missions.length), label: 'Missions' },
+                { value: String(agents.length), label: 'Total Sessions' }
+            ];
+        } catch (e) { return []; }
     }
 
     function getSkillsData() {
         try {
-            // Try to fetch from API
-            return [
-                { name: 'Code Generation', description: 'Automated code creation and refactoring', triggers: 45 },
-                { name: 'Data Analysis', description: 'Process and analyze datasets', triggers: 23 },
-                { name: 'System Monitoring', description: 'Real-time system health checks', triggers: 67 },
-                { name: 'Security Audit', description: 'Vulnerability scanning and assessment', triggers: 12 }
-            ];
-        } catch (e) {
-            console.error('Error loading skills:', e);
-            return [];
-        }
+            var sk = window.SpawnKit;
+            if (sk && sk.data && sk.data.skills && Array.isArray(sk.data.skills)) {
+                return sk.data.skills.map(function(s) {
+                    return {
+                        name: s.name || 'Unknown',
+                        description: s.description || '',
+                        triggers: s.triggers || 0
+                    };
+                });
+            }
+        } catch (e) { console.error('[CityPanels] Skills error:', e); }
+        return [];
     }
 
     // ── Panel Management ──

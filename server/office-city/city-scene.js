@@ -169,41 +169,105 @@ export class CityScene3D {
     }
     
     createRoadTexture(ground) {
-        // Create canvas for road texture
         const canvas = document.createElement('canvas');
-        canvas.width = 512;
-        canvas.height = 512;
+        canvas.width = 1024;
+        canvas.height = 1024;
         const ctx = canvas.getContext('2d');
+        const S = 1024;
         
-        // Fill with asphalt color
+        // Base: dark green-gray (city ground)
+        ctx.fillStyle = '#3a4a3a';
+        ctx.fillRect(0, 0, S, S);
+        
+        // Sidewalk blocks (lighter concrete)
+        ctx.fillStyle = '#5a5a5a';
+        // Sidewalk strips along roads
+        const roadW = 80; // road width in texture pixels
+        const roadCenter = S / 2;
+        // Horizontal sidewalks
+        ctx.fillRect(0, roadCenter - roadW / 2 - 30, S, 25);
+        ctx.fillRect(0, roadCenter + roadW / 2 + 5, S, 25);
+        // Vertical sidewalks
+        ctx.fillRect(roadCenter - roadW / 2 - 30, 0, 25, S);
+        ctx.fillRect(roadCenter + roadW / 2 + 5, 0, 25, S);
+        
+        // Sidewalk tile lines
+        ctx.strokeStyle = '#4a4a4a';
+        ctx.lineWidth = 0.5;
+        for (let i = 0; i < S; i += 20) {
+            // Horizontal sidewalk tiles
+            ctx.beginPath();
+            ctx.moveTo(i, roadCenter - roadW / 2 - 30);
+            ctx.lineTo(i, roadCenter - roadW / 2 - 5);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(i, roadCenter + roadW / 2 + 5);
+            ctx.lineTo(i, roadCenter + roadW / 2 + 30);
+            ctx.stroke();
+        }
+        
+        // Roads (dark asphalt)
         ctx.fillStyle = '#2a2a2a';
-        ctx.fillRect(0, 0, 512, 512);
+        // Horizontal road
+        ctx.fillRect(0, roadCenter - roadW / 2, S, roadW);
+        // Vertical road
+        ctx.fillRect(roadCenter - roadW / 2, 0, roadW, S);
         
-        // Add road markings
-        ctx.strokeStyle = '#3a3a3a';
+        // Road edge lines (white)
+        ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 2;
+        [roadCenter - roadW / 2, roadCenter + roadW / 2].forEach(y => {
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(S, y); ctx.stroke();
+        });
+        [roadCenter - roadW / 2, roadCenter + roadW / 2].forEach(x => {
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, S); ctx.stroke();
+        });
         
-        // Vertical lines
-        for (let x = 64; x < 512; x += 64) {
-            ctx.beginPath();
-            ctx.moveTo(x, 0);
-            ctx.lineTo(x, 512);
-            ctx.stroke();
+        // Center lane dashes (yellow)
+        ctx.strokeStyle = '#ffcc00';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([15, 10]);
+        // Horizontal center
+        ctx.beginPath(); ctx.moveTo(0, roadCenter); ctx.lineTo(S, roadCenter); ctx.stroke();
+        // Vertical center
+        ctx.beginPath(); ctx.moveTo(roadCenter, 0); ctx.lineTo(roadCenter, S); ctx.stroke();
+        ctx.setLineDash([]);
+        
+        // Crosswalk zebra stripes at intersection
+        ctx.fillStyle = '#ffffff';
+        const crossW = roadW - 10;
+        const stripeW = 6;
+        const stripeGap = 8;
+        // Top crosswalk
+        for (let i = 0; i < crossW; i += stripeW + stripeGap) {
+            ctx.fillRect(roadCenter - crossW / 2 + i, roadCenter - roadW / 2 - 2, stripeW, -15);
+        }
+        // Bottom crosswalk
+        for (let i = 0; i < crossW; i += stripeW + stripeGap) {
+            ctx.fillRect(roadCenter - crossW / 2 + i, roadCenter + roadW / 2 + 2, stripeW, 15);
+        }
+        // Left crosswalk
+        for (let i = 0; i < crossW; i += stripeW + stripeGap) {
+            ctx.fillRect(roadCenter - roadW / 2 - 2, roadCenter - crossW / 2 + i, -15, stripeW);
+        }
+        // Right crosswalk
+        for (let i = 0; i < crossW; i += stripeW + stripeGap) {
+            ctx.fillRect(roadCenter + roadW / 2 + 2, roadCenter - crossW / 2 + i, 15, stripeW);
         }
         
-        // Horizontal lines
-        for (let y = 64; y < 512; y += 64) {
-            ctx.beginPath();
-            ctx.moveTo(0, y);
-            ctx.lineTo(512, y);
-            ctx.stroke();
-        }
+        // Green patches (grass areas in corners)
+        ctx.fillStyle = '#4a6a3a';
+        const grassInset = roadCenter + roadW / 2 + 35;
+        // Four corner grass areas
+        ctx.fillRect(grassInset, grassInset, S - grassInset - 10, S - grassInset - 10);
+        ctx.fillRect(10, grassInset, roadCenter - roadW / 2 - 40, S - grassInset - 10);
+        ctx.fillRect(grassInset, 10, S - grassInset - 10, roadCenter - roadW / 2 - 40);
+        ctx.fillRect(10, 10, roadCenter - roadW / 2 - 40, roadCenter - roadW / 2 - 40);
         
-        // Create texture and apply
         const texture = new THREE.CanvasTexture(canvas);
         texture.wrapS = THREE.RepeatWrapping;
         texture.wrapT = THREE.RepeatWrapping;
-        texture.repeat.set(4, 4);
+        texture.repeat.set(2, 2);
         
         ground.material.map = texture;
         ground.material.needsUpdate = true;
@@ -285,6 +349,26 @@ export class CityScene3D {
         this.renderer.domElement.addEventListener('mousemove', (event) => {
             this.onMouseMove(event);
         });
+        
+        // Create tooltip for building hover
+        this.tooltip = document.createElement('div');
+        this.tooltip.id = 'building-tooltip';
+        this.tooltip.style.cssText = `
+            position: fixed;
+            background: rgba(15, 23, 42, 0.95);
+            color: #f8fafc;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-family: Inter, sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            pointer-events: none;
+            z-index: 1000;
+            display: none;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        `;
+        document.body.appendChild(this.tooltip);
     }
     
     onMouseClick(event) {
@@ -319,6 +403,58 @@ export class CityScene3D {
         const rect = this.renderer.domElement.getBoundingClientRect();
         this.mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
         this.mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+        
+        // Update the raycaster for hover detection
+        this.raycaster.setFromCamera(this.mouse, this.camera);
+        
+        // Check for intersections with buildings
+        const buildingObjects = [];
+        if (window.cityApp && window.cityApp.buildings) {
+            window.cityApp.buildings.forEach(buildingEntry => {
+                if (buildingEntry && buildingEntry.group) {
+                    buildingEntry.group.traverse((child) => {
+                        if (child.isMesh) buildingObjects.push(child);
+                    });
+                }
+            });
+        }
+        
+        const intersects = this.raycaster.intersectObjects(buildingObjects);
+        
+        if (intersects.length > 0) {
+            // Find building from intersected object
+            let building = intersects[0].object;
+            while (building && !building.userData.buildingName) {
+                building = building.parent;
+            }
+            
+            if (building && building.userData.buildingName) {
+                // Get building info
+                const buildingData = window.cityApp.buildings.get(building.userData.zone);
+                const icon = buildingData ? buildingData.icon : '🏢';
+                const name = building.userData.buildingName;
+                
+                // Show tooltip
+                this.tooltip.textContent = `${icon} ${name}`;
+                this.tooltip.style.display = 'block';
+                this.tooltip.style.left = `${event.clientX + 10}px`;
+                this.tooltip.style.top = `${event.clientY - 30}px`;
+                
+                // Change cursor
+                this.renderer.domElement.style.cursor = 'pointer';
+            } else {
+                this.hideTooltip();
+            }
+        } else {
+            this.hideTooltip();
+        }
+    }
+    
+    hideTooltip() {
+        if (this.tooltip) {
+            this.tooltip.style.display = 'none';
+        }
+        this.renderer.domElement.style.cursor = 'default';
     }
     
     onBuildingClick(object) {
@@ -330,11 +466,31 @@ export class CityScene3D {
         
         if (building && building.userData.buildingName) {
             const buildingName = building.userData.buildingName;
+            const zone = building.userData.zone;
+            
+            // Zone to panel mapping
+            const zonePanelMap = {
+                'hq': 'missions',
+                'studio': 'chat',
+                'lab': 'dashboard',
+                'comms': 'chat',
+                'security': 'dashboard',
+                'lounge': 'skills',
+                'hub': 'arena',
+                'parking': 'districts'
+            };
+            
             this.showToast(`Clicked: ${buildingName}`, 'info');
+            
+            // Open the relevant panel
+            const panelId = zonePanelMap[zone];
+            if (panelId && typeof window.openCityPanel === 'function') {
+                window.openCityPanel(panelId);
+            }
             
             // Emit custom event for building interaction
             window.dispatchEvent(new CustomEvent('buildingClick', {
-                detail: { buildingName, object }
+                detail: { buildingName, object, zone }
             }));
         }
     }

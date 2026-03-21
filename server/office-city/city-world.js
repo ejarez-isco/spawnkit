@@ -20,6 +20,41 @@
   };
 
   /**
+   * Create procedural window texture for buildings
+   */
+  function createWindowTexture(width, height, rows, cols, windowColor, wallColor, litRatio) {
+    var canvas = document.createElement('canvas');
+    canvas.width = width || 256;
+    canvas.height = height || 512;
+    var ctx = canvas.getContext('2d');
+    
+    // Wall base
+    ctx.fillStyle = wallColor || '#1a3a5e';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    var windowW = canvas.width / (cols * 1.5);
+    var windowH = canvas.height / (rows * 1.5);
+    var padX = (canvas.width - cols * windowW) / (cols + 1);
+    var padY = (canvas.height - rows * windowH) / (rows + 1);
+    
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        var x = padX + c * (windowW + padX);
+        var y = padY + r * (windowH + padY);
+        var lit = Math.random() < (litRatio || 0.7);
+        ctx.fillStyle = lit ? (windowColor || '#88ccff') : '#2a4a6e';
+        ctx.fillRect(x, y, windowW, windowH);
+        // Window frame
+        ctx.strokeStyle = '#0a1a2e';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x, y, windowW, windowH);
+      }
+    }
+    
+    return new window.THREE.CanvasTexture(canvas);
+  }
+
+  /**
    * Main city world creation function
    * Called when window.cityApp is ready
    */
@@ -179,48 +214,64 @@
   function createBuildings(scene, THREE) {
     // HQ Tower
     var hqGroup = createHQTower(scene, THREE);
+    hqGroup.userData.buildingName = 'HQ Tower';
+    hqGroup.userData.zone = 'hq';
     window.cityApp.buildings.set('hq', { 
       group: hqGroup, zone: 'hq', name: 'HQ Tower', icon: '🏢' 
     });
 
     // Dev Studio
     var studioGroup = createDevStudio(scene, THREE);
+    studioGroup.userData.buildingName = 'Dev Studio';
+    studioGroup.userData.zone = 'studio';
     window.cityApp.buildings.set('studio', { 
       group: studioGroup, zone: 'studio', name: 'Dev Studio', icon: '💻' 
     });
 
     // Analytics Lab
     var labGroup = createAnalyticsLab(scene, THREE);
+    labGroup.userData.buildingName = 'Analytics Lab';
+    labGroup.userData.zone = 'lab';
     window.cityApp.buildings.set('lab', { 
       group: labGroup, zone: 'lab', name: 'Analytics Lab', icon: '📊' 
     });
 
     // Comms Tower
     var commsGroup = createCommsTower(scene, THREE);
+    commsGroup.userData.buildingName = 'Comms Tower';
+    commsGroup.userData.zone = 'comms';
     window.cityApp.buildings.set('comms', { 
       group: commsGroup, zone: 'comms', name: 'Comms Tower', icon: '📡' 
     });
 
     // Security Office
     var securityGroup = createSecurityOffice(scene, THREE);
+    securityGroup.userData.buildingName = 'Security Office';
+    securityGroup.userData.zone = 'security';
     window.cityApp.buildings.set('security', { 
       group: securityGroup, zone: 'security', name: 'Security Office', icon: '🔐' 
     });
 
     // Break Room / Lounge
     var loungeGroup = createLounge(scene, THREE);
+    loungeGroup.userData.buildingName = 'Break Room';
+    loungeGroup.userData.zone = 'lounge';
     window.cityApp.buildings.set('lounge', { 
       group: loungeGroup, zone: 'lounge', name: 'Break Room', icon: '☕' 
     });
 
     // Innovation Hub
     var hubGroup = createInnovationHub(scene, THREE);
+    hubGroup.userData.buildingName = 'Innovation Hub';
+    hubGroup.userData.zone = 'hub';
     window.cityApp.buildings.set('hub', { 
       group: hubGroup, zone: 'hub', name: 'Innovation Hub', icon: '💡' 
     });
 
     // Parking Lot
     var parkingGroup = createParkingLot(scene, THREE);
+    parkingGroup.userData.buildingName = 'Parking Lot';
+    parkingGroup.userData.zone = 'parking';
     window.cityApp.buildings.set('parking', { 
       group: parkingGroup, zone: 'parking', name: 'Parking Lot', icon: '🚗' 
     });
@@ -233,58 +284,61 @@
     var group = new THREE.Group();
     var pos = ZONE_POSITIONS.hq;
 
-    // Main tower
-    var towerMaterial = new THREE.MeshStandardMaterial({
-      color: 0x1a3a5e,
-      metalness: 0.8,
-      roughness: 0.2,
-      transparent: true,
-      opacity: 0.9
-    });
+    // Window textures for front/back
+    var winTex = createWindowTexture(256, 512, 8, 3, '#88ccff', '#1a3a5e', 0.75);
+    var sideMat = new THREE.MeshStandardMaterial({ color: 0x1a3a5e, metalness: 0.8, roughness: 0.2 });
+    var windowMat = new THREE.MeshStandardMaterial({ map: winTex, metalness: 0.6, roughness: 0.3 });
+    var topMat = new THREE.MeshStandardMaterial({ color: 0x0f2540, metalness: 0.9, roughness: 0.1 });
 
+    // Main tower with per-face materials [+x, -x, +y, -y, +z, -z]
     var tower = new THREE.Mesh(
-      new THREE.BoxGeometry(4, 12, 4),
-      towerMaterial
+      new THREE.BoxGeometry(5, 14, 5),
+      [sideMat, sideMat, topMat, topMat, windowMat, windowMat]
     );
-    tower.position.set(0, 6, 0);
+    tower.position.set(0, 7, 0);
     tower.castShadow = true;
     tower.receiveShadow = true;
     group.add(tower);
 
-    // Antenna
-    var antennaMaterial = new THREE.MeshStandardMaterial({ color: 0x666666 });
-    var antenna = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.05, 0.05, 2),
-      antennaMaterial
+    // Penthouse floor (setback)
+    var penthouse = new THREE.Mesh(
+      new THREE.BoxGeometry(3.5, 2, 3.5),
+      [sideMat, sideMat, topMat, topMat, windowMat, windowMat]
     );
-    antenna.position.set(0, 13, 0);
-    antenna.castShadow = true;
-    group.add(antenna);
+    penthouse.position.set(0, 15, 0);
+    penthouse.castShadow = true;
+    group.add(penthouse);
 
-    // Glowing windows
-    var windowMaterial = new THREE.MeshStandardMaterial({
-      color: 0x88ccff,
-      emissive: 0x88ccff,
-      emissiveIntensity: 0.3
+    // Entrance canopy
+    var canopyMat = new THREE.MeshStandardMaterial({ color: 0x2a4a6e, metalness: 0.5 });
+    var canopy = new THREE.Mesh(new THREE.BoxGeometry(6, 0.2, 2), canopyMat);
+    canopy.position.set(0, 3, 3.5);
+    canopy.castShadow = true;
+    group.add(canopy);
+    // Canopy supports
+    var supportMat = new THREE.MeshStandardMaterial({ color: 0x555555 });
+    [[-2.5, 1.5, 4.2], [2.5, 1.5, 4.2]].forEach(function(sp) {
+      var s = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3), supportMat);
+      s.position.set(sp[0], sp[1], sp[2]);
+      group.add(s);
     });
 
-    for (var i = 1; i < 12; i += 2) {
-      // Front windows
-      var windowFront = new THREE.Mesh(
-        new THREE.BoxGeometry(3, 1, 0.1),
-        windowMaterial
-      );
-      windowFront.position.set(0, i, 2.05);
-      group.add(windowFront);
+    // Antenna array
+    var antennaMat = new THREE.MeshStandardMaterial({ color: 0x666666 });
+    [[0, 17, 0, 3], [-0.8, 16.5, 0.5, 2], [0.8, 16.5, -0.5, 1.5]].forEach(function(a) {
+      var ant = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, a[3]), antennaMat);
+      ant.position.set(a[0], a[1], a[2]);
+      ant.castShadow = true;
+      group.add(ant);
+    });
 
-      // Back windows
-      var windowBack = new THREE.Mesh(
-        new THREE.BoxGeometry(3, 1, 0.1),
-        windowMaterial
-      );
-      windowBack.position.set(0, i, -2.05);
-      group.add(windowBack);
-    }
+    // Rooftop blinking light
+    var lightBulb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.15),
+      new THREE.MeshStandardMaterial({ color: 0xff0000, emissive: 0xff0000, emissiveIntensity: 0.8 })
+    );
+    lightBulb.position.set(0, 18.5, 0);
+    group.add(lightBulb);
 
     group.position.set(pos.x, 0, pos.z);
     scene.add(group);
@@ -298,49 +352,52 @@
     var group = new THREE.Group();
     var pos = ZONE_POSITIONS.studio;
 
-    var studioMaterial = new THREE.MeshStandardMaterial({
-      color: 0x1a4a2e,
-      metalness: 0.6,
-      roughness: 0.3,
-      transparent: true,
-      opacity: 0.8
-    });
+    var winTex = createWindowTexture(256, 256, 3, 4, '#66ff88', '#1a4a2e', 0.8);
+    var sideMat = new THREE.MeshStandardMaterial({ color: 0x1a4a2e, metalness: 0.6, roughness: 0.3 });
+    var windowMat = new THREE.MeshStandardMaterial({ map: winTex, metalness: 0.5, roughness: 0.3 });
+    var topMat = new THREE.MeshStandardMaterial({ color: 0x0f3a1e, metalness: 0.5 });
 
+    // Main building
     var building = new THREE.Mesh(
-      new THREE.BoxGeometry(6, 5, 5),
-      studioMaterial
+      new THREE.BoxGeometry(7, 5, 6),
+      [windowMat, windowMat, topMat, topMat, windowMat, windowMat]
     );
     building.position.set(0, 2.5, 0);
     building.castShadow = true;
     building.receiveShadow = true;
     group.add(building);
 
+    // Sloped roof (rotated box)
+    var roofMat = new THREE.MeshStandardMaterial({ color: 0x2a5a3e, metalness: 0.3 });
+    var roof = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.3, 7), roofMat);
+    roof.position.set(0, 5.3, 0);
+    roof.rotation.x = -0.15;
+    roof.castShadow = true;
+    group.add(roof);
+
     // AC units on roof
-    var acMaterial = new THREE.MeshStandardMaterial({ color: 0x888888 });
-    var positions = [[-1.5, 5.5, -1.5], [1.5, 5.5, 1.5]];
-    positions.forEach(function(pos) {
-      var ac = new THREE.Mesh(
-        new THREE.BoxGeometry(1, 0.5, 1),
-        acMaterial
-      );
-      ac.position.set(pos[0], pos[1], pos[2]);
+    var acMat = new THREE.MeshStandardMaterial({ color: 0x888888 });
+    [[-2, 5.6, -1.5], [2, 5.6, 1.5], [0, 5.6, -2]].forEach(function(p) {
+      var ac = new THREE.Mesh(new THREE.BoxGeometry(1, 0.5, 1), acMat);
+      ac.position.set(p[0], p[1], p[2]);
       ac.castShadow = true;
       group.add(ac);
     });
 
-    // Code screen panels
-    var screenMaterial = new THREE.MeshStandardMaterial({
-      color: 0x00ff00,
-      emissive: 0x00ff00,
-      emissiveIntensity: 0.2
+    // Code screen panels (holographic green)
+    var screenMat = new THREE.MeshStandardMaterial({
+      color: 0x00ff00, emissive: 0x00ff00, emissiveIntensity: 0.3
     });
-
-    var screen = new THREE.Mesh(
-      new THREE.BoxGeometry(2, 1.5, 0.1),
-      screenMaterial
-    );
-    screen.position.set(0, 3, 2.55);
+    var screen = new THREE.Mesh(new THREE.BoxGeometry(3, 2, 0.1), screenMat);
+    screen.position.set(0, 3, 3.05);
     group.add(screen);
+
+    // Side entrance
+    var doorMat = new THREE.MeshStandardMaterial({ color: 0x333333, metalness: 0.8 });
+    var door = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.2, 0.1), doorMat);
+    door.position.set(-3.55, 1.1, 0);
+    door.rotation.y = Math.PI / 2;
+    group.add(door);
 
     group.position.set(pos.x, 0, pos.z);
     scene.add(group);
@@ -851,34 +908,47 @@
    */
   function createTrees(scene, THREE) {
     var trunkMaterial = new THREE.MeshStandardMaterial({ color: 0x8B4513 });
-    var leafMaterial = new THREE.MeshStandardMaterial({ color: 0x228B22 });
+    var leafColors = [0x228B22, 0x2E8B57, 0x3CB371];
 
     var treePositions = [
       [-18, 0, 5], [-8, 0, 5], [8, 0, 5], [18, 0, 5],
       [5, 0, -18], [5, 0, -8], [5, 0, 8], [5, 0, 18],
-      [-12, 0, 12], [12, 0, 12]
+      [-12, 0, 12], [12, 0, 12], [-20, 0, -8], [20, 0, 8],
+      [-15, 0, -18], [15, 0, 18], [0, 0, -22], [0, 0, 25]
     ];
 
-    treePositions.forEach(function(treePos) {
+    treePositions.forEach(function(treePos, idx) {
+      var scale = 0.8 + Math.random() * 0.5;
+      var treeGroup = new THREE.Group();
+
       // Trunk
       var trunk = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.3, 0.4, 3),
+        new THREE.CylinderGeometry(0.2 * scale, 0.35 * scale, 3 * scale, 6),
         trunkMaterial
       );
-      trunk.position.set(treePos[0], 1.5, treePos[2]);
+      trunk.position.set(0, 1.5 * scale, 0);
       trunk.castShadow = true;
       trunk.receiveShadow = true;
-      scene.add(trunk);
+      treeGroup.add(trunk);
 
-      // Crown
-      var crown = new THREE.Mesh(
-        new THREE.SphereGeometry(1.5),
-        leafMaterial
-      );
-      crown.position.set(treePos[0], 3.5, treePos[2]);
-      crown.castShadow = true;
-      crown.receiveShadow = true;
-      scene.add(crown);
+      // Multiple foliage clusters (icosahedron for organic look)
+      var leafMat = new THREE.MeshStandardMaterial({ color: leafColors[idx % leafColors.length] });
+      var clusterOffsets = [[0, 3.5, 0], [-0.4, 3, 0.4], [0.4, 3.2, -0.3]];
+      clusterOffsets.forEach(function(offset, ci) {
+        var radius = (1.2 - ci * 0.2) * scale;
+        var foliage = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(radius, 1),
+          leafMat
+        );
+        foliage.position.set(offset[0] * scale, offset[1] * scale, offset[2] * scale);
+        foliage.castShadow = true;
+        foliage.receiveShadow = true;
+        treeGroup.add(foliage);
+      });
+
+      treeGroup.position.set(treePos[0], 0, treePos[2]);
+      treeGroup.rotation.y = Math.random() * Math.PI * 2;
+      scene.add(treeGroup);
     });
   }
 
