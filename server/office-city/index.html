@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpawnKit — City HQ 3D</title>
+    <link rel="icon" href="/favicon.ico" type="image/x-icon">
+    
+    <!-- API URL setup -->
+    <script>
+        var API_URL = window.OC_API_URL || (window.location.hostname.includes('spawnkit.ai') ? window.location.origin : 'http://127.0.0.1:8765');
+        window.OC_RELAY_URL = window.OC_RELAY_URL || API_URL;
+    </script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- WebGL detection + Three.js importmap -->
+    <script>
+        window._hasWebGL = (function() {
+            try {
+                var c = document.createElement('canvas');
+                return !!(c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl'));
+            } catch(e) {
+                return false;
+            }
+        })();
+        if (window._hasWebGL) {
+            document.write('<scr'+'ipt type="importmap">{"imports":{"three":"https://unpkg.com/three@0.162.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.162.0/examples/jsm/"}}</scr'+'ipt>');
+        }
+    </script>
+    
+    <style>
+        /* City Theme CSS Variables */
+        :root {
+            --city-primary: #0f172a;
+            --city-secondary: #1e293b;
+            --city-accent: #3b82f6;
+            --city-success: #22c55e;
+            --city-warning: #f59e0b;
+            --city-danger: #ef4444;
+            --city-info: #06b6d4;
+            --city-light: #f8fafc;
+            --city-dark: #0f172a;
+            --city-muted: #64748b;
+            --city-border: #334155;
+            --city-surface: #1e293b;
+            --city-elevated: #334155;
+            --city-glass: rgba(15, 23, 42, 0.8);
+            --city-glow: rgba(59, 130, 246, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--city-dark);
+            color: var(--city-light);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Scene Container */
+        #scene-container {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Loading Overlay */
+        #loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--city-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+
+        .skyline {
+            display: flex;
+            align-items: end;
+            gap: 8px;
+            margin-bottom: 2rem;
+        }
+
+        .building {
+            background: linear-gradient(180deg, var(--city-accent) 0%, var(--city-secondary) 100%);
+            border-radius: 2px 2px 0 0;
+            animation: buildingRise 2s ease-in-out infinite alternate;
+        }
+
+        .building:nth-child(1) {
+            width: 24px;
+            height: 60px;
+            animation-delay: 0s;
+        }
+
+        .building:nth-child(2) {
+            width: 32px;
+            height: 80px;
+            animation-delay: 0.3s;
+        }
+
+        .building:nth-child(3) {
+            width: 20px;
+            height: 45px;
+            animation-delay: 0.6s;
+        }
+
+        .building:nth-child(4) {
+            width: 28px;
+            height: 70px;
+            animation-delay: 0.9s;
+        }
+
+        @keyframes buildingRise {
+            0% { transform: translateY(10px); opacity: 0.7; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        .loading-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--city-accent), var(--city-info));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .loading-subtitle {
+            font-size: 1rem;
+            color: var(--city-muted);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* City Hotbar */
+        #city-hotbar {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 4px;
+            padding: 8px;
+            background: var(--city-glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--city-border);
+            border-radius: 12px;
+            z-index: 100;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .hotbar-slot {
+            width: 52px;
+            height: 52px;
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid var(--city-border);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1.5rem;
+        }
+
+        .hotbar-slot:hover {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: var(--city-accent);
+            transform: translateY(-2px);
+        }
+
+        .hotbar-slot.active {
+            background: var(--city-accent);
+            border-color: var(--city-accent);
+            color: white;
+            box-shadow: 0 0 20px var(--city-glow);
+        }
+
+        /* Toast Notifications */
+        #city-toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 200;
+            max-width: 300px;
+        }
+
+        .toast {
+            background: var(--city-glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--city-border);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            color: var(--city-light);
+            font-size: 0.875rem;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+            animation: slideInRight 0.3s ease;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* City Labels */
+        .city-label {
+            position: absolute;
+            pointer-events: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            background: rgba(15, 23, 42, 0.85);
+            color: #f1f5f9;
+            padding: 3px 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            white-space: nowrap;
+            transform: translate(-50%, -100%);
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        /* No WebGL Fallback */
+        .no-webgl {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--city-dark);
+            color: var(--city-light);
+            text-align: center;
+            z-index: 10000;
+        }
+
+        .no-webgl h1 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--city-danger);
+        }
+
+        .no-webgl p {
+            font-size: 1rem;
+            color: var(--city-muted);
+            max-width: 400px;
+            line-height: 1.5;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            #city-hotbar {
+                bottom: 10px;
+                padding: 6px;
+                gap: 2px;
+            }
+
+            .hotbar-slot {
+                width: 44px;
+                height: 44px;
+                font-size: 1.25rem;
+            }
+
+            #city-toast {
+                bottom: 10px;
+                right: 10px;
+                max-width: 250px;
+            }
+
+            .loading-title {
+                font-size: 1.5rem;
+            }
+
+            .city-label {
+                font-size: 10px;
+                padding: 2px 6px;
+            }
+        }
+
+        /* Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* High contrast mode */
+        @media (prefers-contrast: high) {
+            :root {
+                --city-border: #ffffff;
+                --city-muted: #ffffff;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- No WebGL Fallback -->
+    <script>
+        if (!window._hasWebGL) {
+            document.body.innerHTML = '<div class="no-webgl"><h1>⚠️ WebGL Not Supported</h1><p>Your browser or device does not support WebGL, which is required for the 3D city interface. Please try using a modern browser like Chrome, Firefox, Safari, or Edge.</p></div>';
+        }
+    </script>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay">
+        <div class="skyline">
+            <div class="building"></div>
+            <div class="building"></div>
+            <div class="building"></div>
+            <div class="building"></div>
+        </div>
+        <h1 class="loading-title">🏙️ City HQ</h1>
+        <p class="loading-subtitle">Building your city...</p>
+    </div>
+
+    <!-- 3D Scene Container -->
+    <div id="scene-container"></div>
+
+    <!-- City Hotbar -->
+    <div id="city-hotbar">
+        <div class="hotbar-slot active" title="Overview" data-tool="overview">🏙️</div>
+        <div class="hotbar-slot" title="Analytics" data-tool="analytics">📊</div>
+        <div class="hotbar-slot" title="Messages" data-tool="messages">💬</div>
+        <div class="hotbar-slot" title="Tasks" data-tool="tasks">✅</div>
+        <div class="hotbar-slot" title="Settings" data-tool="settings">⚙️</div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="city-toast"></div>
+
+    <!-- Scripts - Load Order Critical -->
+    <script src="/lib/spawnkit-sdk.js"></script>
+    <script type="module" src="city-scene.js"></script>
+    <script src="city-game-engine.js"></script>
+    <script src="city-world.js"></script>
+    <script src="city-characters.js"></script>
+
+    <!-- Initialization Script -->
+    <script>
+        (function() {
+            'use strict';
+            
+            var initAttempts = 0;
+            var maxAttempts = 100; // 10 seconds max
+            
+            var checkInterval = setInterval(function() {
+                initAttempts++;
+                
+                if (initAttempts > maxAttempts) {
+                    clearInterval(checkInterval);
+                    console.error('🏙️ [City HQ] Initialization timeout');
+                    var overlay = document.getElementById('loading-overlay');
+                    if (overlay) {
+                        overlay.innerHTML = '<div class="no-webgl"><h1>⚠️ Initialization Failed</h1><p>The city failed to load. Please refresh the page.</p></div>';
+                    }
+                    return;
+                }
+                
+                if (window.cityApp && window.cityApp.scene) {
+                    clearInterval(checkInterval);
+                    
+                    console.log('🏙️ [City HQ] Core systems ready, initializing...');
+                    
+                    // Build world
+                    if (window.CityWorld && window.CityWorld.create) {
+                        try {
+                            window.CityWorld.create();
+                            console.log('🏙️ [City HQ] World created');
+                        } catch (e) {
+                            console.error('🏙️ [City HQ] World creation failed:', e);
+                        }
+                    }
+                    
+                    // Spawn characters
+                    if (window.CityCharacters && window.CityCharacters.spawn) {
+                        try {
+                            window.CityCharacters.spawn();
+                            console.log('🏙️ [City HQ] Characters spawned');
+                        } catch (e) {
+                            console.error('🏙️ [City HQ] Character spawn failed:', e);
+                        }
+                    }
+                    
+                    // Start game engine polling
+                    if (window.CityGameEngine && window.CityGameEngine.start) {
+                        try {
+                            window.CityGameEngine.start();
+                            console.log('🏙️ [City HQ] Game engine started');
+                        } catch (e) {
+                            console.error('🏙️ [City HQ] Game engine failed:', e);
+                        }
+                    }
+                    
+                    // Initialize SpawnKit SDK
+                    if (window.SpawnKit && window.SpawnKit.poll) {
+                        try {
+                            window.SpawnKit.poll();
+                            console.log('🏙️ [City HQ] SpawnKit SDK polling');
+                        } catch (e) {
+                            console.error('🏙️ [City HQ] SpawnKit SDK failed:', e);
+                        }
+                    }
+                    
+                    // Hide loading overlay
+                    var overlay = document.getElementById('loading-overlay');
+                    if (overlay) {
+                        overlay.style.opacity = '0';
+                        setTimeout(function() {
+                            overlay.style.display = 'none';
+                        }, 500);
+                    }
+                    
+                    console.log('🏙️ [City HQ] All systems online');
+                    
+                    // Show welcome toast
+                    setTimeout(function() {
+                        showToast('Welcome to City HQ! 🏙️', 'success');
+                    }, 1000);
+                }
+            }, 100);
+            
+            // Toast notification system
+            window.showToast = function(message, type) {
+                var container = document.getElementById('city-toast');
+                if (!container) return;
+                
+                var toast = document.createElement('div');
+                toast.className = 'toast toast-' + (type || 'info');
+                toast.textContent = message;
+                
+                container.appendChild(toast);
+                
+                // Auto remove after 4 seconds
+                setTimeout(function() {
+                    if (toast.parentNode) {
+                        toast.style.opacity = '0';
+                        toast.style.transform = 'translateX(100%)';
+                        setTimeout(function() {
+                            if (toast.parentNode) {
+                                container.removeChild(toast);
+                            }
+                        }, 300);
+                    }
+                }, 4000);
+            };
+            
+            // Hotbar functionality
+            document.addEventListener('DOMContentLoaded', function() {
+                var hotbar = document.getElementById('city-hotbar');
+                if (!hotbar) return;
+                
+                hotbar.addEventListener('click', function(e) {
+                    var slot = e.target.closest('.hotbar-slot');
+                    if (!slot) return;
+                    
+                    // Update active state
+                    var slots = hotbar.querySelectorAll('.hotbar-slot');
+                    slots.forEach(function(s) { s.classList.remove('active'); });
+                    slot.classList.add('active');
+                    
+                    var tool = slot.dataset.tool;
+                    if (tool) {
+                        console.log('🏙️ [City HQ] Tool selected:', tool);
+                        showToast('Activated: ' + slot.title, 'info');
+                        
+                        // Emit tool change event for other systems
+                        if (window.cityApp && window.cityApp.events) {
+                            window.cityApp.events.emit('toolChange', tool);
+                        }
+                    }
+                });
+            });
+            
+            console.log('🏙️ [City HQ] Initialization script loaded');
+        })();
+    </script>
+</body>
+</html>

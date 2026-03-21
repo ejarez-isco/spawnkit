@@ -1,0 +1,14 @@
+{
+  "id": "office-city",
+  "name": "City HQ",
+  "version": "1.0.0",
+  "description": "Low-poly 3D city — your AI startup brought to life",
+  "icon": "🏙️",
+  "entryPoint": "index.html",
+  "engine": "three-js",
+  "features": ["chat", "missions", "agents", "crons", "memory", "fleet", "arena"],
+  "sdkVersion": "1.0",
+  "author": "SpawnKit Team",
+  "credits": "3D models by J-Toastie, Quaternius, Zsky, Poly by Google, Kay Lousberg, Danni Bittman, Jens Kull, jeremy, Zack Huang via poly.pizza (CC-BY/CC0)",
+  "minServerVersion": "1.73.0"
+}
