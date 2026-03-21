@@ -200,7 +200,8 @@ spawnkit/
 │
 ├── docs/                            # Documentation
 │   ├── ARCHITECTURE.md              # Technical architecture (dependency graph)
-│   ├── API.md                       # API reference
+│   ├── API.md                       # API reference (80+ endpoints)
+│   ├── DEPLOYMENT.md                # Deployment architecture (repo → live server flow)
 │   ├── ROADMAP.md                   # Product roadmap
 │   ├── USER-GUIDE.md                # User guide
 │   └── plans/                       # Design/plan documents
@@ -303,9 +304,13 @@ mission-orchestrator.js   ← server.js, routes/missions.js
 ## Production Deployment
 
 - **URL:** https://app.spawnkit.ai
-- **Deployed from:** Hetzner server
-- **Reverse proxy:** Caddy
-- **Process manager:** PM2
+- **Repo:** `~/spawnkit/` → rsync'd to `~/spawnkit-server/` (live)
+- **Reverse proxy:** Caddy (auto-HTTPS)
+- **Process manager:** PM2 + systemd
+- **Auto-deploy:** GitHub Actions on push to `main`
+- **Manual deploy:** `./deploy.sh` (with backup + rollback)
+
+**📖 Full deployment docs:** [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)
 
 ## Development
 
