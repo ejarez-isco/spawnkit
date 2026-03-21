@@ -253,7 +253,7 @@
 }
 
 /* ═══ Minimap Styles ═══ */
-#city-minimap {
+.city-minimap {
   transition: all var(--city-transition-normal);
   border: 2px solid var(--city-border);
   border-radius: var(--city-radius-md);
@@ -262,7 +262,7 @@
 }
 
 @media (max-width: 768px) {
-  #city-minimap {
+  .city-minimap {
     top: auto !important;
     bottom: 80px !important;
     right: auto !important;
@@ -377,7 +377,7 @@
 @media print {
   .city-glass,
   #city-hotbar,
-  #city-minimap,
+  .city-minimap,
   #scene-container {
     display: none !important;
   }
@@ -455,5 +455,14 @@
   .city-glass {
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
+  }
+}
+/* ═══ iOS Safe Area ═══ */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  #city-hotbar {
+    padding-bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+  }
+  .city-minimap {
+    bottom: calc(80px + env(safe-area-inset-bottom)) !important;
   }
 }
