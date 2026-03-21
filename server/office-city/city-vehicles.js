@@ -694,6 +694,8 @@
     update: updateVehicles,
     assignVehicleToAgent: assignVehicleToAgent,
     parkVehicle: parkVehicle,
+    getVehicles: function() { return vehicles; },
+    getActiveMovements: function() { return activeMovements; },
     VEHICLE_TYPES: VEHICLE_TYPES
   };
 
