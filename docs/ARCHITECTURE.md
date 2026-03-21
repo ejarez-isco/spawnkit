@@ -44,13 +44,13 @@ SpawnKit is an AI agent orchestration platform that provides immersive, themed e
 
 The main server file (`server/server.js`) acts as the application bootstrap and request router. It follows this initialization pattern:
 
-```javascript
-1. Load environment variables and config
-2. Initialize shared dependencies (oc-reader, proxy-client)
-3. Start WebSocket servers (logs, missions, notifications)
-4. Create HTTP server with route delegation
-5. Serve static files (themes, assets)
-6. Handle API routes through modular handlers
+```
+1. Load environment variables and config (PORT, WORKSPACE, OC_GATEWAY, etc.)
+2. Initialize shared dependencies (oc-reader, proxy-client, mission-orchestrator)
+3. Load all route modules via require()
+4. Create HTTP server with sequential route delegation
+5. Initialize WebSocket servers (logs F002, missions F012, notifications F005)
+6. Serve static files (themes, assets) as fallback
 ```
 
 ### Context Passing Pattern
@@ -59,11 +59,12 @@ All route modules receive a shared context object containing initialized depende
 
 ```javascript
 const ctx = {
-  ocReader,           // OpenClaw filesystem interface
-  proxyClient,        // HTTP proxy utilities
-  missionOrchestrator,// Mission lifecycle manager
-  dashboardApi,       // Dashboard data provider
-  // ... other shared services
+  OC_GATEWAY, OC_TOKEN, WORKSPACE, SESSIONS_FILE, MISSIONS_FILE, PORT,
+  readBody, proxyRequest, proxyFetch, readJSON,
+  missionOrch,
+  getAgents, getSessions, getMemory, getChat, getConfig, getCrons,
+  getTasks, getSkills, getLocalVersion, getLatestVersion,
+  performUpdate, UPDATE_TOKEN,
 };
 ```
 
@@ -87,23 +88,24 @@ Every route module in `server/routes/` follows this standardized pattern:
 
 ```javascript
 // Example: routes/example.js
-export default async function handleExample(req, res, ctx) {
-  const { url, method } = req;
-  const { ocReader, proxyClient } = ctx;
+module.exports = async function exampleRoutes(req, res, ctx) {
+  // Route matching by URL and method
+  if (req.url === '/api/example' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ status: 'ok' }));
+    return; // Handled
+  }
 
-  // Route matching
-  if (url.startsWith('/api/example')) {
-    if (method === 'GET') {
-      // Handle GET /api/example
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ status: 'ok' }));
-      return true;
-    }
-    // Handle other methods...
+  // Pattern matching with regex
+  const match = req.url.match(/^\/api\/example\/([a-zA-Z0-9_-]+)$/);
+  if (match && req.method === 'DELETE') {
+    const id = match[1];
+    // Handle DELETE /api/example/:id
+    return;
   }
 
   return false; // Not handled by this route
-}
+};
 ```
 
 ### Route Module Responsibilities
@@ -173,11 +175,12 @@ Frontend libraries are included via script tags in theme HTML files:
 <script src="/lib/activity-bubbles.js"></script>
 ```
 
-Backend libraries are imported directly in route modules:
+Backend libraries are loaded via `require()` in route modules and server.js:
 
 ```javascript
-import memoryManager from './lib/memory-manager.js';
-import agentLifecycle from './lib/agent-lifecycle.js';
+const { getAgents, getSessions } = require('./lib/oc-reader');
+const { proxyRequest, cors } = require('./lib/proxy-client');
+const MemoryManager = require('./lib/memory-manager');
 ```
 
 ## Theme Architecture
@@ -217,30 +220,7 @@ Themes are completely self-contained:
 
 ### Data Bridge Pattern
 
-Each theme includes a `src/data-bridge.js` file that provides a standardized interface to the backend API:
-
-```javascript
-// Common pattern across all themes
-class DataBridge {
-  async getAgents() {
-    return this.request('/api/oc/agents');
-  }
-  
-  async getMissions() {
-    return this.request('/api/oc/missions');
-  }
-  
-  async request(url, options = {}) {
-    // Handles auth, error handling, retries
-  }
-}
-```
-
-This pattern ensures:
-- **Consistent API interface** across themes
-- **Centralized auth token management**
-- **Unified error handling**
-- **Easy theme migration** and development
+Each theme includes a `src/data-bridge.js` file that provides a standardized interface to the backend API. The data bridge handles authenticated fetch calls, error handling, and data transformation — giving each theme a consistent way to communicate with the server regardless of its UI approach.
 
 ## Data Flow
 
@@ -458,46 +438,37 @@ SpawnKit implements OAuth-based authentication with JWT session management:
 
 ### Route-level Authentication
 
-Route modules implement authentication checking:
+Routes check the `Authorization: Bearer <token>` header or validate origin for CSRF protection:
 
 ```javascript
-// routes/example.js
-export default async function(req, res, ctx) {
-  const { auth } = ctx;
-  
-  // Extract and validate auth token
-  const user = await auth.validateRequest(req);
-  if (!user) {
-    res.writeHead(401, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ error: 'Unauthorized' }));
-    return true;
-  }
+// Common auth pattern in route modules
+function requireAuth(req) {
+  const authHeader = req.headers['authorization'] || '';
+  const token = authHeader.replace('Bearer ', '');
+  if (!token || token !== ctx.OC_TOKEN) return false;
+  return true;
+}
 
-  // Process authenticated request
-  // ...
+// Usage in route handler
+if (!requireAuth(req)) {
+  res.writeHead(401, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify({ error: 'Unauthorized' }));
+  return;
 }
 ```
 
 ### Frontend Auth Integration
 
-Frontend themes use the `theme-auth.js` library for token management:
+Frontend themes use the `theme-auth.js` IIFE library for token management via localStorage:
 
 ```javascript
-// Theme usage
-import { AuthManager } from '/lib/theme-auth.js';
+// theme-auth.js stores token in localStorage
+var token = localStorage.getItem('spawnkit-api-token') || '';
 
-const auth = new AuthManager();
-
-// Check authentication status
-if (await auth.isAuthenticated()) {
-  // Load authenticated UI
-} else {
-  // Redirect to login
-  window.location.href = '/api/auth/google';
-}
-
-// Make authenticated requests
-const response = await auth.request('/api/oc/agents');
+// Themes use the token for API requests
+fetch('/api/oc/agents', {
+  headers: { 'Authorization': 'Bearer ' + token }
+});
 ```
 
 ## Full Dependency Graph
@@ -586,74 +557,23 @@ SpawnKit implements real-time communication through three specialized WebSocket 
 
 ### WebSocket Initialization
 
-WebSockets are initialized in `server.js` during startup:
+WebSockets are initialized in `server.js` after the HTTP server starts listening:
 
 ```javascript
-// server.js WebSocket setup
-import { createWebSocketServer as createLogsWS } from './lib/websocket-logs.js';
-import { createWebSocketServer as createMissionWS } from './lib/mission-websocket.js';
-import { createWebSocketServer as createNotificationWS } from './lib/notification-store.js';
+// server.js — WebSocket setup (after server.listen)
+const LogStreamManager = require('./lib/websocket-logs');
+global.logStreamManager = new LogStreamManager(server);
 
-const logsWS = createLogsWS();
-const missionWS = createMissionWS();
-const notificationWS = createNotificationWS();
+const MissionWebSocketManager = require('./lib/mission-websocket');
+global.missionWebSocketManager = new MissionWebSocketManager(server);
 
-// Integrate with HTTP server
-server.on('upgrade', (request, socket, head) => {
-  const pathname = new URL(request.url, 'http://localhost').pathname;
-  
-  if (pathname === '/ws/logs') {
-    logsWS.handleUpgrade(request, socket, head);
-  } else if (pathname === '/ws/missions') {
-    missionWS.handleUpgrade(request, socket, head);
-  } else if (pathname === '/ws/notifications') {
-    notificationWS.handleUpgrade(request, socket, head);
-  }
-});
+// Notifications hook into mission + agent events
+notificationRoutes.initWebSocket(server);
+notificationRoutes.hookMissionEvents(global.missionWebSocketManager);
+notificationRoutes.hookAgentEvents();
 ```
 
-### Client WebSocket Usage
-
-Frontend themes connect to WebSockets for real-time updates:
-
-```javascript
-// Theme WebSocket integration
-const missionSocket = new WebSocket('ws://localhost:8765/ws/missions');
-
-missionSocket.onmessage = (event) => {
-  const update = JSON.parse(event.data);
-  
-  switch (update.type) {
-    case 'mission_created':
-      addMissionToUI(update.mission);
-      break;
-    case 'task_updated':
-      updateTaskInUI(update.missionId, update.taskId, update.data);
-      break;
-    case 'mission_completed':
-      markMissionComplete(update.missionId);
-      break;
-  }
-};
-```
-
-### WebSocket Security
-
-All WebSocket connections implement authentication:
-
-```javascript
-// websocket-logs.js security
-export function createWebSocketServer() {
-  return new WebSocketServer({
-    port: 0,
-    verifyClient: (info) => {
-      // Validate auth token from connection headers
-      const token = extractTokenFromHeaders(info.req.headers);
-      return validateJWT(token);
-    }
-  });
-}
-```
+Each WebSocket manager attaches to the existing HTTP server instance (no separate ports). They handle upgrade requests internally based on URL path.
 
 ## Plugin System
 
@@ -661,66 +581,9 @@ The plugin system (`plugins/plugins-server.js`) provides extensibility for custo
 
 ### Plugin Architecture
 
-```javascript
-// plugins/plugins-server.js
-class PluginManager {
-  constructor() {
-    this.plugins = new Map();
-    this.hooks = new Map();
-  }
+The plugin system is managed by `plugins/plugins-server.js`. It provides a framework for extending SpawnKit's capabilities through modular plugins.
 
-  async loadPlugin(pluginPath) {
-    const plugin = await import(pluginPath);
-    this.plugins.set(plugin.name, plugin);
-    
-    // Register plugin hooks
-    if (plugin.hooks) {
-      for (const [event, handler] of Object.entries(plugin.hooks)) {
-        this.registerHook(event, handler);
-      }
-    }
-  }
-
-  async executeHook(event, data) {
-    const handlers = this.hooks.get(event) || [];
-    for (const handler of handlers) {
-      await handler(data);
-    }
-  }
-}
-```
-
-### Plugin Integration Points
-
-Plugins can hook into various system events:
-- **Mission lifecycle** (created, updated, completed)
-- **Agent actions** (spawned, message sent, session ended)
-- **Theme loading** (theme switched, customization applied)
-- **Authentication** (user login, session validation)
-
-### Example Plugin
-
-```javascript
-// plugins/example-plugin.js
-export default {
-  name: 'example-plugin',
-  version: '1.0.0',
-  hooks: {
-    'mission.created': async (mission) => {
-      console.log('New mission created:', mission.name);
-      // Send notification to external service
-    },
-    'agent.message': async (message) => {
-      // Log agent messages for analytics
-    }
-  },
-  routes: {
-    '/plugin/example': async (req, res) => {
-      // Custom plugin endpoint
-    }
-  }
-};
-```
+The plugin system is still evolving. See `server/plugins/README.md` for current implementation details.
 
 ## Blueprint System
 
@@ -731,61 +594,28 @@ Agent blueprints provide pre-configured agent templates with skills, memory, and
 ```
 server/blueprints/
 ├── lord-commander/
-│   ├── config.json          # Agent configuration
-│   ├── skills.json          # Associated skills
-│   ├── memory.json          # Initial memory state
-│   └── README.md           # Blueprint documentation
+│   ├── MEMORY.md                    # Agent personality, context, behavioral instructions
+│   └── skills/                      # Agent-specific skill overrides
+│       ├── large-build/SKILL.md
+│       ├── systematic-debugging/SKILL.md
+│       ├── two-stage-review/SKILL.md
+│       └── verify-before-done/SKILL.md
 └── personal-assistant/
-    ├── config.json
-    ├── skills.json  
-    ├── memory.json
-    └── README.md
+    ├── MEMORY.md
+    └── skills/
+        └── verify-before-done/SKILL.md
 ```
 
-### Blueprint Configuration
+### Blueprint Contents
 
-```javascript
-// blueprints/lord-commander/config.json
-{
-  "name": "Lord Commander",
-  "description": "Strategic oversight and mission coordination",
-  "personality": {
-    "authoritative": 0.8,
-    "strategic": 0.9,
-    "collaborative": 0.7
-  },
-  "capabilities": [
-    "mission-planning",
-    "agent-coordination", 
-    "strategic-analysis"
-  ],
-  "defaultSkills": [
-    "strategy-consultant",
-    "deep-research",
-    "meeting-notes"
-  ],
-  "initialMemory": {
-    "role": "mission_coordinator",
-    "priorities": ["efficiency", "quality", "collaboration"],
-    "experience_level": "expert"
-  }
-}
-```
+Each blueprint provides preconfigured OpenClaw agent files:
+
+- **MEMORY.md** — Agent personality, role definition, communication style, and operational parameters (the agent reads this as its memory/context)
+- **skills/** — Skill SKILL.md files that define specialized behaviors with trigger conditions
 
 ### Blueprint Integration
 
-Blueprints are integrated into the agent creation flow:
-
-```javascript
-// Agent creation with blueprint
-const agent = await createAgent({
-  blueprint: 'lord-commander',
-  customizations: {
-    name: 'Commander Alpha',
-    additional_skills: ['data-analysis']
-  }
-});
-```
+Blueprints are used by the setup wizard (`routes/setup.js`) to bootstrap new agents. The wizard copies blueprint files to the new agent's workspace directory, creating a ready-to-use agent configuration.
 
 ## Shared Memory
 
@@ -803,46 +633,11 @@ server/shared-memory/
 
 ### Memory Manager
 
-The `memory-manager.js` library ensures atomic operations:
+The `memory-manager.js` library (`lib/memory-manager.js`) provides atomic JSON file operations for the shared-memory directory. It uses write-to-temp + rename pattern to prevent corruption on concurrent access.
 
-```javascript
-// lib/memory-manager.js
-class MemoryManager {
-  async read(file) {
-    // Atomic read with file locking
-    const data = await fs.readFile(`shared-memory/${file}.json`, 'utf8');
-    return JSON.parse(data);
-  }
+### Memory Usage
 
-  async write(file, data) {
-    // Atomic write with backup
-    const tempFile = `shared-memory/${file}.json.tmp`;
-    await fs.writeFile(tempFile, JSON.stringify(data, null, 2));
-    await fs.rename(tempFile, `shared-memory/${file}.json`);
-  }
-
-  async update(file, updateFn) {
-    // Atomic read-modify-write
-    const data = await this.read(file);
-    const updated = updateFn(data);
-    await this.write(file, updated);
-    return updated;
-  }
-}
-```
-
-### Memory Usage Pattern
-
-Route modules interact with shared memory through the manager:
-
-```javascript
-// routes/missions.js
-const missions = await ctx.memoryManager.read('missions');
-const updatedMissions = await ctx.memoryManager.update('missions', (data) => {
-  data.push(newMission);
-  return data;
-});
-```
+Routes access shared memory via the memory API endpoints (`routes/memory.js`), which delegate to the memory manager for safe read/write operations on the JSON files in `shared-memory/`.
 
 ## Deployment Pipeline
 
@@ -857,15 +652,11 @@ SpawnKit uses a multi-stage deployment pipeline:
    - `pr-check.yml` — PR validation checks
 
 2. **Deploy Script** (`deploy.sh`)
-   ```bash
-   #!/bin/bash
-   # Production deployment automation
-   git pull origin main
-   npm install --production
-   npm run test:smoke
-   pm2 restart spawnkit
-   caddy reload
-   ```
+   - Branch protection (refuses non-main unless `--force`)
+   - Git pull with `--ff-only`
+   - Rsync from repo to live directory
+   - Health check with timeout
+   - Automatic backup management (max 3 backups)
 
 3. **Process Management** (PM2)
    ```javascript
@@ -897,50 +688,16 @@ SpawnKit uses a multi-stage deployment pipeline:
 | Environment | URL | Description |
 |-------------|-----|-------------|
 | **Development** | `localhost:8765` | Local development server |
-| **Staging** | `staging.spawnkit.ai` | Pre-production testing |
-| **Production** | `app.spawnkit.ai` | Production application |
-
-### Health Checks
-
-The deployment pipeline includes automated health checks:
-
-```javascript
-// Health check endpoint
-app.get('/health', (req, res) => {
-  res.json({
-    status: 'ok',
-    timestamp: new Date().toISOString(),
-    version: process.env.npm_package_version,
-    uptime: process.uptime()
-  });
-});
-```
+| **Production** | `app.spawnkit.ai` | Production application (Hetzner) |
 
 ### Monitoring
 
 Production monitoring includes:
-- **PM2 monitoring** for process health
+- **PM2 monitoring** for process health (`pm2 monit`)
 - **Log aggregation** via F002 log streaming
-- **Error tracking** through notification system
-- **Performance metrics** via F003 analytics
-
-## System Metrics
-
-### Performance Characteristics
-
-- **Cold start time:** < 2 seconds
-- **Average response time:** < 100ms for API calls
-- **WebSocket latency:** < 50ms for real-time updates
-- **Memory footprint:** ~100MB base + ~10MB per active theme
-- **Concurrent connections:** 1000+ (WebSocket + HTTP)
-
-### Scalability Considerations
-
-- **Horizontal scaling:** Multiple server instances with shared storage
-- **WebSocket scaling:** Redis pub/sub for multi-instance coordination  
-- **Database migration:** Planned transition from JSON to PostgreSQL
-- **CDN integration:** Static asset distribution for global performance
+- **Error tracking** through F005 notification system
+- **Usage metrics** via F003 analytics
 
 ---
 
-This architecture documentation provides a comprehensive technical overview of SpawnKit's design, implementation patterns, and system organization. Each component is designed for modularity, maintainability, and scalability while providing rich, immersive user experiences across multiple themed environments.
+This architecture documentation covers SpawnKit's design, implementation patterns, and system organization. For API endpoint details, see `docs/API.md`. For per-directory documentation, each folder contains its own `README.md`.
