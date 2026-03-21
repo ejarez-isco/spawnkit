@@ -47,13 +47,11 @@
             icon: '🗺️', 
             label: 'Map', 
             action: function() {
-                var minimap = document.getElementById('minimap-overlay');
-                if (minimap) {
-                    minimap.style.display = minimap.style.display === 'none' ? 'block' : 'none';
+                if (window.CityMinimap && window.CityMinimap.toggle) {
+                    window.CityMinimap.toggle();
                 } else {
                     if (window.cityApp) window.cityApp.resetCamera();
                 }
-                showToast('Map toggled', 'info');
             }
         },
         // SECONDARY: Behind More button
@@ -258,13 +256,16 @@
 
     function cycleWeather() {
         currentWeatherIndex = (currentWeatherIndex + 1) % weatherStates.length;
-        var weatherSlot = hotbar.children[4]; // Weather is 5th element
-        weatherSlot.innerHTML = weatherStates[currentWeatherIndex];
-        weatherSlot.title = 'Weather: ' + weatherLabels[currentWeatherIndex];
+        var weatherSlot = hotbar.querySelector('[title^="Weather"]');
+        if (weatherSlot) {
+            weatherSlot.innerHTML = weatherStates[currentWeatherIndex];
+            weatherSlot.title = 'Weather: ' + weatherLabels[currentWeatherIndex];
+        }
         
-        // Emit weather change event
-        if (window.cityApp && window.cityApp.events) {
-            window.cityApp.events.emit('weatherChange', weatherLabels[currentWeatherIndex].toLowerCase());
+        // Apply weather effect
+        var weatherId = weatherLabels[currentWeatherIndex].toLowerCase();
+        if (window.CityWeather && window.CityWeather.setWeather) {
+            window.CityWeather.setWeather(weatherId);
         }
         
         showToast('Weather: ' + weatherLabels[currentWeatherIndex], 'info');
@@ -297,16 +298,19 @@
         soundEnabled = !soundEnabled;
         localStorage.setItem('citySound', soundEnabled);
         
-        if (window.cityApp && window.cityApp.sound) {
-            window.cityApp.sound.enabled = soundEnabled;
+        if (window.CityAudio && window.CityAudio.setMuted) {
+            window.CityAudio.setMuted(!soundEnabled);
+        }
+        if (window.cityApp) {
+            window.cityApp.soundEnabled = soundEnabled;
         }
         
         showToast('Sound ' + (soundEnabled ? 'enabled' : 'disabled'), 'info');
     }
 
     function toggleDayNight() {
-        if (window.cityApp && window.cityApp.lighting) {
-            window.cityApp.lighting.toggleDayNight();
+        if (window.CitySky && window.CitySky.toggleNight) {
+            window.CitySky.toggleNight();
         }
         showToast('Day/Night toggled', 'info');
     }

@@ -1,96 +1,74 @@
-# Office City Theme
+# 🏙️ Office City — Low-Poly Urban Theme for SpawnKit
 
-3D urban environment with Three.js rendering. Modern city headquarters with dynamic agents, vehicles, weather, and day/night cycles.
+A 3D city where AI agents are urban professionals — coders work in tech startups, reviewers audit from glass towers, scouts ride sports cars hunting leads, and the CEO surveys everything from the penthouse.
 
-**Entry point:** index.html
+## Quick Start
 
-## Core Engine
+1. Navigate to `/office-city/` in your SpawnKit instance
+2. The theme auto-discovers via `theme.json`
+3. First visit triggers a cinematic camera tour
 
-**3D Rendering:**
-- `city-scene.js` — Main 3D scene management (Three.js wrapper)
-- `city-game-engine.js` — Game loop, agent polling, zone movement coordination
-- `city-world.js` — World/building generation, zone definitions
-- `city-characters.js` — 3D agent character models and animations
+## Architecture
 
-## City Systems
+Built with Three.js 0.162.0, procedural geometry (no external model files required).
 
-**Environment:**
-- `city-sky.js` — Day/night cycle synced to real time (auto-detects timezone)
-- `city-weather.js` — Dynamic weather effects (rain, snow, fog particles)
-- `city-audio.js` — Urban soundscape and spatial audio
-- `city-vehicles.js` — Procedural vehicle generation and traffic simulation
+### Core Files
+| File | Purpose | Lines |
+|------|---------|-------|
+| `city-scene.js` | Three.js scene, camera, lighting, render loop | ~535 |
+| `city-game-engine.js` | Action→zone mapping, session polling | ~573 |
+| `city-world.js` | Procedural buildings, streets, props | ~1083 |
+| `city-characters.js` | Agent avatars with role-specific accessories | ~290 |
 
-**UI/Interaction:**
-- `city-hotbar.js` — Bottom toolbar (missions, chat, map, settings, weather)
-- `city-panels.js` — Overlay panel system for missions, analytics, comms
+### Features
+| File | Purpose |
+|------|---------|
+| `city-hotbar.js` | Bottom toolbar with keyboard shortcuts |
+| `city-panels.js` | Full-screen overlay panels (missions, chat, dashboard) |
+| `city-vehicles.js` | 6 procedural vehicle types + traffic system |
+| `city-sky.js` | Real-time day/night cycle synced to clock |
+| `city-weather.js` | Rain, snow, fog, clear weather effects |
+| `city-audio.js` | Synthesized urban soundscape |
+| `city-mission-buildings.js` | Dynamic 3D buildings for active missions |
+| `city-minimap.js` | Top-down 200x200px city overview |
+| `city-cinematic.js` | 6-waypoint camera tour (onboarding) |
+| `city-context-menu.js` | Right-click menus for buildings/agents/zones |
+| `city-mobile.js` | Mobile responsive optimizations |
+| `city-notifications.js` | Notification log system |
 
-## Zone System
+### Data
+Uses `spawnkit-sdk.js` (no `data-bridge.js` copy). All data flows through the SpawnKit SDK.
 
-9 distinct zones with agent assignments:
-- **HQ** (Sycopa) — Central command at origin (0,0)
-- **Studio** (Forge) — Creative workspace (15, 10)
-- **Lab** (Atlas) — Research facility (-15, 10)
-- **Comms** (Echo) — Communications hub (10, -15)
-- **Security** (Sentinel) — Security center (-10, -15)
-- **Lounge** — Social area (0, 20)
-- **Hub** — Secondary operations (-8, 18)
-- **Street** (Hunter) — Street-level zone (5, 15)
-- **Parking** — Vehicle storage (12, -5)
+## Zones
 
-## Features
+| Zone | Building | Agent |
+|------|----------|-------|
+| HQ | Glass tower (12 floors) | Sycopa (CEO) |
+| Dev Studio | Green glass building | Forge (CTO) |
+| Analytics Lab | Cylindrical steel tower | Atlas (COO) |
+| Comms Tower | Red brick tower | Echo (CMO) |
+| Security Office | Concrete bunker + watchtower | Sentinel (Auditor) |
+| Lounge | Casual brown building | Idle agents |
+| Innovation Hub | Greenhouse + geodesic dome | Brainstorming |
+| Parking Lot | Marked spaces | Vehicle storage |
 
-**Real-time Systems:**
-- Agent position tracking and zone transitions
-- Vehicle assignments (sports car, pickup, SUV, police car, bicycle, bus)
-- Weather cycling with particle effects
-- Day/night lighting that follows real timezone
+## Agent Vehicles
 
-**Interactive Elements:**
-- Click-to-navigate camera system
-- Hotbar keyboard shortcuts (1-9, 0)
-- Panel overlays for mission control and analytics
-- Audio system with user interaction activation
+| Agent | Vehicle | Color |
+|-------|---------|-------|
+| Forge (CTO) | Pickup Truck | Blue |
+| Hunter (CRO) | Sports Car | Red |
+| Echo (CMO) | Bicycle | Pink |
+| Atlas (COO) | SUV | Teal |
+| Sentinel (Auditor) | Police Car | Black/White |
+| (Deploy) | Bus | Yellow |
 
-## Vehicle Assignments
+## Credits
 
-- **Hunter** → Red Sports Car
-- **Forge** → Blue Pickup Truck  
-- **Atlas** → Cyan SUV
-- **Sentinel** → Black/White Police Car
-- **Echo** → Pink Bicycle
-- **Deploy** → Yellow Bus (shared vehicle)
+3D concepts inspired by the [City Pack](https://poly.pizza/bundle/City-Pack-kJqRAIGsw0) on poly.pizza. All geometry is procedurally generated with Three.js.
 
-## Data Integration
+**Attribution:** 3D models by J-Toastie, Quaternius, Zsky, Poly by Google, Kay Lousberg, Danni Bittman, Jens Kull, jeremy, Zack Huang via poly.pizza (CC-BY/CC0).
 
-Uses unified SpawnKit SDK (`../lib/spawnkit-sdk.js`) for:
-- Agent session polling
-- Mission data
-- Chat integration
-- System metrics
+## License
 
-## Audio System
-
-- Urban ambience (traffic hum, city buzz)
-- Sound effects (horn honks, sirens, construction)
-- Spatial audio positioning
-- Volume and mute controls
-- Auto-initialization on user interaction
-
-## Weather Types
-
-- **Clear** ☀️ — Normal lighting
-- **Cloudy** ⛅ — Reduced ambient, increased fog
-- **Rain** 🌧️ — Particle effects, darker lighting
-- **Snow** ❄️ — Snow particles with drift
-- **Fog** 🌫️ — Heavy fog, minimal visibility
-
-## Performance
-
-- Optimized for 60fps with shadow mapping
-- Particle systems with bounds recycling  
-- Level-of-detail for distant objects
-- Efficient agent position updates
-
-## Browser Compatibility
-
-Requires WebGL support and modern ES6+ features. Tested on Chrome, Firefox, Safari.
+Part of SpawnKit. See root LICENSE.

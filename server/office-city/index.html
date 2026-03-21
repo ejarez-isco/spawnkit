@@ -14,6 +14,7 @@
     
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
     
     <!-- WebGL detection + Three.js importmap -->
     <script>
@@ -365,8 +366,8 @@
     <script src="city-minimap.js"></script>
     <script src="city-cinematic.js"></script>
     <script src="city-context-menu.js"></script>
-    <script src="city-cinematic.js"></script>
-    <script src="city-context-menu.js"></script>
+    <script src="city-mobile.js"></script>
+    <script src="city-notifications.js"></script>
 
     <!-- Initialization Script -->
     <script>
@@ -491,6 +492,16 @@
                             console.log('🏙️ [City HQ] Minimap ready');
                         } catch (e) {
                             console.error('🏙️ [City HQ] Minimap failed:', e);
+                        }
+                    }
+                    
+                    // Initialize mobile optimizations
+                    if (window.CityMobile && window.CityMobile.init) {
+                        try {
+                            window.CityMobile.init();
+                            console.log('🏙️ [City HQ] Mobile optimizations applied');
+                        } catch (e) {
+                            console.error('🏙️ [City HQ] Mobile init failed:', e);
                         }
                     }
                     
