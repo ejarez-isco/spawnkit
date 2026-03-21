@@ -1,0 +1,66 @@
+# Executive Theme
+
+The primary production theme. 2D vanilla JS dashboard.
+
+**Entry point:** index.html
+
+## Architecture
+
+**Core files:**
+- `app.js` — Config, utilities, onboarding flow, live agent behaviors
+- `main.js` — Core logic, panel management, navigation
+- `agents.js` — Agent creation wizard
+- `auth.js` — Client-side auth gate (Bearer token check)
+- `config.js` — Theme configuration
+- `mission-desk.js` — Mission desk UI (create, view, manage missions)
+- `mission-control.js` — CEO Mission Control (chat, tasks, fleet, remote tabs)
+- `oc-data-store.js` — Client data store (OcStore) — caches API responses
+- `orchestration.js` — Orchestration panel
+- `onboarding.js` — First-time user onboarding flow
+- `overlay-manager.js` — Overlay/modal system
+- `smart-notifications.js` — Notification display
+
+**Mission Control layout:**
+- `mc-center.js`, `mc-core.js`, `mc-sidebar-left.js`, `mc-sidebar-right.js` — Mission Control layout
+
+**Feature modules:**
+- `channel-onboarding.js` — Channel setup flow
+- `deploy-wizard.js` — Deploy wizard UI
+- `skill-forge.js` — Skill creation UI
+- `skill-marketplace.js` — Skill marketplace
+- `swarm-ui.js` — Swarm visualization
+- `usage-metrics-ui.js` — Usage metrics display
+- `use-case-explorer.js` — Use case explorer
+- `feature-toolbar.js` — Feature toolbar
+- `exec-agent-pulse.js` — Agent pulse animation
+- `exec-chat-widget.js` — Chat widget
+- `log-stream-ui.js` — Log stream display (F002)
+- `enhanced-agent-panel.js` — Enhanced agent panel
+- `panel-fixes.js` — Panel bug fixes
+- `task-queue-manager.js` — Task queue management
+- `upgrade-integration.js` — Upgrade integration
+- `demo-mode-patch.js` — Demo mode patches
+
+## Modules subdirectory (modules/)
+
+- `brainstorm.js` — Brainstorm UI (dialectical reasoning)
+- `chat.js` — Chat module
+- `missions.js` — Missions module
+- `settings.js` — Settings module
+- `overlays.js` — Overlay system
+- `marketplace.js` — Skill marketplace module
+- `skills-catalog.js` — Skills catalog
+- `creator-profile.js` — Creator profile
+- `mission-control.js` — MC module
+
+## Data layer
+
+- `src/data-bridge.js` — OpenClaw API bridge (shared with medieval theme)
+
+## Tests
+
+- `tests/api.test.js`, `tests/modules.test.js`, `tests/static.test.js`
+
+## Dependencies
+
+Uses lib/ files loaded via script tags from parent server directory.

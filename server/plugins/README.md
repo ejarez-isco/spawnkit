@@ -1,138 +1,82 @@
-# plugins.spawnkit.ai - AI Agent Plugin Marketplace
+# Plugin System
 
-A curated marketplace for SpawnKit AI agent plugins, tools, and integrations.
+SpawnKit's plugin marketplace and runtime system for extending AI agent capabilities.
 
-## Features
+## Core Files
 
-- 🔌 **Plugin Discovery**: Browse and search AI agent plugins by category
-- 📊 **Analytics**: Download counts, ratings, and verification status
-- 🏆 **Featured Plugins**: Curated selection of high-quality plugins
-- 🔍 **Advanced Search**: Find plugins by keywords, category, and filters
-- ✅ **Verification System**: Verified plugins from trusted developers
-- 📚 **Documentation**: Installation guides and usage examples
+**Plugin Server:**
+- `plugins-server.js` — Plugin marketplace server and plugin system runtime
 
-## Current Categories
+## Plugin Architecture
 
-- 🚀 **Productivity**: Task management, workflow automation
-- 💻 **Development**: Code generation, debugging tools
-- 📊 **Data & Analytics**: Data processing and visualization
-- 💬 **Communication**: Email, messaging integrations
-- ✍️ **Content Creation**: Writing, design, multimedia
-- 💼 **Business**: CRM, finance, business automation
-- 🔍 **Research & Learning**: Information gathering, analysis
-- 🛠️ **Utilities**: System tools, file management
+**Plugin Loading:**
+- Plugins are discovered and registered automatically at startup
+- Each plugin exports a standard interface for integration
+- Plugin metadata includes capabilities, dependencies, and version info
+- Runtime plugin invocation through standardized hooks
 
-## Featured Plugins
+**Plugin Registration:**
+- Plugins register with the server on load
+- Capabilities are declared and validated
+- Dependencies are resolved automatically
+- Sandboxed execution environment for security
 
-### Real Estate Investment Analyzer
-- **Author**: Kira
-- **Rating**: ⭐ 4.9/5
-- **Features**: Multi-city search, investment scoring, yield calculation
-- **Install**: `spawnkit install real-estate-analyzer`
+**Plugin Invocation:**
+- Event-driven plugin system
+- Hooks for agent actions, chat processing, and workflow steps
+- Async plugin execution with timeout handling
+- Error isolation prevents plugin failures from affecting core system
 
-### GitHub Integration
-- **Author**: SpawnKit Team
-- **Rating**: ⭐ 4.8/5
-- **Features**: Issue management, PR automation, CI/CD monitoring
-- **Install**: `spawnkit install github-integration`
+## Marketplace Integration
 
-### AI Content Creator
-- **Author**: ContentCorp
-- **Rating**: ⭐ 4.6/5
-- **Features**: Blog generation, social media, SEO optimization
-- **Install**: `spawnkit install content-creator`
+**Plugin Discovery:**
+- Browse plugins by category (Productivity, Development, Business, etc.)
+- Search functionality with keywords and filters
+- Verified plugin system with trusted developer badges
+- Download counts, ratings, and community feedback
+
+**Plugin Management:**
+- Install/uninstall plugins via CLI or web interface
+- Version management and update notifications
+- Dependency resolution and conflict detection
+- Plugin configuration and settings management
 
 ## API Endpoints
 
-### Get All Plugins
+**Marketplace API:**
 ```bash
-GET /api/plugins?q=search&category=development&verified=true
+GET /api/plugins                    # List all plugins
+GET /api/plugins?category=development  # Filter by category  
+GET /api/plugin/{plugin-id}         # Get plugin details
+GET /api/categories                 # List categories
 ```
 
-### Get Plugin Details
+**Plugin Runtime API:**
 ```bash
-GET /api/plugin/{plugin-id}
+POST /api/plugin/{plugin-id}/invoke   # Execute plugin action
+GET /api/plugin/{plugin-id}/status    # Get plugin status
 ```
 
-### Get Categories
-```bash
-GET /api/categories
-```
+## Development
 
-## Installation
+**Creating Plugins:**
+1. Follow the plugin schema specification
+2. Implement required hooks and interfaces
+3. Include proper metadata and documentation
+4. Submit for marketplace review
 
-The plugins marketplace is automatically available at `plugins.spawnkit.ai` when running SpawnKit server.
-
-### Local Development
-```bash
-# The plugins server is integrated into the main server
-# Access via subdomain routing: plugins.localhost:8765
-curl -H "Host: plugins.spawnkit.ai" "http://localhost:8765"
-
-# Or test API directly
-curl "http://localhost:8765/api/plugins" -H "Host: plugins.spawnkit.ai"
-```
-
-## Adding New Plugins
-
-1. **Fork the repository**
-2. **Add your plugin** to the `FEATURED_PLUGINS` array in `plugins-server.js`
-3. **Include all required fields**:
-   - `id`, `name`, `description`, `category`
-   - `author`, `version`, `keywords`
-   - `install_command`, `features`
-   - Optional: `repository`, `documentation`, `license`
-4. **Submit a pull request**
-
-### Plugin Schema
+**Plugin Schema:**
 ```javascript
 {
   id: 'unique-plugin-id',
   name: 'Plugin Name',
-  description: 'Short description of what the plugin does',
-  category: 'development', // Must match existing category
-  author: 'Author Name',
+  description: 'Plugin functionality description',
+  category: 'development',
   version: '1.0.0',
-  downloads: 1250,
-  rating: 4.5,
-  verified: true, // Set to false initially
-  keywords: ['keyword1', 'keyword2'],
-  install_command: 'spawnkit install unique-plugin-id',
-  features: [
-    'Feature 1',
-    'Feature 2',
-    'Feature 3'
-  ],
-  repository: 'https://github.com/user/plugin-repo',
-  documentation: 'https://docs.example.com/plugin',
-  license: 'MIT',
-  updated_at: '2026-03-16T18:00:00Z'
+  hooks: ['agent-action', 'chat-process'],
+  dependencies: ['openai-api'],
+  install_command: 'spawnkit install unique-plugin-id'
 }
 ```
 
-## Architecture
-
-- **Subdomain Routing**: `plugins.spawnkit.ai` routes to plugins server
-- **Server Integration**: Embedded in main SpawnKit server with Host header detection
-- **Static Generation**: HTML pages generated server-side for performance
-- **Responsive Design**: Mobile-first design with modern UI components
-- **API First**: RESTful API with JSON responses for programmatic access
-
-## Future Enhancements
-
-- [ ] Plugin submission form
-- [ ] User reviews and ratings system
-- [ ] Plugin statistics dashboard
-- [ ] Automated plugin testing
-- [ ] Plugin marketplace analytics
-- [ ] Integration with npm registry
-- [ ] Plugin dependency management
-- [ ] Automated documentation generation
-
-## Contributing
-
-See the main SpawnKit repository for contribution guidelines. Plugin submissions are welcome!
-
-## License
-
-MIT License - see the main SpawnKit repository for details.
+The plugin system is designed for extensibility while maintaining security and stability of the core SpawnKit platform.
