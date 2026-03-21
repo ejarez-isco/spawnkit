@@ -1,5 +1,9 @@
 /**
- * SpawnKit v2 — Universal Data Bridge
+ * @deprecated This file is LEGACY. Use lib/spawnkit-sdk.js instead.
+ * Kept for reference only — no longer loaded by index.html.
+ * See docs/THEME-DEV-GUIDE.md for the new SDK usage.
+ * 
+ * SpawnKit v2 — Universal Data Bridge (DEPRECATED)
  * 
  * DUAL MODE:
  *   Electron → reads REAL data from OpenClaw via IPC (window.spawnkitAPI)

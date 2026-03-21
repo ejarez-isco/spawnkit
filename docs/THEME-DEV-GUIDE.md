@@ -286,3 +286,62 @@ Both themes use the same SDK (`spawnkit-sdk.js`) and the same backend API. The o
 - [API Reference](API.md) — All 80+ API endpoints
 - [Deployment Guide](DEPLOYMENT.md) — How to deploy
 - [Theme Template README](../server/theme-template/README.md) — Template docs
+
+---
+
+## Appendix: Build a Minimal Theme (5 Minutes)
+
+The absolute minimum to get a working theme:
+
+### 1. Create the folder
+
+```bash
+mkdir server/office-minimal
+```
+
+### 2. Add theme.json
+
+```json
+{
+  "id": "office-minimal",
+  "name": "Minimal",
+  "version": "0.1.0",
+  "entryPoint": "index.html",
+  "engine": "vanilla-js",
+  "features": ["agents"],
+  "sdkVersion": "1.0"
+}
+```
+
+### 3. Add index.html
+
+```html
+<!DOCTYPE html>
+<html><head><title>Minimal</title></head>
+<body style="background:#111;color:#fff;font-family:system-ui;padding:40px">
+  <h1>My Agents</h1>
+  <div id="list"></div>
+
+  <script src="../lib/theme-auth.js"></script>
+  <script src="../lib/demo-data.js"></script>
+  <script src="../lib/spawnkit-sdk.js"></script>
+  <script>
+    setInterval(function() {
+      if (!SpawnKit.data || !SpawnKit.data.agents) return;
+      document.getElementById('list').innerHTML =
+        SpawnKit.data.agents.map(function(a) {
+          return '<p>' + a.emoji + ' <b>' + a.name + '</b> — ' + a.status + '</p>';
+        }).join('');
+    }, 1000);
+  </script>
+</body>
+</html>
+```
+
+### 4. Visit it
+
+```
+http://localhost:8765/office-minimal/
+```
+
+That's it. 3 files, ~20 lines of custom code. The SDK handles auth, data fetching, and demo mode automatically.

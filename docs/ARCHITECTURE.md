@@ -247,7 +247,7 @@ OpenClaw Gateway/Filesystem
 
 1. **Client Interaction:** User interacts with theme UI
 2. **SpawnKit SDK:** Theme calls SpawnKit.api.* method
-3. **HTTP Request:** SDK makes authenticated API call via OcStore or direct fetch
+3. **HTTP Request:** SDK makes authenticated API call via built-in polling or direct fetch
 4. **Route Handler:** Matching route module processes request
 5. **Library Call:** Route delegates to appropriate lib function
 6. **OpenClaw Integration:** Library interfaces with OpenClaw/filesystem

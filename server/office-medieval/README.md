@@ -88,4 +88,4 @@
 - `assets/` — 3D assets: castle/, characters/, emoticons/, graveyard/, textures/
 - `personalities/` — Agent personality configs (atlas.md, echo.md, forge.md, hunter.md, sentinel.md, sycopa.md)
 - `libs/` — Three.js and other 3D libraries
-- `src/` — Source modules (data-bridge.js)
+- `src/` — Source modules (data-bridge.js — legacy, replaced by lib/spawnkit-sdk.js)

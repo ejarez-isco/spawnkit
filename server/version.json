@@ -1,9 +1,10 @@
 {
-  "version": "1.73.1-TP3",
-  "buildDate": "2026-03-21T14:30:00Z",
+  "version": "1.73.2-TP4",
+  "buildDate": "2026-03-21T15:00:00Z",
   "channel": "main",
-  "tag": "theme-pluggability-phase3",
+  "tag": "theme-pluggability-complete",
   "changes": [
+    "v1.73.2-TP4 POLISH: Updated all docs to reference SDK, minimal theme example, deprecated old files",
     "v1.73.1-TP3 QUALITY GATE: 83 theme tests, manifest validation, SDK contract tests, CI integration",
     "v1.73.0-TP2 THEME DX: Template scaffold, generator script, dev guide, auto-discovery, /api/themes endpoint",
     "v1.72.8-TP1 THEME SDK: Unified spawnkit-sdk.js, theme manifests, Executive+Medieval migration",
@@ -27,6 +28,16 @@
     "All features tested with 30-second load validation protocol"
   ],
   "changelog": [
+    {
+      "version": "1.73.2-TP4",
+      "date": "2026-03-21",
+      "title": "Theme Pluggability Phase 4 \u2014 Polish (Complete)",
+      "items": [
+        "\ud83d\udcc4 T17-T18: Updated README.md, ARCHITECTURE.md, theme READMEs \u2014 all reference spawnkit-sdk.js",
+        "\ud83d\udcd6 T19: \"Build a Minimal Theme\" appendix in THEME-DEV-GUIDE.md (3 files, 20 lines, working)",
+        "\u26a0\ufe0f T20: @deprecated warnings on data-bridge.js (exec + medieval) and oc-data-store.js"
+      ]
+    },
     {
       "version": "1.73.1-TP3",
       "date": "2026-03-21",
