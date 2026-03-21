@@ -361,6 +361,12 @@
     <script src="city-sky.js"></script>
     <script src="city-weather.js"></script>
     <script src="city-audio.js"></script>
+    <script src="city-mission-buildings.js"></script>
+    <script src="city-minimap.js"></script>
+    <script src="city-cinematic.js"></script>
+    <script src="city-context-menu.js"></script>
+    <script src="city-cinematic.js"></script>
+    <script src="city-context-menu.js"></script>
 
     <!-- Initialization Script -->
     <script>
@@ -468,6 +474,26 @@
                         }
                     }
                     
+                    // Initialize mission buildings
+                    if (window.CityMissionBuildings && window.CityMissionBuildings.startPolling) {
+                        try {
+                            window.CityMissionBuildings.startPolling();
+                            console.log('🏙️ [City HQ] Mission buildings polling');
+                        } catch (e) {
+                            console.error('🏙️ [City HQ] Mission buildings failed:', e);
+                        }
+                    }
+                    
+                    // Initialize minimap
+                    if (window.CityMinimap && window.CityMinimap.init) {
+                        try {
+                            window.CityMinimap.init();
+                            console.log('🏙️ [City HQ] Minimap ready');
+                        } catch (e) {
+                            console.error('🏙️ [City HQ] Minimap failed:', e);
+                        }
+                    }
+                    
                     // Initialize SpawnKit SDK
                     if (window.SpawnKit && window.SpawnKit.poll) {
                         try {
@@ -489,9 +515,15 @@
                     
                     console.log('🏙️ [City HQ] All systems online');
                     
-                    // Show welcome toast
+                    // Show welcome toast or start cinematic tour for first-time users
                     setTimeout(function() {
-                        showToast('Welcome to City HQ! 🏙️', 'success');
+                        var hasVisited = localStorage.getItem('spawnkit-city-visited');
+                        if (!hasVisited && window.CityCinematic && window.CityCinematic.startTour) {
+                            localStorage.setItem('spawnkit-city-visited', '1');
+                            window.CityCinematic.startTour();
+                        } else {
+                            showToast('Welcome to City HQ! 🏙️', 'success');
+                        }
                     }, 1000);
                 }
             }, 100);
