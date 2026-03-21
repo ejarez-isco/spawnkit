@@ -218,8 +218,8 @@
             if (!confirm('🏚️ Raze all ' + active.length + ' quest houses?\n\nThe realm shall forget.')) return;
             active.forEach(function(m, i) {
                 setTimeout(function() {
-                    if (window.MedievalMissionHouses && window.MedievalMissionHouses.decommission) {
-                        window.MedievalMissionHouses.decommission(m.id);
+                    if (window.MissionHouses && window.MissionHouses.decommission) {
+                        window.MissionHouses.decommission(m.id);
                     }
                 }, i * 300);
             });

@@ -169,7 +169,7 @@
                 if (!confirm('🏚️ Raze all quest houses?\n\nThis will demolish all ' + activeMissions.length + ' active quests.\nThe realm shall forget.')) return;
 
                 // Staggered decommission — cascade 300ms apart for visual effect
-                var missionHouses = window.MedievalMissionHouses;
+                var missionHouses = window.MissionHouses;
                 activeMissions.forEach(function(m, i) {
                     setTimeout(function() {
                         var mId = m.id || m.missionId;
