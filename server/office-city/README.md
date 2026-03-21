@@ -24,6 +24,7 @@ Built with Three.js 0.162.0, procedural geometry (no external model files requir
 | File | Purpose |
 |------|---------|
 | `city-hotbar.js` | Bottom toolbar with keyboard shortcuts |
+| `city-map-editor.js` | Object placement system — trees, benches, streetlights, decorations |
 | `city-panels.js` | Full-screen overlay panels (missions, chat, dashboard) |
 | `city-vehicles.js` | 6 procedural vehicle types + traffic system |
 | `city-sky.js` | Real-time day/night cycle synced to clock |

@@ -171,6 +171,7 @@ spawnkit/
 │   │   ├── city-cinematic.js        # Camera tour system
 │   │   ├── city-context-menu.js     # Right-click menus
 │   │   ├── city-hotbar.js           # Bottom toolbar
+│   │   ├── city-map-editor.js       # Object placement system for city customization
 │   │   ├── city-minimap.js          # Top-down city overview
 │   │   ├── city-mission-buildings.js # Dynamic 3D mission buildings
 │   │   ├── city-mobile.js           # Mobile responsive optimizations
