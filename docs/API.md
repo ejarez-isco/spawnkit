@@ -71,6 +71,8 @@ SpawnKit provides a comprehensive REST API for managing agents, missions, channe
 | POST | `/api/oc/skills/create` | Bearer | Install skill into workspace |
 | POST | `/api/oc/crons` | Bearer | Create cron job |
 | POST | `/api/oc/tasks` | Bearer | Create task |
+| GET | `/api/themes` | No | List all installed themes |
+| GET | `/api/themes/:themeId` | No | Get specific theme manifest |
 | GET | `/api/oc/*` | Bearer | Catch-all proxy to OpenClaw gateway |
 | GET | `/api/agents` | Bearer | List persistent agents |
 | GET | `/api/setup/status` | No | Aggregate setup status |
@@ -780,6 +782,74 @@ Create cron job.
 Create task.
 
 **Auth Required:** Yes (Bearer token)
+
+---
+
+## Theme Routes
+
+### GET /api/themes
+List all installed themes (auto-discovered from office-[name]/theme.json).
+
+**Auth Required:** No
+
+**Response:**
+```json
+{
+  "themes": [
+    {
+      "id": "office-executive",
+      "name": "Executive Office",
+      "version": "1.0.0",
+      "description": "Professional office environment",
+      "icon": "🏢",
+      "engine": "three.js",
+      "features": ["3d", "responsive"],
+      "entryPoint": "app.js",
+      "sdkVersion": "1.0",
+      "author": "SpawnKit Team",
+      "path": "/office-executive/",
+      "status": "production"
+    }
+  ],
+  "count": 1
+}
+```
+
+### GET /api/themes/:themeId
+Get specific theme manifest by ID.
+
+**Auth Required:** No
+
+**Parameters:**
+- `themeId`: Theme identifier (e.g., "executive" or "office-executive")
+
+**Response:**
+```json
+{
+  "id": "office-executive",
+  "name": "Executive Office",
+  "version": "1.0.0",
+  "description": "Professional office environment",
+  "icon": "🏢",
+  "engine": "three.js",
+  "features": ["3d", "responsive"],
+  "entryPoint": "app.js",
+  "sdkVersion": "1.0",
+  "author": "SpawnKit Team",
+  "path": "/office-executive/",
+  "status": "production"
+}
+```
+
+**Error Response (404):**
+```json
+{
+  "error": "Theme not found",
+  "id": "theme-id"
+}
+```
+
+---
 
 ### GET /api/oc/*
 Catch-all proxy to OpenClaw gateway.

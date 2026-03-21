@@ -89,6 +89,9 @@ Routes are loaded in order, so more specific prefixes must come first:
 **Webhooks & Integrations:**
 - `webhooks-lemonsqueezy.js` → `/webhooks/lemonsqueezy` — Payment webhooks
 
+**Themes & UI:**
+- `themes.js` → `/api/themes` — Theme auto-discovery and manifest API
+
 **Catch-all:**
 - `oc-data.js` → `/api/oc/*` — Skills install, crons, tasks, gateway proxy catch-all
 

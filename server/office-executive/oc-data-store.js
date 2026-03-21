@@ -1,5 +1,9 @@
 /**
- * OcStore — Unified Data Store for SpawnKit
+ * @deprecated This file is LEGACY. The SpawnKit SDK (lib/spawnkit-sdk.js) now includes
+ * a built-in OcStore replacement. window.OcStore still works via the SDK's backward
+ * compatibility layer. This file is no longer loaded by index.html.
+ * 
+ * OcStore — Unified Data Store for SpawnKit (DEPRECATED)
  * Single polling loop replaces 7 independent pollers.
  * All consumers subscribe for updates instead of fetching independently.
  */

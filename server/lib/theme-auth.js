@@ -1,8 +1,31 @@
 (function() {
   'use strict';
 
-  var token = localStorage.getItem('spawnkit-api-token') || '';
+  // Configuration defaults
+  var config = {
+    skipOverlay: false,
+    tokenKey: 'spawnkit-api-token',
+    validateEndpoint: '/api/oc/health',
+    onInvalidToken: null
+  };
+
+  var token = '';
   var onAuthCallbacks = [];
+  var initialized = false;
+
+  function loadToken() {
+    token = localStorage.getItem(config.tokenKey) || '';
+  }
+
+  function saveToken(t) {
+    token = t;
+    localStorage.setItem(config.tokenKey, token);
+  }
+
+  function clearToken() {
+    token = '';
+    localStorage.removeItem(config.tokenKey);
+  }
 
   function getApiUrl() {
     if (window.OC_API_URL) return window.OC_API_URL;
@@ -18,7 +41,7 @@
   }
 
   function validateToken(t) {
-    return fetch(getApiUrl() + '/api/oc/health', {
+    return fetch(getApiUrl() + config.validateEndpoint, {
       headers: { 'Authorization': 'Bearer ' + t }
     }).then(function(resp) {
       return resp.ok;
@@ -52,8 +75,7 @@
       btn.disabled = true;
       validateToken(val).then(function(valid) {
         if (valid) {
-          token = val;
-          localStorage.setItem('spawnkit-api-token', token);
+          saveToken(val);
           overlay.style.opacity = '0';
           setTimeout(function() { overlay.remove(); }, 300);
           onAuthCallbacks.forEach(function(cb) { cb(token); });
@@ -72,36 +94,105 @@
     input.focus();
   }
 
-  function init() {
-    if (!token) {
+  function handleInvalidToken() {
+    if (config.onInvalidToken && typeof config.onInvalidToken === 'function') {
+      config.onInvalidToken();
+    } else if (!config.skipOverlay) {
+      clearToken();
       showOverlay();
+    } else {
+      clearToken();
+      // In skipOverlay mode, just clear token and notify callbacks with null
+      onAuthCallbacks.forEach(function(cb) { cb(null); });
+    }
+  }
+
+  function handleValidToken() {
+    onAuthCallbacks.forEach(function(cb) { cb(token); });
+  }
+
+  function init() {
+    if (initialized) return;
+    initialized = true;
+
+    loadToken();
+
+    if (!token) {
+      if (!config.skipOverlay) {
+        showOverlay();
+      } else {
+        // In skipOverlay mode, notify callbacks with null token
+        onAuthCallbacks.forEach(function(cb) { cb(null); });
+      }
     } else {
       validateToken(token).then(function(valid) {
         if (!valid) {
-          token = '';
-          localStorage.removeItem('spawnkit-api-token');
-          showOverlay();
+          handleInvalidToken();
         } else {
-          onAuthCallbacks.forEach(function(cb) { cb(token); });
+          handleValidToken();
         }
       });
     }
   }
 
+  function configure(options) {
+    if (initialized) {
+      console.warn('ThemeAuth.configure() should be called before init()');
+      return;
+    }
+    
+    if (options.skipOverlay !== undefined) {
+      config.skipOverlay = !!options.skipOverlay;
+    }
+    if (options.tokenKey) {
+      config.tokenKey = options.tokenKey;
+    }
+    if (options.validateEndpoint) {
+      config.validateEndpoint = options.validateEndpoint;
+    }
+    if (options.onInvalidToken !== undefined) {
+      config.onInvalidToken = options.onInvalidToken;
+    }
+  }
+
+  function onAuth(cb) {
+    onAuthCallbacks.push(cb);
+    if (token && initialized) cb(token);
+  }
+
+  // Public API
   window.ThemeAuth = {
     init: init,
+    configure: configure,
     getToken: function() { return token; },
     getApiUrl: getApiUrl,
     fetch: authFetch,
-    onAuth: function(cb) {
+    onAuth: onAuth
+  };
+
+  // Compatibility APIs for existing code
+  window.skAuthReady = function(cb) {
+    if (token) {
+      cb(token);
+    } else {
       onAuthCallbacks.push(cb);
-      if (token) cb(token);
     }
   };
 
+  window.skFetch = function(url, options) {
+    return authFetch(url, options);
+  };
+
+  // Auto-init unless in skipOverlay mode (which expects manual init)
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
+    document.addEventListener('DOMContentLoaded', function() {
+      if (!config.skipOverlay) {
+        init();
+      }
+    });
   } else {
-    init();
+    if (!config.skipOverlay) {
+      init();
+    }
   }
 })();

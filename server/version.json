@@ -1,9 +1,13 @@
 {
-  "version": "1.72.7-U4P2",
-  "buildDate": "2026-03-21T13:00:00Z",
+  "version": "1.73.2-TP4",
+  "buildDate": "2026-03-21T15:00:00Z",
   "channel": "main",
-  "tag": "ui-sprint-complete",
+  "tag": "theme-pluggability-complete",
   "changes": [
+    "v1.73.2-TP4 POLISH: Updated all docs to reference SDK, minimal theme example, deprecated old files",
+    "v1.73.1-TP3 QUALITY GATE: 83 theme tests, manifest validation, SDK contract tests, CI integration",
+    "v1.73.0-TP2 THEME DX: Template scaffold, generator script, dev guide, auto-discovery, /api/themes endpoint",
+    "v1.72.8-TP1 THEME SDK: Unified spawnkit-sdk.js, theme manifests, Executive+Medieval migration",
     "v1.72.7-U4P2 UI SPRINT: U1-U9 complete \u2014 terrain fix, quest tracker, hotbar, village editor, roleplay, notifications, debug, decommission, docs",
     "v1.71.6-F005 NOTIFICATIONS: Unified notification API with WebSocket real-time push + F012/F013 hooks",
     "v1.71.5-F012 MISSION DASHBOARDS: Real-time WebSocket mission streaming + dashboard UI + demo data",
@@ -24,6 +28,56 @@
     "All features tested with 30-second load validation protocol"
   ],
   "changelog": [
+    {
+      "version": "1.73.2-TP4",
+      "date": "2026-03-21",
+      "title": "Theme Pluggability Phase 4 \u2014 Polish (Complete)",
+      "items": [
+        "\ud83d\udcc4 T17-T18: Updated README.md, ARCHITECTURE.md, theme READMEs \u2014 all reference spawnkit-sdk.js",
+        "\ud83d\udcd6 T19: \"Build a Minimal Theme\" appendix in THEME-DEV-GUIDE.md (3 files, 20 lines, working)",
+        "\u26a0\ufe0f T20: @deprecated warnings on data-bridge.js (exec + medieval) and oc-data-store.js"
+      ]
+    },
+    {
+      "version": "1.73.1-TP3",
+      "date": "2026-03-21",
+      "title": "Theme Pluggability Phase 3 \u2014 Quality Gate",
+      "items": [
+        "\u2705 T12: theme.json manifest validation tests (8 checks per theme)",
+        "\u2705 T13: Script tag order validation (SDK after auth, demo-data before SDK)",
+        "\u2705 T14: SDK integration tests (API surface, backward compat, events, data fields)",
+        "\u2705 T14: Theme discovery route unit tests (8 tests)",
+        "\u2705 T15: npm run test:themes command (83 tests, 0 failures)",
+        "\u2705 T16: CI workflow \u2014 test-themes job added to .github/workflows/ci.yml"
+      ]
+    },
+    {
+      "version": "1.73.0-TP2",
+      "date": "2026-03-21",
+      "title": "Theme Pluggability Phase 2 \u2014 Developer Experience",
+      "items": [
+        "\ud83c\udfa8 Theme template scaffold (server/theme-template/) \u2014 minimal working theme",
+        "\ud83d\udee0\ufe0f scripts/new-theme.sh \u2014 generate new theme in seconds",
+        "\ud83d\udcd6 docs/THEME-DEV-GUIDE.md \u2014 step-by-step theme creation guide",
+        "\ud83d\udd0d Theme auto-discovery \u2014 scans office-*/theme.json at runtime",
+        "\ud83c\udf10 GET /api/themes \u2014 theme selector API endpoint",
+        "\ud83c\udf10 GET /api/themes/:id \u2014 individual theme manifest endpoint",
+        "\ud83d\udce6 routes/themes.js \u2014 new route module with 30s caching"
+      ]
+    },
+    {
+      "version": "1.72.8-TP1",
+      "date": "2026-03-21",
+      "title": "Theme Pluggability Phase 1 \u2014 Unified SDK",
+      "items": [
+        "\ud83d\udce6 spawnkit-sdk.js (2035 LOC) \u2014 unified data layer replacing data-bridge.js + OcStore",
+        "\ud83d\udccb theme.json manifests for Executive, Medieval, Medieval v2",
+        "\ud83d\udd04 Executive migrated to SDK",
+        "\ud83d\udd04 Medieval migrated to SDK (with demo data hooks)",
+        "\ud83d\udd11 theme-auth.js refactored \u2014 universal auth (skipOverlay for Executive)",
+        "\ud83c\udfad demo-data.js \u2014 centralized demo data with theme extensions"
+      ]
+    },
     {
       "version": "1.72.7-U4P2",
       "date": "2026-03-20",

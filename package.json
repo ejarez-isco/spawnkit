@@ -15,7 +15,8 @@
     "test:csl:integration": "node --test test/csl/integration.test.js 2>&1",
     "test:csl:performance": "node --test test/csl/performance.test.js 2>&1",
     "test:csl:coverage": "node --test test/csl/coverage.test.js 2>&1",
-    "lint": "node scripts/lint.js"
+    "lint": "node scripts/lint.js",
+    "test:themes": "node --test test/unit/theme-manifest.test.js test/unit/spawnkit-sdk.test.js test/unit/theme-discovery.test.js 2>&1"
   },
   "engines": {
     "node": ">=18.0.0"

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpawnKit — THEME_DISPLAY_NAME</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header id="theme-header">
+            <div class="header-left">
+                <span class="theme-icon">🎨</span>
+                <h1 class="theme-title">THEME_DISPLAY_NAME</h1>
+            </div>
+            <div class="header-right">
+                <span id="connection-status" class="status-badge">Connecting...</span>
+                <span id="mode-badge" class="mode-badge"></span>
+            </div>
+        </header>
+
+        <!-- Agent Grid -->
+        <section id="agents-panel" class="panel">
+            <h2>Agents</h2>
+            <div id="agents-grid" class="grid"></div>
+        </section>
+
+        <!-- Missions Panel -->
+        <section id="missions-panel" class="panel">
+            <h2>Active Missions</h2>
+            <div id="missions-list" class="list"></div>
+        </section>
+
+        <!-- Crons Panel -->
+        <section id="crons-panel" class="panel">
+            <h2>Scheduled Jobs</h2>
+            <div id="crons-list" class="list"></div>
+        </section>
+
+        <!-- Chat -->
+        <section id="chat-panel" class="panel">
+            <h2>Chat</h2>
+            <div id="chat-messages" class="chat-messages"></div>
+            <div class="chat-input-row">
+                <input type="text" id="chat-input" placeholder="Send a message..." />
+                <button id="chat-send">Send</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- SpawnKit SDK (required) -->
+    <script src="../lib/theme-auth.js"></script>
+    <script src="../lib/demo-data.js"></script>
+    <script src="../lib/spawnkit-sdk.js"></script>
+
+    <!-- Optional shared libs -->
+    <script src="../lib/theme-chat.js"></script>
+    <script src="../lib/theme-feedback.js"></script>
+
+    <!-- Theme logic -->
+    <script src="app.js"></script>
+</body>
+</html>

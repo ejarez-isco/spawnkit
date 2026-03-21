@@ -32,6 +32,19 @@ jobs:
       - name: Run unit tests
         run: node --test --test-force-exit test/unit/*.test.js
 
+  # ── Theme Validation ──
+  test-themes:
+    name: 🎨 Theme Validation
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Validate theme manifests, SDK, and script tags
+        run: npm run test:themes
+
   # ── API Smoke Tests (requires running server) ──
   test-smoke:
     name: 💨 Smoke Tests

@@ -80,11 +80,12 @@
 - `channel-onboarding.js` — Channel onboarding
 - `onboarding.js` — Onboarding
 - `summon-wizard.js` — Agent summoning wizard
-- `src/data-bridge.js` — API bridge (same pattern as executive)
+- Uses unified SpawnKit SDK (`../lib/spawnkit-sdk.js`) + medieval demo data extensions
+- Replaces legacy `src/data-bridge.js`
 
 ## Directories
 
 - `assets/` — 3D assets: castle/, characters/, emoticons/, graveyard/, textures/
 - `personalities/` — Agent personality configs (atlas.md, echo.md, forge.md, hunter.md, sentinel.md, sycopa.md)
 - `libs/` — Three.js and other 3D libraries
-- `src/` — Source modules (data-bridge.js)
+- `src/` — Source modules (data-bridge.js — legacy, replaced by lib/spawnkit-sdk.js)

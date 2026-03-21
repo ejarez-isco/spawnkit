@@ -49,6 +49,7 @@ spawnkit/
 │   │   ├── setup.js                 # /api/setup, /api/wizard — onboarding wizard
 │   │   ├── subagent.js              # /api/spawn-subagent — arena sub-agent spawning
 │   │   ├── village.js               # /api/oc/village — U4 village persistence
+│   │   ├── themes.js                # /api/themes — theme auto-discovery + selector API
 │   │   └── webhooks-lemonsqueezy.js # LemonSqueezy payment webhooks
 │   │
 │   ├── lib/                         # Shared libraries (backend + frontend)
@@ -70,7 +71,9 @@ spawnkit/
 │   │   ├── theme-auth.js            # Frontend: auth token management
 │   │   ├── theme-chat.js            # Frontend: chat widget component
 │   │   ├── theme-customize.js       # Frontend: theme customization panel
-│   │   └── theme-feedback.js        # Frontend: toast notifications + loading states
+│   │   ├── theme-feedback.js        # Frontend: toast notifications + loading states
+│   │   ├── spawnkit-sdk.js          # ★ Unified data layer (replaces data-bridge + OcStore)
+│   │   └── demo-data.js            # Centralized demo data with theme extension hooks
 │   │
 │   ├── shared/                      # Shared frontend modules
 │   │   └── setup-wizard-unified.js  # Unified setup wizard (all themes)
@@ -130,7 +133,7 @@ spawnkit/
 │   │   ├── agents.js                # Agent wizard
 │   │   ├── mission-desk.js          # Mission desk UI
 │   │   ├── mission-control.js       # CEO mission control
-│   │   ├── oc-data-store.js         # Client data store (OcStore)
+│   │   ├── oc-data-store.js         # Client data store (legacy — replaced by spawnkit-sdk.js)
 │   │   ├── orchestration.js         # Orchestration panel
 │   │   ├── modules/                 # Feature modules
 │   │   │   ├── brainstorm.js        # Brainstorm UI
@@ -143,7 +146,7 @@ spawnkit/
 │   │   │   ├── creator-profile.js   # Creator profile
 │   │   │   └── mission-control.js   # MC module
 │   │   └── src/
-│   │       └── data-bridge.js       # OpenClaw API bridge
+│   │       └── data-bridge.js       # OpenClaw API bridge (legacy — replaced by spawnkit-sdk.js)
 │   │
 │   ├── office-medieval/             # Medieval theme (production) ✅
 │   │   ├── index.html               # Main entry (Three.js 3D world)
@@ -161,7 +164,7 @@ spawnkit/
 │   │   ├── personalities/           # Agent personality configs
 │   │   ├── assets/                  # 3D assets (castle, characters, textures)
 │   │   └── src/
-│   │       └── data-bridge.js       # OpenClaw API bridge (shared)
+│   │       └── data-bridge.js       # OpenClaw API bridge (legacy — replaced by spawnkit-sdk.js)
 │   │
 │   └── office-medieval-v2/          # Medieval v2 theme (in progress) 🔄
 │       ├── index.html
@@ -230,8 +233,8 @@ server.js (entry point)
         └── lib/* (shared utilities)
 
 Themes (standalone frontends, loaded as static files):
-  office-executive/index.html → app.js → main.js → modules/* → src/data-bridge.js → API
-  office-medieval/index.html → medieval-game-engine.js → medieval-world.js → src/data-bridge.js → API
+  office-executive/index.html → app.js → main.js → modules/* → lib/spawnkit-sdk.js → API
+  office-medieval/index.html → medieval-game-engine.js → medieval-world.js → lib/spawnkit-sdk.js → API
 ```
 
 ### Upward (What depends on what)
@@ -255,6 +258,15 @@ mission-orchestrator.js   ← server.js, routes/missions.js
 | Executive | `server/office-executive/` | ✅ Production | Vanilla JS, CSS |
 | Medieval | `server/office-medieval/` | ✅ Production | Three.js 3D |
 | Medieval v2 | `server/office-medieval-v2/` | 🔄 In progress | Three.js 3D |
+
+### Creating a New Theme
+
+```bash
+./scripts/new-theme.sh my-theme "My Theme"
+# Creates server/office-my-theme/ with SDK integration ready
+```
+
+See [`docs/THEME-DEV-GUIDE.md`](docs/THEME-DEV-GUIDE.md) for the full guide.
 | SimCity Nature | `server/office-simcity-nature/` | 📋 Planned | — |
 
 ## Tech Stack

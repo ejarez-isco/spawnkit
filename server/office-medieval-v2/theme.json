@@ -1,0 +1,14 @@
+{
+  "id": "office-medieval-v2",
+  "name": "Medieval Kingdom v2",
+  "version": "0.1.0",
+  "description": "Next-generation medieval theme with improved architecture and rendering (work in progress)",
+  "icon": "⚔️",
+  "entryPoint": "index.html",
+  "engine": "three-js",
+  "features": ["agents", "missions"],
+  "sdkVersion": "1.0",
+  "author": "SpawnKit Team",
+  "minServerVersion": "1.71.0",
+  "status": "development"
+}

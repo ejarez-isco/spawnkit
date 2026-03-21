@@ -194,8 +194,7 @@ Every theme follows this structure:
 office-{theme-name}/
 ├── index.html           # Entry point
 ├── {theme}-engine.js    # Core theme logic
-├── src/
-│   └── data-bridge.js   # Backend API interface
+├── theme.json          # Theme metadata and configuration
 ├── modules/             # Feature modules (optional)
 ├── assets/              # Static assets (images, 3D models)
 └── README.md           # Theme documentation
@@ -213,14 +212,20 @@ office-{theme-name}/
 ### Theme Independence
 
 Themes are completely self-contained:
-- **No shared frontend dependencies** between themes
+- **Unified data layer** via SpawnKit SDK (`../lib/spawnkit-sdk.js`)
 - **Independent asset management** (CSS, images, 3D models)
 - **Theme-specific UI patterns** and interactions
-- **Common backend API** via data-bridge.js
+- **Centralized demo data** with theme-specific extensions
 
-### Data Bridge Pattern
+### SpawnKit SDK Pattern
 
-Each theme includes a `src/data-bridge.js` file that provides a standardized interface to the backend API. The data bridge handles authenticated fetch calls, error handling, and data transformation — giving each theme a consistent way to communicate with the server regardless of its UI approach.
+All themes now use the unified SpawnKit SDK (`spawnkit-sdk.js`) which provides:
+- **Dual mode operation:** Live data (Electron/Relay) or demo data fallback
+- **Agent OS naming system:** Standardized subagent naming with v2.0 architecture
+- **Event system:** Real-time updates and change detection
+- **Built-in OcStore:** Replaces external OcStore for session/cron/memory polling
+- **Model identity integration:** Enhanced model visualization and metadata
+- **Backwards compatibility:** Maintains existing API patterns while modernizing internals
 
 ## Data Flow
 
@@ -228,9 +233,9 @@ The system follows a clear data flow pattern from client to OpenClaw:
 
 ```
 Client (Theme) 
-  ↓ HTTP/WebSocket
-data-bridge.js 
-  ↓ HTTP API calls
+  ↓ SpawnKit SDK
+SpawnKit SDK (spawnkit-sdk.js)
+  ↓ HTTP API calls / Built-in OcStore
 HTTP API (routes) 
   ↓ Function calls
 Library Layer (lib) 
@@ -241,12 +246,12 @@ OpenClaw Gateway/Filesystem
 ### Request Flow
 
 1. **Client Interaction:** User interacts with theme UI
-2. **Data Bridge:** Theme calls data-bridge.js method
-3. **HTTP Request:** data-bridge.js makes authenticated API call
+2. **SpawnKit SDK:** Theme calls SpawnKit.api.* method
+3. **HTTP Request:** SDK makes authenticated API call via built-in polling or direct fetch
 4. **Route Handler:** Matching route module processes request
 5. **Library Call:** Route delegates to appropriate lib function
 6. **OpenClaw Integration:** Library interfaces with OpenClaw/filesystem
-7. **Response Chain:** Data flows back through the same path
+7. **Response Chain:** Data flows back through SDK event system
 
 ### Real-time Updates
 
@@ -505,13 +510,15 @@ office-executive/index.html
 ├── app.js
 ├── main.js
 ├── modules/*.js
-└── src/data-bridge.js
+├── ../lib/spawnkit-sdk.js
+└── ../lib/demo-data.js
 
 office-medieval/index.html  
 ├── medieval-game-engine.js
 ├── medieval-world.js
 ├── medieval-*.js
-└── src/data-bridge.js
+├── ../lib/spawnkit-sdk.js
+└── ../lib/demo-data.js (with medieval extensions)
 ```
 
 ### Upward Dependencies (What depends on each module)
