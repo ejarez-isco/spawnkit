@@ -327,87 +327,95 @@
   // STATUS DISPLAY (top-right HUD)
   // ══════════════════════════════════════════════════════════════
 
+  // U2: Quest Tracker — top-left, responsive to sidebar, MMO-style
   function updateStatusDisplay() {
     var bar = document.getElementById('game-engine-status');
     if (!bar) {
       bar = document.createElement('div');
       bar.id = 'game-engine-status';
-      // Positioned top-left, shifted right so it never overlaps the left-panel close button
-      bar.style.cssText = 'position:fixed;top:16px;left:320px;z-index:160;' +
-        'background:rgba(26,26,46,0.92);border:1px solid rgba(201,169,89,0.4);' +
-        'border-radius:8px;padding:8px 12px;font-family:Crimson Text,serif;' +
-        'color:#f4e4bc;font-size:11px;max-width:220px;min-width:120px;backdrop-filter:blur(8px);' +
-        'box-shadow:0 2px 12px rgba(0,0,0,0.3);pointer-events:auto;overflow:hidden;' +
-        'transition:all 0.3s cubic-bezier(0.4,0,0.2,1);';
+      // U2: Positioned top-left, below header (36px), responsive to sidebar
+      bar.style.cssText = 'position:fixed;top:44px;left:8px;z-index:160;' +
+        'background:rgba(26,26,46,0.88);border:1px solid rgba(201,169,89,0.3);' +
+        'border-radius:10px;padding:0;font-family:Crimson Text,serif;' +
+        'color:#f4e4bc;font-size:11px;width:240px;backdrop-filter:blur(10px);' +
+        'box-shadow:0 4px 20px rgba(0,0,0,0.5);pointer-events:auto;overflow:hidden;' +
+        'transition:left 0.3s cubic-bezier(0.4,0,0.2,1),opacity 0.3s;';
       document.body.appendChild(bar);
     }
 
-    // Track collapsed state on the element itself
+    // Track collapsed state
     if (bar._questCollapsed === undefined) bar._questCollapsed = false;
 
-    // Reposition dynamically: shift right when left sidebar is open
+    // U2: Responsive position — shift right when left sidebar is open
     var sidebar = document.querySelector('.castle-sidebar');
     var sidebarOpen = sidebar && sidebar.classList.contains('panel-open');
-    bar.style.left = '320px'; // top-right of sidebar area
+    bar.style.left = sidebarOpen ? '318px' : '8px';
 
-    // Show real missions from SpawnKit data (Option A)
+    // Real mission data
     var missions = (window.SpawnKit && window.SpawnKit.data && window.SpawnKit.data.missions) || [];
     var activeMissions = missions.filter(function(m) { return m.status === 'in_progress' || m.status === 'active'; });
 
-    var lines = [];
+    if (activeMissions.length === 0) {
+      bar.style.display = 'none';
+      return;
+    }
+
+    // Build quest entries
+    var questLines = [];
     activeMissions.forEach(function (m) {
       var pct = Math.round((m.progress || 0) * 100);
       var priorityColor = m.priority === 'critical' ? '#ff6b6b' : m.priority === 'high' ? '#ffaa33' : '#4ade80';
-      lines.push(
-        '<div style="display:flex;align-items:center;gap:4px;margin:2px 0;">' +
-        '<span style="color:' + priorityColor + ';font-size:9px;">●</span>' +
-        '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + (m.title || m.name) + '</span>' +
-        '<span style="color:#4ade80;font-size:9px;">' + pct + '%</span>' +
+      var taskCount = (m.tasks || []).length;
+      var doneTasks = (m.tasks || []).filter(function(t) { return t.status === 'done' || t.status === 'complete'; }).length;
+      var agentName = (m.agents && m.agents[0]) || '';
+
+      questLines.push(
+        '<div style="padding:6px 10px;border-bottom:1px solid rgba(201,169,89,0.1);cursor:pointer;" ' +
+        'onclick="(function(){ var mc=document.querySelector(\'.mc-toggle\'); if(mc) mc.click(); })()" ' +
+        'onmouseenter="this.style.background=\'rgba(201,169,89,0.08)\'" ' +
+        'onmouseleave="this.style.background=\'transparent\'">' +
+          '<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">' +
+            '<span style="color:' + priorityColor + ';font-size:8px;">●</span>' +
+            '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:12px;">' +
+              (m.title || m.name) + '</span>' +
+            '<span style="font-size:9px;color:rgba(201,169,89,0.6);">' + pct + '%</span>' +
+          '</div>' +
+          '<div style="height:3px;background:rgba(201,169,89,0.15);border-radius:2px;overflow:hidden;">' +
+            '<div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,' + priorityColor + ',#c9a959);border-radius:2px;transition:width 0.5s;"></div>' +
+          '</div>' +
+          (taskCount > 0 ? '<div style="font-size:9px;color:rgba(168,162,153,0.7);margin-top:2px;">' +
+            '📋 ' + doneTasks + '/' + taskCount + ' tasks' +
+            (agentName ? ' · 🗡️ ' + agentName : '') + '</div>' : '') +
         '</div>'
       );
     });
 
-    // Make bar clickable → open Mission Control
-    bar.style.pointerEvents = 'auto';
-    bar.style.cursor = 'pointer';
-    bar.onclick = function() {
-      var mcToggle = document.querySelector('.mc-toggle');
-      if (mcToggle) mcToggle.click();
-    };
+    // Collapse toggle
+    var collapseIcon = bar._questCollapsed ? '▶' : '▼';
 
-    if (lines.length > 0) {
-      // Collapse / expand toggle
-      var collapseIcon = bar._questCollapsed ? '▶' : '▼';
-      var collapseBtn = '<button id="game-engine-collapse" style="' +
-        'background:none;border:none;color:#c9a959;cursor:pointer;font-size:10px;' +
-        'padding:2px 4px;margin-left:6px;line-height:1;' +
-        'pointer-events:auto;opacity:0.8;" title="' + (bar._questCollapsed ? 'Expand' : 'Collapse') + '">' +
-        collapseIcon + '</button>';
-      var header = '<div style="color:#c9a959;font-weight:600;font-size:12px;' +
-        'display:flex;align-items:center;justify-content:space-between;cursor:pointer;' +
-        'user-select:none;' +
-        (bar._questCollapsed ? '' : 'margin-bottom:4px;') + '" title="Click to open Mission Control">' +
-        '<span>⚔️ Active Quests (' + lines.length + ')</span>' +
-        collapseBtn + '</div>';
-      var body = bar._questCollapsed
-        ? ''
-        : '<div id="game-engine-body">' + lines.join('') + '</div>';
-      bar.innerHTML = header + body;
+    var html = '<div style="display:flex;align-items:center;justify-content:space-between;' +
+      'padding:8px 10px 6px;border-bottom:1px solid rgba(201,169,89,0.2);cursor:pointer;user-select:none;" ' +
+      'id="quest-tracker-header">' +
+        '<span style="font-family:MedievalSharp,Cinzel,serif;font-size:13px;color:#c9a959;letter-spacing:0.5px;">' +
+          '⚔️ Quests (' + activeMissions.length + ')</span>' +
+        '<span style="font-size:10px;color:rgba(201,169,89,0.5);">' + collapseIcon + '</span>' +
+      '</div>';
 
-      // Clicking anywhere on the header toggles collapse
-      var headerEl = bar.querySelector('div');
-      if (headerEl) {
-        headerEl.addEventListener('click', function (e) {
-          e.stopPropagation();
-          bar._questCollapsed = !bar._questCollapsed;
-          updateStatusDisplay();
-        });
-      }
+    if (!bar._questCollapsed) {
+      html += '<div id="quest-tracker-body" style="max-height:240px;overflow-y:auto;">' + questLines.join('') + '</div>';
+    }
 
-      bar.style.display = 'block';
-    } else {
-      // Hide completely when no active quests
-      bar.style.display = 'none';
+    bar.innerHTML = html;
+    bar.style.display = 'block';
+
+    // Wire collapse toggle
+    var headerEl = document.getElementById('quest-tracker-header');
+    if (headerEl) {
+      headerEl.addEventListener('click', function(e) {
+        e.stopPropagation();
+        bar._questCollapsed = !bar._questCollapsed;
+        updateStatusDisplay();
+      });
     }
   }
 
