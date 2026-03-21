@@ -1,0 +1,13 @@
+{
+  "id": "office-medieval",
+  "name": "Medieval Kingdom",
+  "version": "1.71.6",
+  "description": "3D isometric castle world with Three.js — agents as medieval characters, missions as buildings",
+  "icon": "🏰",
+  "entryPoint": "index.html",
+  "engine": "three-js",
+  "features": ["chat", "missions", "agents", "crons", "memory", "fleet", "arena", "village", "notifications"],
+  "sdkVersion": "1.0",
+  "author": "SpawnKit Team",
+  "minServerVersion": "1.71.0"
+}
