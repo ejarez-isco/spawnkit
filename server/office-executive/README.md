@@ -14,7 +14,7 @@ The primary production theme. 2D vanilla JS dashboard.
 - `config.js` — Theme configuration
 - `mission-desk.js` — Mission desk UI (create, view, manage missions)
 - `mission-control.js` — CEO Mission Control (chat, tasks, fleet, remote tabs)
-- Uses SpawnKit SDK for data management (replaced `oc-data-store.js`)
+- Uses unified SpawnKit SDK (`../lib/spawnkit-sdk.js`) for all data management (replaced legacy `oc-data-store.js` + `src/data-bridge.js`)
 - `orchestration.js` — Orchestration panel
 - `onboarding.js` — First-time user onboarding flow
 - `overlay-manager.js` — Overlay/modal system
@@ -56,7 +56,7 @@ The primary production theme. 2D vanilla JS dashboard.
 ## Data layer
 
 - Uses unified SpawnKit SDK (`../lib/spawnkit-sdk.js`) + demo data (`../lib/demo-data.js`)
-- Replaces legacy `src/data-bridge.js` and `oc-data-store.js`
+- Legacy files (`src/data-bridge.js`, `oc-data-store.js`) are deprecated and no longer loaded
 
 ## Tests
 
