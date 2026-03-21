@@ -44,6 +44,20 @@
         }},
         // ── SECONDARY: Between Map and More ──
         { key: '5', icon: '🔨', label: 'Edit', secondary: true, action: function() {
+            // Toggle Village Customizer edit button visibility + trigger edit mode
+            var editBtn = document.getElementById('edit-mode-toggle');
+            if (editBtn) {
+                var isHidden = editBtn.style.display === 'none' || !editBtn.style.display;
+                editBtn.style.display = isHidden ? 'block' : 'none';
+                // If showing, also activate edit mode; if hiding, deactivate
+                if (window.villageCustomizer && typeof window.villageCustomizer.toggleEditMode === 'function') {
+                    if (isHidden && !window.villageCustomizer.isEditMode) {
+                        window.villageCustomizer.toggleEditMode();
+                    } else if (!isHidden && window.villageCustomizer.isEditMode) {
+                        window.villageCustomizer.toggleEditMode();
+                    }
+                }
+            }
             if (window.MissionHouses && typeof window.MissionHouses.toggleEditMode === 'function') {
                 window.MissionHouses.toggleEditMode();
             }

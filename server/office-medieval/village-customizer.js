@@ -362,6 +362,7 @@ class VillageCustomizer {
             padding: 12px 18px; font-size: 14px; font-weight: bold;
             cursor: pointer; transition: all 0.3s ease;
             box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            display: none;
         `;
         editToggle.addEventListener('click', () => this.toggleEditMode());
         document.body.appendChild(editToggle);
@@ -596,10 +597,12 @@ class VillageCustomizer {
         const toggle = document.getElementById('edit-mode-toggle');
         
         if (this.isEditMode) {
+            toggle.style.display = 'block';
             toggle.innerHTML = '✅ Exit Edit';
             toggle.style.background = 'linear-gradient(135deg, #E94560, #FF6B8A)';
             this.showEditModeUI();
         } else {
+            toggle.style.display = 'none';
             toggle.innerHTML = '🎨 Edit Village';
             toggle.style.background = 'linear-gradient(135deg, #8B4513, #D2691E)';
             this.hideEditModeUI();
