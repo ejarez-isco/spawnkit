@@ -71,24 +71,23 @@ class MedievalCastle3D {
         skyCanvas.height = 512;
         const ctx = skyCanvas.getContext('2d');
         const grad = ctx.createLinearGradient(0, 0, 0, 512);
-        grad.addColorStop(0, '#0a1025');
-        grad.addColorStop(0.2, '#1a2545');
-        grad.addColorStop(0.45, '#2a4a7a');
-        grad.addColorStop(0.6, '#5a8ab0');
-        grad.addColorStop(0.72, '#8ab8d0');
-        grad.addColorStop(0.82, '#d4a574');
-        grad.addColorStop(0.9, '#6a7a5e');   // U1: transition to earth tones
-        grad.addColorStop(0.96, '#3a4a2e');  // U1: dark green earth
-        grad.addColorStop(1.0, '#1a2a1e');   // U1: dark forest — matches ground at horizon
+        // U1v2: Sky gradient — bottom half fully matches fog color for seamless horizon
+        grad.addColorStop(0, '#0a1025');       // Zenith — deep night
+        grad.addColorStop(0.15, '#1a2545');    // Upper sky
+        grad.addColorStop(0.35, '#2a4a7a');    // Mid sky
+        grad.addColorStop(0.5, '#4a7a9a');     // Horizon haze — matches fog color
+        grad.addColorStop(0.65, '#3a6a5a');    // Below horizon — muted green-grey
+        grad.addColorStop(0.8, '#2a4a3a');     // Low — dark earth-green
+        grad.addColorStop(1.0, '#1a2a1e');     // Bottom — dark forest floor
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 2, 512);
         const skyTex = new THREE.CanvasTexture(skyCanvas);
         skyTex.needsUpdate = true;
         this.scene.background = skyTex;
 
-        // Fog for depth
-        // U1: Slightly denser fog to blend extended ground edges into horizon
-        this.scene.fog = new THREE.FogExp2(0x5a7a9a, 0.008);
+        // U1v2: Fog matches the sky's horizon band for seamless blend
+        // Using Fog (linear) instead of FogExp2 for sharper near/far control
+        this.scene.fog = new THREE.Fog(0x4a7a9a, 40, 160);
 
         // Orthographic camera for isometric view
         const aspect = w / h;
