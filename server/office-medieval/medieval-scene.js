@@ -65,51 +65,35 @@ class MedievalCastle3D {
         // Scene
         this.scene = new THREE.Scene();
 
-        // U1v3: 3D Sky Dome — replaces flat 2D background
-        // A large sphere with gradient texture on the INSIDE face.
-        // The camera is always inside the sphere, so the sky wraps naturally
-        // at all angles. No visible horizon seam possible.
-        this.scene.background = new THREE.Color(0x1a2a1e); // fallback if dome fails
-
+        // U1v4: Sky gradient — flat 2D background (reverted from sky dome)
+        // The sky is behind the scene, always visible above the ground.
+        // Bottom colors match ground/fog so the horizon blends naturally.
         const skyCanvas = document.createElement('canvas');
         skyCanvas.width = 2;
         skyCanvas.height = 512;
         const ctx = skyCanvas.getContext('2d');
         const grad = ctx.createLinearGradient(0, 0, 0, 512);
-        // Top (UV y=0) = zenith, Bottom (UV y=1) = nadir (below ground)
-        grad.addColorStop(0.0, '#0a1025');     // Zenith — deep night blue
-        grad.addColorStop(0.15, '#1a2545');    // Upper sky
-        grad.addColorStop(0.30, '#2a4a7a');    // Mid sky
-        grad.addColorStop(0.42, '#4a7a9a');    // Horizon haze
-        grad.addColorStop(0.48, '#3a6a5a');    // Just above horizon — green-grey
-        grad.addColorStop(0.50, '#2a4a3a');    // Exact horizon line — dark green
-        grad.addColorStop(0.55, '#1a3a1e');    // Just below horizon
-        grad.addColorStop(0.65, '#1a2a1e');    // Below ground — dark forest
-        grad.addColorStop(1.0, '#0a1a0e');     // Nadir — very dark
+        grad.addColorStop(0.0, '#0a1025');     // Zenith — deep night
+        grad.addColorStop(0.2, '#1a2545');     // Upper sky
+        grad.addColorStop(0.4, '#2a4a7a');     // Mid sky
+        grad.addColorStop(0.6, '#5a8ab0');     // Lower sky
+        grad.addColorStop(0.75, '#4a7a6a');    // Horizon haze — muted green
+        grad.addColorStop(0.88, '#3a5a3e');    // Below horizon — earth green
+        grad.addColorStop(1.0, '#2a4a2e');     // Bottom — matches ground
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 2, 512);
-
         const skyTex = new THREE.CanvasTexture(skyCanvas);
         skyTex.needsUpdate = true;
+        this.scene.background = skyTex;
 
-        const skyDomeGeo = new THREE.SphereGeometry(500, 32, 32);
-        const skyDomeMat = new THREE.MeshBasicMaterial({
-            map: skyTex,
-            side: THREE.BackSide,  // Render inside face
-            fog: false,            // Sky dome ignores fog
-            depthWrite: false,     // Don't occlude anything
-        });
-        const skyDome = new THREE.Mesh(skyDomeGeo, skyDomeMat);
-        skyDome.renderOrder = -1;  // Render first (behind everything)
-        this.scene.add(skyDome);
-        this._skyDome = skyDome;
+        // Fog — blends distant objects into horizon
+        this.scene.fog = new THREE.FogExp2(0x4a6a5a, 0.007);
 
-        // Fog for distance blending (ground objects fade into the sky dome naturally)
-        this.scene.fog = new THREE.Fog(0x2a4a3a, 60, 200);
-
-        // Orthographic camera for isometric view
+        // U1v4: Orthographic camera with LARGER frustum (28 instead of 18)
+        // This ensures the full ground + buildings are always visible,
+        // even when focusPosition zooms the camera closer to a mission house.
         const aspect = w / h;
-        const frustum = 18;
+        const frustum = 28;
         this.camera = new THREE.OrthographicCamera(
             -frustum * aspect, frustum * aspect,
             frustum, -frustum,
@@ -154,11 +138,14 @@ class MedievalCastle3D {
         this.controls.enableDamping = true;
         this.controls.dampingFactor = 0.08;
         this.controls.enablePan = true;
-        this.controls.minZoom = 0.5;
-        this.controls.maxZoom = 3;
-        this.controls.maxPolarAngle = Math.PI / 2.2; // Don't go underground
+        this.controls.minZoom = 0.4;
+        this.controls.maxZoom = 4;
+        this.controls.maxPolarAngle = Math.PI / 2.5; // U1v4: slightly more restrictive (was /2.2) — prevents near-horizontal views
         this.controls.minPolarAngle = Math.PI / 8;
         this.controls.target.set(0, 2, 0);
+        // U1v4: Default zoom compensates for larger frustum (28 vs 18) — village looks same initial size
+        this.camera.zoom = 1.55;
+        this.camera.updateProjectionMatrix();
         this.controls.update();
 
         // Lighting
@@ -314,7 +301,7 @@ class MedievalCastle3D {
         const w = container.clientWidth || window.innerWidth;
         const h = container.clientHeight || window.innerHeight;
         const aspect = w / h;
-        const frustum = 18;
+        const frustum = 28; // U1v4: match setupThreeJS frustum
 
         this.camera.left = -frustum * aspect;
         this.camera.right = frustum * aspect;
@@ -1554,11 +1541,12 @@ class MedievalCastle3D {
     }
 
     focusPosition(x, z) {
-        // Smoothly fly camera to focus on a world position
+        // U1v4: Smoothly fly camera to focus on a world position
+        // Keep camera HIGH to maintain iso perspective and avoid frustum clipping
         if (!this.controls || !this.camera) return;
         const targetY = 2;
-        const camDist = 15;
-        const camHeight = 12;
+        const camDist = 30;   // U1v4: stay further back (was 15)
+        const camHeight = 25; // U1v4: stay higher (was 12) — prevents looking below ground
         const target = { x: x, y: targetY, z: z };
         const camPos = { x: x + camDist * 0.7, y: camHeight, z: z + camDist * 0.7 };
 
@@ -1598,7 +1586,7 @@ class MedievalCastle3D {
             dist * Math.sin(elevation),
             dist * Math.cos(elevation) * Math.cos(azimuth)
         );
-        this.camera.zoom = 1;
+        this.camera.zoom = 1.55; // U1v4: match initial zoom
         this.camera.updateProjectionMatrix();
         this.controls.target.set(0, 2, 0);
         this.controls.update();
