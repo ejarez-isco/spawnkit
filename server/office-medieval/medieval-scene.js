@@ -975,6 +975,7 @@ class MedievalCastle3D {
 
         // Animate characters
         this.animateCharacters(delta, elapsed);
+        this._roleplayTick(elapsed); // U5: Agent speech + interactions
 
         // Animate torch flicker
         this.animateTorches(elapsed);
@@ -1054,6 +1055,132 @@ class MedievalCastle3D {
                 charData.glowMesh = null;
             }
         });
+    }
+
+    // ── U5: Agent Roleplay System ──────────────────────────────────────
+    _roleplayTick(elapsed) {
+        if (!this._lastRoleplayCheck) this._lastRoleplayCheck = 0;
+        if (!this._speechTimers) this._speechTimers = {};
+
+        // Check every 8 seconds
+        if (elapsed - this._lastRoleplayCheck < 8) return;
+        this._lastRoleplayCheck = elapsed;
+
+        const ROLE_PHRASES = {
+            'Sycopa': {
+                idle: ['The realm prospers...', 'What news from the scouts?', 'Our coffers grow steadily.', 'Another fine day for the kingdom.'],
+                working: ['Deploy the next battalion!', 'Status report, now!', 'Victory is within reach.'],
+                interact: ['Excellent work, knight!', 'Report your findings.', 'The crown is pleased.'],
+            },
+            'Forge': {
+                idle: ['*hammers at the anvil*', 'This code needs tempering...', 'The forge burns bright.', 'Another blueprint completed.'],
+                working: ['Building something magnificent!', 'The architecture holds firm.', 'Testing the ramparts...'],
+                interact: ['Let me inspect your work.', 'Solid craftsmanship!', 'Pass me those blueprints.'],
+            },
+            'Atlas': {
+                idle: ['Surveying the trade routes...', 'The maps are up to date.', 'Charting new territories.', 'Operations running smoothly.'],
+                working: ['Deploying resources to sector 7.', 'Supply lines secured!', 'Routes optimized.'],
+                interact: ['Shall we chart a new course?', 'The logistics are sound.', 'Good to see you, comrade.'],
+            },
+            'Hunter': {
+                idle: ['*scans the horizon*', 'No threats detected...', 'The perimeter is secure.', 'Tracking anomalies in the forest.'],
+                working: ['Target acquired!', 'In pursuit!', 'The hunt is on!'],
+                interact: ['Spotted anything unusual?', 'Cover me!', 'Stay sharp, knight.'],
+            },
+            'Echo': {
+                idle: ['♪ A ballad for the ages... ♪', 'The scrolls speak of great deeds.', 'Composing the weekly digest.', 'The people need inspiration.'],
+                working: ['Broadcasting across the realm!', 'The message spreads far!', 'Content deployed!'],
+                interact: ['Tell me your tale!', 'This deserves a song!', 'The bards shall hear of this.'],
+            },
+            'Sentinel': {
+                idle: ['*patrols the walls*', 'All quiet on the ramparts.', 'Testing defenses...', 'Quality checks passed.'],
+                working: ['Bug spotted! Engaging!', 'Running the gauntlet!', 'Defenses holding strong!'],
+                interact: ['Papers, please.', 'Your code passes inspection.', 'The walls are secure.'],
+            },
+        };
+
+        const agents = Array.from(this.characterModels.entries());
+
+        // Random ambient speech (30% chance per tick for a random agent)
+        if (Math.random() < 0.3 && agents.length > 0) {
+            const [agentId, charData] = agents[Math.floor(Math.random() * agents.length)];
+            const phrases = ROLE_PHRASES[agentId];
+            if (phrases) {
+                const category = charData._working ? 'working' : 'idle';
+                const pool = phrases[category] || phrases.idle;
+                const phrase = pool[Math.floor(Math.random() * pool.length)];
+                this._showSpeechBubble(agentId, charData, phrase);
+            }
+        }
+
+        // Proximity interactions — if two agents are within 5 units, they chat
+        for (let i = 0; i < agents.length; i++) {
+            for (let j = i + 1; j < agents.length; j++) {
+                const [idA, dataA] = agents[i];
+                const [idB, dataB] = agents[j];
+                const dx = dataA.group.position.x - dataB.group.position.x;
+                const dz = dataA.group.position.z - dataB.group.position.z;
+                const dist = Math.sqrt(dx * dx + dz * dz);
+                if (dist < 5) {
+                    const pairKey = [idA, idB].sort().join('-');
+                    if (!this._speechTimers[pairKey] || elapsed - this._speechTimers[pairKey] > 20) {
+                        this._speechTimers[pairKey] = elapsed;
+                        const phrasesA = ROLE_PHRASES[idA];
+                        const phrasesB = ROLE_PHRASES[idB];
+                        if (phrasesA && phrasesB) {
+                            const pA = phrasesA.interact[Math.floor(Math.random() * phrasesA.interact.length)];
+                            const pB = phrasesB.interact[Math.floor(Math.random() * phrasesB.interact.length)];
+                            this._showSpeechBubble(idA, dataA, pA);
+                            setTimeout(() => this._showSpeechBubble(idB, dataB, pB), 1500);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    _showSpeechBubble(agentId, charData, text) {
+        const label = this.labelElements.get(agentId);
+        if (!label) return;
+
+        // Remove existing speech bubble for this agent
+        var existing = document.getElementById('speech-' + agentId);
+        if (existing) existing.remove();
+
+        var bubble = document.createElement('div');
+        bubble.id = 'speech-' + agentId;
+        bubble.style.cssText = 'position:absolute;pointer-events:none;z-index:45;' +
+            'background:rgba(244,228,188,0.92);color:#1a1a2e;padding:4px 10px;' +
+            'border-radius:8px 8px 8px 2px;font-family:Crimson Text,serif;font-size:11px;' +
+            'font-style:italic;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;' +
+            'box-shadow:0 2px 8px rgba(0,0,0,0.3);border:1px solid rgba(201,169,89,0.4);' +
+            'opacity:0;transition:opacity 0.3s;transform:translateX(-50%);';
+        bubble.textContent = text;
+
+        var container = document.getElementById('scene-container');
+        if (container) container.appendChild(bubble);
+
+        // Position sync — attach to label position
+        var updatePos = () => {
+            if (label.style.display === 'none') { bubble.style.display = 'none'; return; }
+            bubble.style.display = '';
+            bubble.style.left = label.style.left;
+            bubble.style.top = (parseInt(label.style.top) - 24) + 'px';
+        };
+        updatePos();
+        bubble._updateInterval = setInterval(updatePos, 100);
+
+        // Fade in
+        requestAnimationFrame(() => { bubble.style.opacity = '1'; });
+
+        // Auto-remove after 4 seconds
+        setTimeout(() => {
+            bubble.style.opacity = '0';
+            setTimeout(() => {
+                clearInterval(bubble._updateInterval);
+                bubble.remove();
+            }, 300);
+        }, 4000);
     }
 
     smoothstep(t) {
