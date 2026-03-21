@@ -93,7 +93,19 @@
         var activeMissions = missions.filter(function(m) { return m.status !== 'done'; });
         var doneMissions = missions.filter(function(m) { return m.status === 'done'; });
 
-        html += '<div class="mc-section-title">⚔️ Royal Quests (' + activeMissions.length + ')</div>';
+        // U8: Section header with Decommission All button
+        html += '<div style="display:flex;align-items:center;justify-content:space-between;padding-right:4px;">';
+        html += '<div class="mc-section-title" style="margin-bottom:0;">⚔️ Royal Quests (' + activeMissions.length + ')</div>';
+        if (activeMissions.length > 0) {
+            html += '<button id="mc-decommission-all" style="' +
+                'background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.3);' +
+                'border-radius:4px;color:#f87171;font-size:10px;cursor:pointer;' +
+                'padding:3px 8px;font-family:Crimson Text,serif;transition:all 0.2s;' +
+                '" onmouseenter="this.style.background=\'rgba(239,68,68,0.2)\'" ' +
+                'onmouseleave="this.style.background=\'rgba(239,68,68,0.08)\'">' +
+                '🏚️ Raze All</button>';
+        }
+        html += '</div>';
 
         if (activeMissions.length === 0) {
             html += '<div style="padding:16px;text-align:center;color:var(--castle-stone-light);font-size:12px;">No active quests.<br>The realm is at peace.</div>';
@@ -147,6 +159,46 @@
         html += '<div class="mc-todo-raw" id="mcTodoRaw" style="display:' + (mcTodoExpanded ? 'block' : 'none') + ';">' + escMc(mcTodoContent || 'Click to reveal ancient texts...') + '</div>';
 
         mcLeft.innerHTML = html;
+
+        // U8: Wire Decommission All button
+        var razeBtn = document.getElementById('mc-decommission-all');
+        if (razeBtn) {
+            razeBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                // Confirmation dialog
+                if (!confirm('🏚️ Raze all quest houses?\n\nThis will demolish all ' + activeMissions.length + ' active quests.\nThe realm shall forget.')) return;
+
+                // Staggered decommission — cascade 300ms apart for visual effect
+                var missionHouses = window.MedievalMissionHouses;
+                activeMissions.forEach(function(m, i) {
+                    setTimeout(function() {
+                        var mId = m.id || m.missionId;
+                        if (mId && missionHouses && missionHouses.decommission) {
+                            missionHouses.decommission(mId);
+                        }
+                    }, i * 300);
+                });
+
+                // Clear from localStorage after all animations
+                setTimeout(function() {
+                    try {
+                        var ms = JSON.parse(localStorage.getItem('spawnkit-missions') || '[]');
+                        // Keep only done missions
+                        var kept = ms.filter(function(m) { return m.status === 'done'; });
+                        localStorage.setItem('spawnkit-missions', JSON.stringify(kept));
+                    } catch(e2) {}
+                    // Also clear via API
+                    activeMissions.forEach(function(m) {
+                        var mId = m.id || m.missionId;
+                        if (mId) {
+                            ThemeAuth.fetch(API_URL + '/api/oc/missions/' + mId, { method: 'DELETE' }).catch(function(){});
+                        }
+                    });
+                    // Refresh Mission Control
+                    loadMissionControl();
+                }, activeMissions.length * 300 + 500);
+            });
+        }
 
         // Wire mission expand
         mcLeft.querySelectorAll('.mc-mission').forEach(function(card) {
