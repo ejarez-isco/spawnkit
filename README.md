@@ -166,6 +166,17 @@ spawnkit/
 │   │   └── src/
 │   │       └── data-bridge.js       # OpenClaw API bridge (legacy — replaced by spawnkit-sdk.js)
 │   │
+│   ├── office-city/                 # City theme (production) ✅
+│   │   ├── index.html               # Main entry (Three.js 3D city)
+│   │   ├── city-cinematic.js        # Camera tour system
+│   │   ├── city-context-menu.js     # Right-click menus
+│   │   ├── city-hotbar.js           # Bottom toolbar
+│   │   ├── city-minimap.js          # Top-down city overview
+│   │   ├── city-mission-buildings.js # Dynamic 3D mission buildings
+│   │   ├── city-mobile.js           # Mobile responsive optimizations
+│   │   ├── city-notifications.js    # Notification log system
+│   │   └── personalities/           # Agent personality configs
+│   │
 │   └── office-medieval-v2/          # Medieval v2 theme (in progress) 🔄
 │       ├── index.html
 │       ├── medieval-engine.js
@@ -235,6 +246,7 @@ server.js (entry point)
 Themes (standalone frontends, loaded as static files):
   office-executive/index.html → app.js → main.js → modules/* → lib/spawnkit-sdk.js → API
   office-medieval/index.html → medieval-game-engine.js → medieval-world.js → lib/spawnkit-sdk.js → API
+  office-city/index.html → city-cinematic.js → city-world.js → lib/spawnkit-sdk.js → API
 ```
 
 ### Upward (What depends on what)
@@ -258,6 +270,7 @@ mission-orchestrator.js   ← server.js, routes/missions.js
 | Executive | `server/office-executive/` | ✅ Production | Vanilla JS, CSS |
 | Medieval | `server/office-medieval/` | ✅ Production | Three.js 3D |
 | Medieval v2 | `server/office-medieval-v2/` | 🔄 In progress | Three.js 3D |
+| City | `server/office-city/` | ✅ Production | Three.js 3D |
 
 ### Creating a New Theme
 
