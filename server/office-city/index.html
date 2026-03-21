@@ -343,14 +343,8 @@
     <!-- 3D Scene Container -->
     <div id="scene-container"></div>
 
-    <!-- City Hotbar -->
-    <div id="city-hotbar">
-        <div class="hotbar-slot active" title="Overview" data-tool="overview">🏙️</div>
-        <div class="hotbar-slot" title="Analytics" data-tool="analytics">📊</div>
-        <div class="hotbar-slot" title="Messages" data-tool="messages">💬</div>
-        <div class="hotbar-slot" title="Tasks" data-tool="tasks">✅</div>
-        <div class="hotbar-slot" title="Settings" data-tool="settings">⚙️</div>
-    </div>
+    <!-- City Hotbar — populated dynamically by city-hotbar.js -->
+    <div id="city-hotbar"></div>
 
     <!-- Toast Container -->
     <div id="city-toast"></div>
@@ -361,6 +355,12 @@
     <script src="city-game-engine.js"></script>
     <script src="city-world.js"></script>
     <script src="city-characters.js"></script>
+    <script src="city-hotbar.js"></script>
+    <script src="city-panels.js"></script>
+    <script src="city-vehicles.js"></script>
+    <script src="city-sky.js"></script>
+    <script src="city-weather.js"></script>
+    <script src="city-audio.js"></script>
 
     <!-- Initialization Script -->
     <script>
@@ -415,6 +415,56 @@
                             console.log('🏙️ [City HQ] Game engine started');
                         } catch (e) {
                             console.error('🏙️ [City HQ] Game engine failed:', e);
+                        }
+                    }
+                    
+                    // Initialize hotbar
+                    if (window.CityHotbar && window.CityHotbar.init) {
+                        try {
+                            window.CityHotbar.init();
+                            console.log('🏙️ [City HQ] Hotbar initialized');
+                        } catch (e) {
+                            console.error('🏙️ [City HQ] Hotbar failed:', e);
+                        }
+                    }
+                    
+                    // Initialize vehicles
+                    if (window.CityVehicles && window.CityVehicles.spawn) {
+                        try {
+                            window.CityVehicles.spawn();
+                            console.log('🏙️ [City HQ] Vehicles spawned');
+                        } catch (e) {
+                            console.error('🏙️ [City HQ] Vehicles failed:', e);
+                        }
+                    }
+                    
+                    // Initialize day/night cycle
+                    if (window.CitySky && window.CitySky.init) {
+                        try {
+                            window.CitySky.init();
+                            console.log('🏙️ [City HQ] Day/night cycle active');
+                        } catch (e) {
+                            console.error('🏙️ [City HQ] Sky failed:', e);
+                        }
+                    }
+                    
+                    // Initialize weather
+                    if (window.CityWeather && window.CityWeather.init) {
+                        try {
+                            window.CityWeather.init();
+                            console.log('🏙️ [City HQ] Weather system ready');
+                        } catch (e) {
+                            console.error('🏙️ [City HQ] Weather failed:', e);
+                        }
+                    }
+                    
+                    // Initialize audio (waits for user interaction)
+                    if (window.CityAudio && window.CityAudio.init) {
+                        try {
+                            window.CityAudio.init();
+                            console.log('🏙️ [City HQ] Audio system ready');
+                        } catch (e) {
+                            console.error('🏙️ [City HQ] Audio failed:', e);
                         }
                     }
                     

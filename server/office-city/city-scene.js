@@ -80,10 +80,10 @@ export class CityScene3D {
         // Renderer with shadows
         this.renderer = new THREE.WebGLRenderer({
             antialias: true,
-            alpha: true
+            alpha: false
         });
         this.renderer.setSize(window.innerWidth, window.innerHeight);
-        this.renderer.setPixelRatio(window.devicePixelRatio);
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         this.renderer.shadowMap.enabled = true;
         this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -149,8 +149,10 @@ export class CityScene3D {
     setupGround() {
         // Main ground plane
         const groundGeometry = new THREE.PlaneGeometry(80, 80);
-        const groundMaterial = new THREE.MeshLambertMaterial({
-            color: 0x2a2a2a
+        const groundMaterial = new THREE.MeshStandardMaterial({
+            color: 0x2a2a2a,
+            roughness: 0.9,
+            metalness: 0.0
         });
         
         const ground = new THREE.Mesh(groundGeometry, groundMaterial);
@@ -296,10 +298,13 @@ export class CityScene3D {
         
         // Check for intersections with buildings
         const buildingObjects = [];
-        this.buildings.forEach(building => {
-            building.traverse(child => {
-                if (child.isMesh) buildingObjects.push(child);
-            });
+        this.buildings.forEach(buildingEntry => {
+            var group = buildingEntry.group || buildingEntry;
+            if (group && group.traverse) {
+                group.traverse(child => {
+                    if (child.isMesh) buildingObjects.push(child);
+                });
+            }
         });
         
         const intersects = this.raycaster.intersectObjects(buildingObjects);
@@ -347,13 +352,32 @@ export class CityScene3D {
             mixer.update(deltaTime);
         });
         
+        // Update character labels
+        if (window.CityCharacters && window.CityCharacters.updateLabels) {
+            window.CityCharacters.updateLabels();
+        }
+        
+        // Update idle animations
+        if (this.agents) {
+            this.agents.forEach(function(agent) {
+                if (agent.group && agent.group.userData && agent.group.userData.idleAnimation) {
+                    agent.group.userData.idleAnimation();
+                }
+            });
+        }
+        
+        // Update vehicles
+        if (window.CityVehicles && window.CityVehicles.update) {
+            window.CityVehicles.update(deltaTime);
+        }
+        
+        // Update weather particles
+        if (window.CityWeather && window.CityWeather.update) {
+            window.CityWeather.update(deltaTime);
+        }
+        
         // Render
         this.composer.render();
-        
-        // Emit animation frame event
-        window.dispatchEvent(new CustomEvent('animationFrame', {
-            detail: { deltaTime, time: this.clock.elapsedTime }
-        }));
     }
     
     resetCamera() {
@@ -532,5 +556,8 @@ export class CityScene3D {
         console.log('🏙️ Office City Scene disposed');
     }
 }
+
+// Auto-instantiate when script loads
+const _cityInstance = new CityScene3D();
 
 export default CityScene3D;

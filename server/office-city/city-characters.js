@@ -11,24 +11,27 @@
         sentinel: { name: 'Sentinel', title: 'Auditor', bodyColor: 0x2e1065, accentColor: 0x7c3aed }
     };
 
-    // Default zone positions fallback
+    // Default zone positions fallback (must match city-world.js ZONE_POSITIONS)
     var DEFAULT_ZONE_POSITIONS = {
-        hq: { x: 0, y: 0, z: 0 },
-        sales: { x: -5, y: 0, z: -3 },
-        tech: { x: 5, y: 0, z: -3 },
-        marketing: { x: -3, y: 0, z: 5 },
-        operations: { x: 3, y: 0, z: 5 },
-        audit: { x: 0, y: 0, z: -6 }
+        hq:       { x: 0,   z: 0  },
+        studio:   { x: 15,  z: 10 },
+        lab:      { x: -15, z: 10 },
+        comms:    { x: 10,  z: -15 },
+        security: { x: -10, z: -15 },
+        lounge:   { x: 0,   z: 20 },
+        hub:      { x: -8,  z: 18 },
+        street:   { x: 5,   z: 15 },
+        parking:  { x: 12,  z: -5 }
     };
 
     // Zone assignments for each agent
     var AGENT_ZONES = {
         sycopa: 'hq',
-        forge: 'tech',
-        hunter: 'sales',
-        echo: 'marketing',
-        atlas: 'operations',
-        sentinel: 'audit'
+        forge: 'studio',
+        hunter: 'street',
+        echo: 'comms',
+        atlas: 'lab',
+        sentinel: 'security'
     };
 
     /**
@@ -52,9 +55,9 @@
         character.name = 'character-' + agentId;
 
         // Create materials
-        var bodyMaterial = new window.THREE.MeshLambertMaterial({ color: agentData.bodyColor });
-        var accentMaterial = new window.THREE.MeshLambertMaterial({ color: agentData.accentColor });
-        var skinMaterial = new window.THREE.MeshLambertMaterial({ color: 0xf4a460 });
+        var bodyMaterial = new window.THREE.MeshStandardMaterial({ color: agentData.bodyColor });
+        var accentMaterial = new window.THREE.MeshStandardMaterial({ color: agentData.accentColor });
+        var skinMaterial = new window.THREE.MeshStandardMaterial({ color: 0xf4a460 });
 
         // Body - tapered cylinder (torso)
         var bodyGeometry = new window.THREE.CylinderGeometry(0.3, 0.25, 1.0, 8);
@@ -270,8 +273,8 @@
             var characterGroup = createCharacter(agentId);
             if (!characterGroup) return;
 
-            // Position the character
-            characterGroup.position.set(position.x, position.y, position.z);
+            // Position the character (Y is always 0 — ground level)
+            characterGroup.position.set(position.x || 0, 0, position.z || 0);
 
             // Create floating label
             var label = createFloatingLabel(agentId, agentData.name, agentData.title);

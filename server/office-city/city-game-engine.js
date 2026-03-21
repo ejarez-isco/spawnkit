@@ -163,7 +163,8 @@
             return;
         }
         
-        fetch('/api/oc/sessions')
+        var apiUrl = window.API_URL || '';
+        fetch(apiUrl + '/api/oc/sessions')
             .then(function(response) {
                 if (!response.ok) {
                     throw new Error('Failed to fetch sessions: ' + response.status);
@@ -375,15 +376,7 @@
                 // Update agent zone
                 agent.zone = zoneName;
                 
-                // Show toast notification
-                var agentData = CITY_AGENTS[agentId];
-                var actionState = agentStates[agentId];
-                if (window.cityApp) {
-                    window.cityApp.showToast(
-                        agentData.name + ': ' + actionState.label, 
-                        'info'
-                    );
-                }
+                // Zone change complete — no toast spam (too frequent with 6 agents)
             }
         }, 16); // ~60fps
     }
@@ -556,18 +549,8 @@
         moveAgent: moveAgentToZone
     };
     
-    // Auto-start when city app is ready
-    var checkCityApp = setInterval(function() {
-        if (window.cityApp) {
-            clearInterval(checkCityApp);
-            
-            // Wait a bit more for full initialization
-            setTimeout(function() {
-                console.log('🎮 Auto-starting City Game Engine');
-                startPolling();
-            }, 1000);
-        }
-    }, 100);
+    // NOTE: Do not auto-start — index.html init script calls CityGameEngine.start()
+    // after world and characters are ready.
     
     console.log('🎮 City Game Engine loaded');
     
