@@ -4,9 +4,9 @@
     // Guard: only run once (prevents duplicate slots on script re-injection)
     if (hotbar._hotbarInited) return;
     hotbar._hotbarInited = true;
-    // U3: Consolidated hotbar — primary (always visible) + secondary (behind More)
+    // U3v2: Hotbar — Primary: Missions, Chat, Summon, Map | Secondary: rest | More at end
     const items = [
-        // ── PRIMARY: Core actions (always visible) ──
+        // ── PRIMARY: Always visible ──
         { key: '1', icon: '🗡️', label: 'Missions', action: function() {
             if (typeof window.openBuildingPanel === 'function') window.openBuildingPanel('⚔️ Mission Hall');
             else if (typeof openMissionControl === 'function') openMissionControl();
@@ -42,12 +42,12 @@
                 if (window.castleApp) window.castleApp.resetCamera();
             }
         }},
-        { key: '5', icon: '🔨', label: 'Edit', action: function() {
+        // ── SECONDARY: Between Map and More ──
+        { key: '5', icon: '🔨', label: 'Edit', secondary: true, action: function() {
             if (window.MissionHouses && typeof window.MissionHouses.toggleEditMode === 'function') {
                 window.MissionHouses.toggleEditMode();
             }
         }},
-        // ── SECONDARY: Behind More button ──
         { key: '6', icon: '📜', label: 'Skills', secondary: true, action: function() {
             if (typeof window.openBuildingPanel === 'function') window.openBuildingPanel('🏪 Market');
         }},
