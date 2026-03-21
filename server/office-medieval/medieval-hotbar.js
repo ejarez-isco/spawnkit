@@ -4,7 +4,9 @@
     // Guard: only run once (prevents duplicate slots on script re-injection)
     if (hotbar._hotbarInited) return;
     hotbar._hotbarInited = true;
+    // U3: Consolidated hotbar — primary (always visible) + secondary (behind More)
     const items = [
+        // ── PRIMARY: Core actions (always visible) ──
         { key: '1', icon: '🗡️', label: 'Missions', action: function() {
             if (typeof window.openBuildingPanel === 'function') window.openBuildingPanel('⚔️ Mission Hall');
             else if (typeof openMissionControl === 'function') openMissionControl();
@@ -22,41 +24,38 @@
                 }
             }
         }},
-        { key: '3', icon: '📜', label: 'Skills', action: function() {
-            if (typeof window.openBuildingPanel === 'function') window.openBuildingPanel('🏪 Market');
-        }},
-        { key: '4', icon: '🗺️', label: 'Map', action: function() {
-            // Toggle minimap overlay
-            var minimap = document.getElementById('minimap-overlay');
-            if (minimap) {
-                minimap.style.display = minimap.style.display === 'none' ? 'block' : 'none';
-            } else {
-                // Reset camera to overview position
-                if (window.castleApp) window.castleApp.resetCamera();
-            }
-        }},
-        { key: '5', icon: '⚡', label: 'Arena', action: function() {
-            if (typeof window.openBuildingPanel === 'function') window.openBuildingPanel('🏟️ Arena');
-            else if (window.showToast) window.showToast('Arena battles coming soon!', 'info');
-        }},
-        { key: '6', icon: '⚔️', label: 'Summon', action: function() {
-            // Prefer the new SummonKnight wizard when available
+        { key: '3', icon: '⚔️', label: 'Summon', action: function() {
             if (window.SummonWizard && typeof window.SummonWizard.open === 'function') {
                 window.SummonWizard.open();
                 return;
             }
-            // Fallback to legacy summon overlay
             var overlay = document.getElementById('summonOverlay');
             if (!overlay) return;
             overlay.style.display = 'flex';
             setTimeout(function() { overlay.classList.add('visible'); }, 50);
         }},
-        { key: '7', icon: '🏗️', label: 'Edit', action: function() {
+        { key: '4', icon: '🗺️', label: 'Map', action: function() {
+            var minimap = document.getElementById('minimap-overlay');
+            if (minimap) {
+                minimap.style.display = minimap.style.display === 'none' ? 'block' : 'none';
+            } else {
+                if (window.castleApp) window.castleApp.resetCamera();
+            }
+        }},
+        { key: '5', icon: '🔨', label: 'Edit', action: function() {
             if (window.MissionHouses && typeof window.MissionHouses.toggleEditMode === 'function') {
                 window.MissionHouses.toggleEditMode();
             }
         }},
-        { key: '8', icon: '🏰', label: 'Allies', action: function() {
+        // ── SECONDARY: Behind More button ──
+        { key: '6', icon: '📜', label: 'Skills', secondary: true, action: function() {
+            if (typeof window.openBuildingPanel === 'function') window.openBuildingPanel('🏪 Market');
+        }},
+        { key: '7', icon: '⚡', label: 'Arena', secondary: true, action: function() {
+            if (typeof window.openBuildingPanel === 'function') window.openBuildingPanel('🏟️ Arena');
+            else if (window.showToast) window.showToast('Arena battles coming soon!', 'info');
+        }},
+        { key: '8', icon: '🏰', label: 'Allies', secondary: true, action: function() {
             if (typeof window.openBuildingPanel === 'function') window.openBuildingPanel('🏰 Rookery');
         }},
         { key: '9', icon: '🔊', label: 'Sound', secondary: true, action: function() {
