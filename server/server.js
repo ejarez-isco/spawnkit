@@ -63,6 +63,7 @@ const f011Routes = require('./routes/f011-test-routes');              // F011: R
 const { handleAgentCommunication } = require('./routes/agent-communication'); // F013: Agent Comms
 const notificationRoutes = require('./routes/notifications');                 // F005: Notifications
 const villageRoutes = require('./routes/village');                            // U4: Village persistence
+const themesRoutes = require('./routes/themes');                              // Theme auto-discovery
 
 // ── Version Management ──────────────────────────────────────────────────
 function performUpdate() {
@@ -175,6 +176,7 @@ const server = http.createServer(async (req, res) => {
     if (req.url.startsWith('/api/metrics'))     { if (await metricsRoutes(req, res, ctx) !== false) return; } // F003
     // U4 Phase 2: Village persistence
     if (req.url.startsWith('/api/oc/village'))  { if (await villageRoutes(req, res, ctx) !== false) return; }
+    if (req.url.startsWith('/api/themes'))      { if (await themesRoutes(req, res, ctx) !== false) return; }
     if (req.url.startsWith('/api/oc/'))        { if (await ocDataRoutes(req, res, ctx) !== false) return; }
 
   } catch (error) {

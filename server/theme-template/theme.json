@@ -1,0 +1,13 @@
+{
+  "id": "office-THEME_NAME",
+  "name": "THEME_DISPLAY_NAME",
+  "version": "0.1.0",
+  "description": "A SpawnKit theme",
+  "icon": "🎨",
+  "entryPoint": "index.html",
+  "engine": "vanilla-js",
+  "features": ["agents", "missions", "chat", "crons"],
+  "sdkVersion": "1.0",
+  "author": "Your Name",
+  "minServerVersion": "1.72.7"
+}
