@@ -514,6 +514,137 @@
         mcStatus.innerHTML = html;
     }
 
+    // U7: Debug panel — expandable from header status bar
+    (function initDebugPanel() {
+        var statusBar = document.querySelector('.castle-status-bar');
+        if (!statusBar) return;
+        statusBar.style.cursor = 'pointer';
+        statusBar.title = 'Click for debug panel (Ctrl+D)';
+
+        function toggleDebugPanel() {
+            var existing = document.getElementById('debug-panel-overlay');
+            if (existing) { existing.remove(); return; }
+
+            var panel = document.createElement('div');
+            panel.id = 'debug-panel-overlay';
+            panel.style.cssText = 'position:fixed;top:40px;right:8px;width:380px;max-height:500px;overflow-y:auto;' +
+                'background:rgba(10,15,30,0.96);border:1px solid rgba(201,169,89,0.4);border-radius:10px;' +
+                'z-index:500;box-shadow:0 8px 32px rgba(0,0,0,0.5);backdrop-filter:blur(12px);' +
+                'font-family:Crimson Text,serif;padding:0;';
+
+            // Gather debug info
+            var info = {};
+            info['Version'] = (document.getElementById('sk-version') || {}).textContent || 'unknown';
+            info['Branch'] = 'v1.70.4-clean';
+            info['Theme'] = 'Medieval';
+
+            // Session data
+            var sessions = [];
+            if (window.SpawnKit && window.SpawnKit.data) sessions = window.SpawnKit.data.sessions || [];
+            var mainSession = sessions.find(function(s) { return s.key === 'agent:main:main'; }) || {};
+
+            info['Model'] = mainSession.model || 'unknown';
+            info['Active Sessions'] = sessions.filter(function(s) { return s.status === 'active'; }).length;
+            info['Total Sessions'] = sessions.length;
+            info['Total Tokens'] = (sessions.reduce(function(sum, s) { return sum + (s.totalTokens || 0); }, 0)).toLocaleString();
+
+            // Missions
+            var missions = [];
+            if (window.MissionHouses && window.MissionHouses.getMissions) missions = window.MissionHouses.getMissions();
+            info['Active Missions'] = missions.filter(function(m) { return m.status === 'active'; }).length;
+            info['Total Missions'] = missions.length;
+
+            // Connection
+            info['API URL'] = window.location.origin;
+            info['WebSocket'] = window._mcWsConnected ? 'Connected' : 'Disconnected';
+
+            // Camera
+            if (window.castleApp && window.castleApp.camera) {
+                var cam = window.castleApp.camera;
+                info['Camera Pos'] = 'x:' + cam.position.x.toFixed(1) + ' y:' + cam.position.y.toFixed(1) + ' z:' + cam.position.z.toFixed(1);
+                info['Camera Zoom'] = cam.zoom ? cam.zoom.toFixed(2) : 'N/A';
+                info['Frustum'] = cam.top ? (cam.top * 2).toFixed(0) : 'N/A';
+            }
+
+            // Scene
+            if (window.castleApp && window.castleApp.scene) {
+                info['Scene Objects'] = window.castleApp.scene.children.length;
+            }
+
+            // Renderer
+            if (window.castleApp && window.castleApp.renderer) {
+                var ri = window.castleApp.renderer.info;
+                info['Draw Calls'] = ri.render ? ri.render.calls : 'N/A';
+                info['Triangles'] = ri.render ? ri.render.triangles.toLocaleString() : 'N/A';
+                info['Textures'] = ri.memory ? ri.memory.textures : 'N/A';
+                info['Geometries'] = ri.memory ? ri.memory.geometries : 'N/A';
+            }
+
+            // Notifications
+            if (window.NotificationLog) {
+                info['Notifications'] = window.NotificationLog.getLog().length;
+                info['Unread'] = window.NotificationLog.getUnread();
+            }
+
+            // Screen
+            info['Viewport'] = window.innerWidth + '×' + window.innerHeight;
+            info['Pixel Ratio'] = window.devicePixelRatio;
+            info['User Agent'] = navigator.userAgent.substring(0, 60) + '…';
+
+            // Render panel
+            var html = '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;' +
+                'border-bottom:1px solid rgba(201,169,89,0.2);">' +
+                '<span style="font-family:MedievalSharp,Cinzel,serif;font-size:13px;color:#c9a959;">🔧 Debug Panel</span>' +
+                '<div style="display:flex;gap:8px;align-items:center;">' +
+                '<button id="debug-copy-all" style="background:rgba(201,169,89,0.1);border:1px solid rgba(201,169,89,0.3);' +
+                'border-radius:4px;color:#c9a959;font-size:10px;cursor:pointer;padding:3px 8px;font-family:Crimson Text,serif;">📋 Copy</button>' +
+                '<button id="debug-close" style="background:none;border:none;color:rgba(168,162,153,0.6);font-size:16px;cursor:pointer;">✕</button>' +
+                '</div></div>';
+
+            html += '<div style="padding:8px 14px;">';
+            Object.keys(info).forEach(function(key) {
+                html += '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(201,169,89,0.05);font-size:12px;">' +
+                    '<span style="color:rgba(168,162,153,0.7);">' + key + '</span>' +
+                    '<span style="color:rgba(220,210,195,0.9);font-weight:600;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;">' + info[key] + '</span>' +
+                '</div>';
+            });
+            html += '</div>';
+
+            // Live refresh indicator
+            html += '<div style="padding:6px 14px;font-size:9px;color:rgba(168,162,153,0.3);text-align:center;">Press Ctrl+D or click status bar to toggle</div>';
+
+            panel.innerHTML = html;
+            document.body.appendChild(panel);
+
+            // Wire close
+            document.getElementById('debug-close').addEventListener('click', function() { panel.remove(); });
+
+            // Wire copy
+            document.getElementById('debug-copy-all').addEventListener('click', function() {
+                var text = Object.keys(info).map(function(k) { return k + ': ' + info[k]; }).join('\n');
+                navigator.clipboard.writeText(text).then(function() {
+                    var btn = document.getElementById('debug-copy-all');
+                    if (btn) { btn.textContent = '✅ Copied!'; setTimeout(function() { btn.textContent = '📋 Copy'; }, 1500); }
+                });
+            });
+
+            // Close on outside click
+            setTimeout(function() {
+                document.addEventListener('click', function _closeDebug(ev) {
+                    if (!panel.contains(ev.target) && !statusBar.contains(ev.target)) {
+                        panel.remove();
+                        document.removeEventListener('click', _closeDebug);
+                    }
+                });
+            }, 100);
+        }
+
+        statusBar.addEventListener('click', function(e) { e.stopPropagation(); toggleDebugPanel(); });
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'd') { e.preventDefault(); toggleDebugPanel(); }
+        });
+    })();
+
     // Make Mission Control agent tiles clickable
     window.addEventListener('click', function(e) {
         var agentCard = e.target.closest('.agent-card');
