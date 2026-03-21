@@ -38,8 +38,12 @@ These modules are loaded via script tags by themes and run in the browser:
 - `theme-feedback.js` — Toast notifications + loading states
 
 **Theme System:**
-- `theme-auth.js` — Auth token management (localStorage)
+- `theme-auth.js` — Auth token management with demo mode support
 - `theme-customize.js` — Theme customization panel (colors, layout)
+
+**Data Bridge (unified across themes):**
+- `spawnkit-sdk.js` — Unified SpawnKit SDK v1.0 with Agent OS naming, demo/live modes, event system
+- `demo-data.js` — Centralized demo data with base + medieval extensions
 
 ## Static Assets
 

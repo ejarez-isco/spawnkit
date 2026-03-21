@@ -14,7 +14,7 @@ The primary production theme. 2D vanilla JS dashboard.
 - `config.js` — Theme configuration
 - `mission-desk.js` — Mission desk UI (create, view, manage missions)
 - `mission-control.js` — CEO Mission Control (chat, tasks, fleet, remote tabs)
-- `oc-data-store.js` — Client data store (OcStore) — caches API responses
+- Uses SpawnKit SDK for data management (replaced `oc-data-store.js`)
 - `orchestration.js` — Orchestration panel
 - `onboarding.js` — First-time user onboarding flow
 - `overlay-manager.js` — Overlay/modal system
@@ -55,7 +55,8 @@ The primary production theme. 2D vanilla JS dashboard.
 
 ## Data layer
 
-- `src/data-bridge.js` — OpenClaw API bridge (shared with medieval theme)
+- Uses unified SpawnKit SDK (`../lib/spawnkit-sdk.js`) + demo data (`../lib/demo-data.js`)
+- Replaces legacy `src/data-bridge.js` and `oc-data-store.js`
 
 ## Tests
 

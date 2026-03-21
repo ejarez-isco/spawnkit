@@ -80,7 +80,8 @@
 - `channel-onboarding.js` — Channel onboarding
 - `onboarding.js` — Onboarding
 - `summon-wizard.js` — Agent summoning wizard
-- `src/data-bridge.js` — API bridge (same pattern as executive)
+- Uses unified SpawnKit SDK (`../lib/spawnkit-sdk.js`) + medieval demo data extensions
+- Replaces legacy `src/data-bridge.js`
 
 ## Directories
 
