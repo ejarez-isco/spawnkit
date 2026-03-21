@@ -65,29 +65,47 @@ class MedievalCastle3D {
         // Scene
         this.scene = new THREE.Scene();
 
-        // Sky gradient background
+        // U1v3: 3D Sky Dome — replaces flat 2D background
+        // A large sphere with gradient texture on the INSIDE face.
+        // The camera is always inside the sphere, so the sky wraps naturally
+        // at all angles. No visible horizon seam possible.
+        this.scene.background = new THREE.Color(0x1a2a1e); // fallback if dome fails
+
         const skyCanvas = document.createElement('canvas');
         skyCanvas.width = 2;
         skyCanvas.height = 512;
         const ctx = skyCanvas.getContext('2d');
         const grad = ctx.createLinearGradient(0, 0, 0, 512);
-        // U1v2: Sky gradient — bottom half fully matches fog color for seamless horizon
-        grad.addColorStop(0, '#0a1025');       // Zenith — deep night
+        // Top (UV y=0) = zenith, Bottom (UV y=1) = nadir (below ground)
+        grad.addColorStop(0.0, '#0a1025');     // Zenith — deep night blue
         grad.addColorStop(0.15, '#1a2545');    // Upper sky
-        grad.addColorStop(0.35, '#2a4a7a');    // Mid sky
-        grad.addColorStop(0.5, '#4a7a9a');     // Horizon haze — matches fog color
-        grad.addColorStop(0.65, '#3a6a5a');    // Below horizon — muted green-grey
-        grad.addColorStop(0.8, '#2a4a3a');     // Low — dark earth-green
-        grad.addColorStop(1.0, '#1a2a1e');     // Bottom — dark forest floor
+        grad.addColorStop(0.30, '#2a4a7a');    // Mid sky
+        grad.addColorStop(0.42, '#4a7a9a');    // Horizon haze
+        grad.addColorStop(0.48, '#3a6a5a');    // Just above horizon — green-grey
+        grad.addColorStop(0.50, '#2a4a3a');    // Exact horizon line — dark green
+        grad.addColorStop(0.55, '#1a3a1e');    // Just below horizon
+        grad.addColorStop(0.65, '#1a2a1e');    // Below ground — dark forest
+        grad.addColorStop(1.0, '#0a1a0e');     // Nadir — very dark
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 2, 512);
+
         const skyTex = new THREE.CanvasTexture(skyCanvas);
         skyTex.needsUpdate = true;
-        this.scene.background = skyTex;
 
-        // U1v2: Fog matches the sky's horizon band for seamless blend
-        // Using Fog (linear) instead of FogExp2 for sharper near/far control
-        this.scene.fog = new THREE.Fog(0x4a7a9a, 40, 160);
+        const skyDomeGeo = new THREE.SphereGeometry(500, 32, 32);
+        const skyDomeMat = new THREE.MeshBasicMaterial({
+            map: skyTex,
+            side: THREE.BackSide,  // Render inside face
+            fog: false,            // Sky dome ignores fog
+            depthWrite: false,     // Don't occlude anything
+        });
+        const skyDome = new THREE.Mesh(skyDomeGeo, skyDomeMat);
+        skyDome.renderOrder = -1;  // Render first (behind everything)
+        this.scene.add(skyDome);
+        this._skyDome = skyDome;
+
+        // Fog for distance blending (ground objects fade into the sky dome naturally)
+        this.scene.fog = new THREE.Fog(0x2a4a3a, 60, 200);
 
         // Orthographic camera for isometric view
         const aspect = w / h;
