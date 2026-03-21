@@ -189,7 +189,10 @@
     function renderMissionHall(container) {
         var html = '';
         html += '<button class="bp-btn" id="bp-new-mission" style="width:100%;margin-bottom:12px;background:rgba(201,169,89,.15);border-color:rgba(201,169,89,.5);color:#c9a959;font-size:14px;">🏗️ New Mission</button>';
-        html += '<button class="bp-btn" id="bp-open-mc" style="width:100%;margin-bottom:16px;font-size:12px;">⚔️ Open Mission Control</button>';
+        html += '<div style="display:flex;gap:8px;margin-bottom:16px;">';
+        html += '<button class="bp-btn" id="bp-open-mc" style="flex:1;font-size:12px;">⚔️ Mission Control</button>';
+        html += '<button class="bp-btn" id="bp-raze-all" style="flex:0 0 auto;font-size:12px;background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.3);color:#f87171;">🏚️ Raze All</button>';
+        html += '</div>';
         html += '<div class="bp-section-title">Active Missions</div>';
         html += '<div id="bp-active-missions"></div>';
         html += '<div class="bp-section-title" style="margin-top:12px;">Mission History</div>';
@@ -205,6 +208,25 @@
         document.getElementById('bp-open-mc').addEventListener('click', function() {
             window.closeBuildingPanel();
             setTimeout(function() { if (window.openMissionControl) window.openMissionControl(); }, 200);
+        });
+
+        // U8: Raze All from Mission Hall
+        document.getElementById('bp-raze-all').addEventListener('click', function() {
+            var allMissions = (window.MissionHouses && window.MissionHouses.getMissions) ? window.MissionHouses.getMissions() : [];
+            var active = allMissions.filter(function(m) { return m.status === 'active' || m.status === 'paused'; });
+            if (active.length === 0) { alert('No active missions to raze.'); return; }
+            if (!confirm('🏚️ Raze all ' + active.length + ' quest houses?\n\nThe realm shall forget.')) return;
+            active.forEach(function(m, i) {
+                setTimeout(function() {
+                    if (window.MedievalMissionHouses && window.MedievalMissionHouses.decommission) {
+                        window.MedievalMissionHouses.decommission(m.id);
+                    }
+                }, i * 300);
+            });
+            // Close panel and refresh after animations
+            setTimeout(function() {
+                window.closeBuildingPanel();
+            }, active.length * 300 + 500);
         });
 
         var activeEl = document.getElementById('bp-active-missions');
