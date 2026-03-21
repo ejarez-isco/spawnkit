@@ -918,17 +918,83 @@
         document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc); } });
     }
 
+    // U6: Notification log — stores last 50 notifications in memory
+    var _notificationLog = [];
+    var _unreadNotifCount = 0;
+    var NOTIF_LOG_MAX = 50;
+
+    var TYPE_ICONS = {
+        success: '⚔️',
+        info: '📜',
+        warning: '⚠️',
+        error: '🔴',
+        agent: '🛡️',
+        mission: '🏰',
+    };
+
+    function _pushToLog(message, type, fullContent) {
+        _notificationLog.unshift({
+            message: message,
+            type: type,
+            fullContent: fullContent || '',
+            timestamp: Date.now(),
+            read: false,
+        });
+        if (_notificationLog.length > NOTIF_LOG_MAX) _notificationLog.pop();
+        _unreadNotifCount++;
+        // Update bell badge
+        _updateNotifBadge();
+    }
+
+    function _updateNotifBadge() {
+        var badge = document.getElementById('notif-bell-badge');
+        if (badge) {
+            if (_unreadNotifCount > 0) {
+                badge.textContent = _unreadNotifCount > 9 ? '9+' : _unreadNotifCount;
+                badge.style.display = 'flex';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+    }
+
+    // U6: Expose notification log for bell dropdown
+    window.NotificationLog = {
+        getLog: function() { return _notificationLog.slice(); },
+        getUnread: function() { return _unreadNotifCount; },
+        markAllRead: function() {
+            _unreadNotifCount = 0;
+            _notificationLog.forEach(function(n) { n.read = true; });
+            _updateNotifBadge();
+        },
+        showPopup: showMessagePopup,
+    };
+
     function addMedievalNotification(message, type = 'info', fullContent = '') {
+        // U6: Log the notification
+        _pushToLog(message, type, fullContent);
+
         const notification = document.createElement('div');
         notification.className = `medieval-notification medieval-notification--${type}`;
-        notification.textContent = message;
+
+        // U6: Show type icon + preview of content
+        var typeIcon = TYPE_ICONS[type] || '📜';
+        var preview = message;
+        if (fullContent && fullContent.trim()) {
+            var snippet = fullContent.substring(0, 80).replace(/\n/g, ' ');
+            if (fullContent.length > 80) snippet += '…';
+            preview = message + '\n' + snippet;
+        }
+        notification.innerHTML = '<span style="margin-right:4px;">' + typeIcon + '</span>' +
+            '<span style="flex:1;">' + preview.replace(/\n/g, '<br style="margin:2px 0;">') + '</span>';
+
         notification.style.cssText = `
             position: fixed;
             top: 80px;
             right: 20px;
             background: rgba(244, 228, 188, 0.95);
             color: var(--castle-navy);
-            padding: 8px 16px;
+            padding: 10px 16px;
             border-radius: 8px;
             border: 2px solid var(--castle-gold);
             font-family: var(--font-serif);
@@ -937,8 +1003,11 @@
             z-index: 2000;
             box-shadow: 0 4px 12px rgba(0,0,0,0.3);
             animation: medievalNotificationSlide 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-            max-width: 280px;
+            max-width: 320px;
             cursor: pointer;
+            display: flex;
+            align-items: flex-start;
+            gap: 4px;
         `;
 
         // Click → show full content popup, or open Mission Control
@@ -956,11 +1025,11 @@
 
         document.body.appendChild(notification);
         
-        // Auto-remove after 4 seconds
+        // U6: Extended auto-dismiss to 6 seconds (was 4)
         setTimeout(() => {
             notification.style.animation = 'medievalNotificationFadeOut 0.3s ease-out forwards';
             setTimeout(() => notification.remove(), 300);
-        }, 4000);
+        }, 6000);
     }
     
     function updateKnightSpeech(knightId, speech) {

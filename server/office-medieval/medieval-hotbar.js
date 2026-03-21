@@ -166,6 +166,111 @@
         moreSlot.querySelector('span').textContent = _hotbarExpanded ? '✕' : '•••';
     });
     hotbar.appendChild(moreSlot);
+
+    // ── U6: Notification Bell ──────────────────────────────────────────
+    var bellSlot = document.createElement('div');
+    bellSlot.id = 'hotbar-bell';
+    bellSlot.style.cssText = 'width:52px;height:52px;background:rgba(30,30,30,0.85);border:2px solid rgba(255,255,255,0.15);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all 0.15s;position:relative;';
+    bellSlot.innerHTML = '<span style="font-size:20px;line-height:1;">🔔</span>' +
+        '<span style="font-size:9px;color:rgba(255,255,255,0.6);line-height:1;margin-top:2px;">Notifs</span>' +
+        '<span id="notif-bell-badge" style="display:none;position:absolute;top:2px;right:2px;' +
+        'background:#ef4444;color:white;font-size:9px;font-weight:700;min-width:16px;height:16px;' +
+        'border-radius:8px;align-items:center;justify-content:center;font-family:sans-serif;"></span>';
+    bellSlot.addEventListener('mouseenter', function() { bellSlot.style.borderColor = 'rgba(201,169,89,0.6)'; });
+    bellSlot.addEventListener('mouseleave', function() { bellSlot.style.borderColor = 'rgba(255,255,255,0.15)'; });
+
+    // Bell dropdown
+    bellSlot.addEventListener('click', function(e) {
+        e.stopPropagation();
+        var existing = document.getElementById('notif-dropdown');
+        if (existing) { existing.remove(); return; }
+
+        var log = (window.NotificationLog && window.NotificationLog.getLog) ? window.NotificationLog.getLog() : [];
+        if (window.NotificationLog && window.NotificationLog.markAllRead) window.NotificationLog.markAllRead();
+
+        var dropdown = document.createElement('div');
+        dropdown.id = 'notif-dropdown';
+        dropdown.style.cssText = 'position:fixed;bottom:72px;right:20px;width:320px;max-height:400px;' +
+            'background:rgba(15,25,50,0.96);border:1px solid rgba(201,169,89,0.4);border-radius:10px;' +
+            'z-index:1500;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,0.5);backdrop-filter:blur(12px);' +
+            'font-family:Crimson Text,serif;';
+
+        var header = '<div style="padding:10px 14px;border-bottom:1px solid rgba(201,169,89,0.2);' +
+            'display:flex;align-items:center;justify-content:space-between;">' +
+            '<span style="font-family:MedievalSharp,Cinzel,serif;font-size:13px;color:#c9a959;">🔔 Royal Notices</span>' +
+            '<span style="font-size:10px;color:rgba(168,162,153,0.5);">' + log.length + ' total</span></div>';
+
+        var body = '';
+        if (log.length === 0) {
+            body = '<div style="padding:20px;text-align:center;color:rgba(168,162,153,0.5);font-size:12px;">No notifications yet.<br>The realm is quiet.</div>';
+        } else {
+            body = '<div style="max-height:340px;overflow-y:auto;">';
+            var typeIcons = { success:'⚔️', info:'📜', warning:'⚠️', error:'🔴', agent:'🛡️', mission:'🏰' };
+            log.forEach(function(n, idx) {
+                var icon = typeIcons[n.type] || '📜';
+                var ago = _relativeTime(n.timestamp);
+                var preview = n.message;
+                if (n.fullContent) {
+                    var snip = n.fullContent.substring(0, 80).replace(/\n/g, ' ');
+                    if (n.fullContent.length > 80) snip += '…';
+                    preview += ' — ' + snip;
+                }
+                var unreadDot = !n.read ? '<span style="width:6px;height:6px;border-radius:3px;background:#c9a959;flex-shrink:0;"></span>' : '';
+                body += '<div class="notif-row" data-idx="' + idx + '" style="padding:8px 14px;border-bottom:1px solid rgba(201,169,89,0.08);' +
+                    'cursor:pointer;transition:background 0.15s;display:flex;gap:8px;align-items:flex-start;" ' +
+                    'onmouseenter="this.style.background=\'rgba(201,169,89,0.06)\'" ' +
+                    'onmouseleave="this.style.background=\'transparent\'">' +
+                    '<span style="font-size:14px;flex-shrink:0;margin-top:1px;">' + icon + '</span>' +
+                    '<div style="flex:1;min-width:0;">' +
+                        '<div style="font-size:12px;color:rgba(220,210,195,0.9);line-height:1.4;overflow:hidden;text-overflow:ellipsis;' +
+                        'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">' + _escHtml(preview) + '</div>' +
+                        '<div style="font-size:9px;color:rgba(168,162,153,0.4);margin-top:2px;">' + ago + '</div>' +
+                    '</div>' +
+                    unreadDot +
+                '</div>';
+            });
+            body += '</div>';
+        }
+
+        dropdown.innerHTML = header + body;
+        document.body.appendChild(dropdown);
+
+        // Wire click on rows → show full content
+        dropdown.querySelectorAll('.notif-row').forEach(function(row) {
+            row.addEventListener('click', function() {
+                var idx = parseInt(row.dataset.idx);
+                var entry = log[idx];
+                if (entry && entry.fullContent && window.NotificationLog && window.NotificationLog.showPopup) {
+                    dropdown.remove();
+                    window.NotificationLog.showPopup(entry.fullContent);
+                }
+            });
+        });
+
+        // Close on outside click
+        setTimeout(function() {
+            document.addEventListener('click', function _closeNotif(ev) {
+                if (!dropdown.contains(ev.target) && ev.target !== bellSlot && !bellSlot.contains(ev.target)) {
+                    dropdown.remove();
+                    document.removeEventListener('click', _closeNotif);
+                }
+            });
+        }, 100);
+    });
+
+    function _relativeTime(ts) {
+        var diff = Date.now() - ts;
+        if (diff < 60000) return 'just now';
+        if (diff < 3600000) return Math.floor(diff / 60000) + 'm ago';
+        if (diff < 86400000) return Math.floor(diff / 3600000) + 'h ago';
+        return Math.floor(diff / 86400000) + 'd ago';
+    }
+    function _escHtml(s) {
+        return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    hotbar.appendChild(bellSlot);
+
     document.addEventListener('keydown', function(e) {
         if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
         var idx = parseInt(e.key) - 1;
