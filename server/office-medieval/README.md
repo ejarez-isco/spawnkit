@@ -29,7 +29,7 @@
 - `medieval-panels.js` — Panel system
 - `medieval-royal-court.js` — Royal court UI
 - `medieval-minimap.js` — Minimap
-- `medieval-map-editor.js` — Village map editor (U4)
+- `medieval-map-editor.js` — Village map editor
 - `village-customizer.js` — Village customizer
 - `medieval-context-menu.js` — Right-click context menus
 
