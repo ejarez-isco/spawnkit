@@ -1,3 +1,29 @@
+## v1.73.7 — 2026-03-23 22:00
+### Fixed
+- **BUG-016: Add Task replaces demo tasks instead of appending**
+  - Root cause: renderTodayTasks added demo tasks AFTER localStorage check, localStorage used unshift instead of push
+  - Fix: Add demo tasks first (if empty in demo mode), then append localStorage tasks with push()
+  - Tested: Browser — 3 demo tasks + 1 new task = 4 total tasks visible
+
+## v1.73.6 — 2026-03-23 21:58
+### Fixed
+- **ONB-003: Onboarding beat transition flicker when user clicks after auto-advance**
+  - Root cause: goToBeat(n) from beat n to beat n caused CSS animation conflict
+  - Fix: Idempotent guard — early return if currentBeat === target beat
+  - Debug log: Already on beat N — skipping
+  - Tested: Browser — beat 2 stays active after late click on continue button
+
+## v1.73.5 — 2026-03-23 21:55
+### Fixed
+- **BUG-007: Multiple overlays open simultaneously (brainstorm + mission control)**
+  - Root cause: PanelController closeAll() didn't handle missionControl's extra classes (open + visible + display)
+  - Fix: Force-close missionControl overlay in closeAll() by removing both classes + resetting inline display
+  - mc-core.js: Removed duplicate closeAllPanels() call
+  - Cache-bust: panel-controller.js?v=17350, mc-core.js?v=17350
+  - Tested: Browser — brainstorm opens alone, no missionControl stacking
+
+---
+
 ## v1.73.3 — 2026-03-23 20:00
 ### Fixed
 - **MIS-001: Missions panel "Loading missions..." never resolves in demo mode**
