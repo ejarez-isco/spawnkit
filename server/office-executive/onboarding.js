@@ -827,6 +827,11 @@ window.__skOnboardingV2 = true;
   // ── Beat transitions ───────────────────────────────────────────────────────
   function goToBeat(n) {
     console.log('[OB-DEBUG] goToBeat from:', currentBeat, 'to:', n);
+    // ONB-003 fix: idempotent guard — skip if already on target beat
+    if (currentBeat === n) {
+      console.log('[OB-DEBUG] Already on beat', n, '— skipping');
+      return;
+    }
     var fromIdx = beatMap[currentBeat];
     var toIdx = beatMap[n];
     var from = fromIdx !== undefined ? beatEls[fromIdx] : null;
