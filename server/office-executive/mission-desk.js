@@ -1044,13 +1044,24 @@ function _esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;
     });
   }
 
-  // Subscribe to OcStore
+  // Subscribe to OcStore + fallback initial render
+  function initTodayTasks() {
+    if (window.OcStore) {
+      window.OcStore.subscribe(renderTodayTasks);
+    }
+    // If OcStore never started (demo/no relay), render immediately with empty data
+    // This clears the "Loading tasks..." placeholder
+    setTimeout(function() {
+      var container = document.getElementById('missionDeskTasks');
+      if (container && container.textContent.indexOf('Loading') >= 0) {
+        renderTodayTasks({ sessions: [], memory: {}, chat: [], crons: {} });
+      }
+    }, 3000);
+  }
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function() {
-      if (window.OcStore) window.OcStore.subscribe(renderTodayTasks);
-    });
+    document.addEventListener('DOMContentLoaded', initTodayTasks);
   } else {
-    if (window.OcStore) window.OcStore.subscribe(renderTodayTasks);
+    initTodayTasks();
   }
 })();
 function _timeAgo(ts) {
