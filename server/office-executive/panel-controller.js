@@ -41,6 +41,12 @@
       var el = document.getElementById(cfg.id);
       if (el) {
         el.classList.remove(cfg.cls);
+        // BUG-007 fix: missionControl uses both "open" + "visible" + inline display
+        if (key === "missionControl") {
+          el.classList.remove("open", "visible");
+          el.style.display = "none";
+          console.log("[PanelCtrl] Force-closed missionControl overlay");
+        }
         el.setAttribute("aria-hidden", "true");
       }
     });

@@ -7,6 +7,7 @@
 
     // ─── Open / Close ────────────────────────────────────────────────────────────
     window.openMissionControl = function() {
+        // BUG-007 fix: close all panels via PanelController before opening
         if (typeof window.closeAllPanels === 'function') window.closeAllPanels();
         mcOverlay.classList.add('open');
         mcOverlay.style.display = 'flex';
