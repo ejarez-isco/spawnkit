@@ -132,13 +132,22 @@
             // Load tasks from /api/tasks + sessions
             if (!mcTodoContent) {
                 var apiUrl = (window.OC_API_URL || (window.location.origin));
+                var _tasksFetched = false, _memFetched = false;
+                function _resolveEmptyIfBothDone() {
+                    if (_tasksFetched && _memFetched && !mcTodoContent) {
+                        mcTodoContent = ''; // Mark as loaded-but-empty to stop "Loading tasks..."
+                        renderLeftColumn(sessions);
+                    }
+                }
                 skFetch(apiUrl + '/api/tasks').then(function(r) { return r.ok ? r.json() : null; }).then(function(data) {
                     if (data && data.ok) { mcTodoContent = JSON.stringify(data); renderLeftColumn(sessions); }
-                }).catch(function() {});
+                    _tasksFetched = true; _resolveEmptyIfBothDone();
+                }).catch(function() { _tasksFetched = true; _resolveEmptyIfBothDone(); });
                 // Also try memory for backward compat
                 skFetch(apiUrl + '/api/oc/memory').then(function(r) { return r.ok ? r.json() : null; }).then(function(data) {
                     if (data && data.todo && !mcTodoContent) { mcTodoContent = data.todo; renderLeftColumn(sessions); }
-                }).catch(function() {});
+                    _memFetched = true; _resolveEmptyIfBothDone();
+                }).catch(function() { _memFetched = true; _resolveEmptyIfBothDone(); });
             }
 
             // Try to parse as structured tasks first, fallback to TODO.md parsing
@@ -290,7 +299,7 @@
 
                 html += '<div class="mc-section-title">🎯 Active Tasks (' + todoData.active.length + ')</div>';
 
-                if (todoData.active.length === 0 && !mcTodoContent) {
+                if (todoData.active.length === 0 && mcTodoContent === null) {
                     html += '<div style="padding:16px;text-align:center;color:var(--text-tertiary);font-size:12px;">Loading tasks...</div>';
                 } else if (todoData.active.length === 0) {
                     html += '<div style="padding:16px;text-align:center;color:var(--text-tertiary);font-size:12px;">No active tasks. All clear! 🎉</div>';
