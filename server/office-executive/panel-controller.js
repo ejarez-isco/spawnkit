@@ -146,7 +146,7 @@
   window.closeMemoryPanel = function() { closePanel("memory"); };
 
   // Missions
-  window.openMissionsPanel = function() { openPanel("missions"); };
+  window.openMissionsPanel = function() { openPanel("missions"); if (typeof window._renderMissions === "function") window._renderMissions(); };
   window.closeMissionsPanel = function() { closePanel("missions"); };
 
   // Settings

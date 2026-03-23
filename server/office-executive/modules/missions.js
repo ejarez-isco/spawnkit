@@ -118,12 +118,52 @@
         var errored = subagents.filter(function(sa) { return sa.status === 'error'; }).slice(0, 3);
 
         // If no subagents but we have active sessions, show those as missions
+        var isDemoMode = window.SK_DEMO_MODE || window.__skDemoMode || (window.SpawnKit && window.SpawnKit.authMode === 'demo');
         if (running.length === 0 && activeSessions.length === 0) {
-            missionsBody.innerHTML = '<div class="cron-empty" style="text-align:center;padding:40px 20px;">'
-                + '<div style="font-size:40px;margin-bottom:12px;">\u{1F3AF}</div>'
-                + '<div style="font-size:14px;font-weight:600;color:var(--text-primary);margin-bottom:6px;">All Clear</div>'
-                + '<div style="font-size:12px;color:var(--text-tertiary);line-height:1.5;">No active missions or sub-agents running.</div>'
-                + '</div>';
+            if (isDemoMode) {
+                // Demo mode: show sample missions so users see what it looks like
+                console.log('[Missions] Demo mode: showing sample missions');
+                var demoHtml = '';
+                
+                // Active demo mission
+                demoHtml += '<div class="cron-group"><div class="cron-group-title">\u{1F534} Active Missions (1)</div>';
+                demoHtml += '<div class="cron-item">';
+                demoHtml += '<span class="cron-item-icon">\u{1F680}</span>';
+                demoHtml += '<div class="cron-item-info">';
+                demoHtml += '<div class="cron-item-name">QA Sprint: Landing Page Redesign</div>';
+                demoHtml += '<div class="cron-item-schedule">Assigned to: Forge \u2022 12m</div>';
+                demoHtml += '<div style="margin-top:4px;height:4px;background:var(--bg-tertiary);border-radius:2px;overflow:hidden;"><div style="width:65%;height:100%;background:var(--exec-blue);border-radius:2px;transition:width 0.3s;"></div></div>';
+                demoHtml += '</div>';
+                demoHtml += '<span class="cron-item-status cron-item-status--active">65%</span>';
+                demoHtml += '</div></div>';
+
+                // Completed demo missions
+                demoHtml += '<div class="cron-group"><div class="cron-group-title">\u2705 Completed Today (3)</div>';
+                var completedMissions = [
+                    { name: 'Deploy v1.72 to production', agent: 'ApoMac', time: '2h ago' },
+                    { name: 'Security audit: auth flow', agent: 'Sentinel', time: '4h ago' },
+                    { name: 'Market research: AI assistants', agent: 'Hunter', time: '6h ago' }
+                ];
+                completedMissions.forEach(function(m) {
+                    demoHtml += '<div class="cron-item" style="opacity:0.7;">';
+                    demoHtml += '<span class="cron-item-icon">\u2705</span>';
+                    demoHtml += '<div class="cron-item-info">';
+                    demoHtml += '<div class="cron-item-name">' + m.name + '</div>';
+                    demoHtml += '<div class="cron-item-schedule">' + m.agent + ' \u2022 ' + m.time + '</div>';
+                    demoHtml += '</div>';
+                    demoHtml += '<span class="cron-item-status" style="color:var(--text-tertiary);font-size:11px;">Done</span>';
+                    demoHtml += '</div>';
+                });
+                demoHtml += '</div>';
+
+                missionsBody.innerHTML = demoHtml;
+            } else {
+                missionsBody.innerHTML = '<div class="cron-empty" style="text-align:center;padding:40px 20px;">'
+                    + '<div style="font-size:40px;margin-bottom:12px;">\u{1F3AF}</div>'
+                    + '<div style="font-size:14px;font-weight:600;color:var(--text-primary);margin-bottom:6px;">All Clear</div>'
+                    + '<div style="font-size:12px;color:var(--text-tertiary);line-height:1.5;">No active missions or sub-agents running.</div>'
+                    + '</div>';
+            }
             return;
         }
 
@@ -200,7 +240,15 @@
     }
     initMissionsRefresh();
 
+    // Initial render after 2s to clear "Loading missions..." placeholder
+    setTimeout(function() {
+        if (missionsBody && missionsBody.textContent.indexOf("Loading") >= 0) {
+            renderMissions();
+        }
+    }, 2000);
+
     // Exports
     window.openMissionsPanel = openMissionsPanel;
+    window._renderMissions = renderMissions;
     window.closeMissionsPanel = closeMissionsPanel;
 })();
