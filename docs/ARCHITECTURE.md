@@ -151,7 +151,7 @@ These libraries run exclusively on the server and handle backend logic:
 - **`notification-store.js`** — F005 in-memory notification aggregator
 - **`routines.js`** — Agent routine engine (theme-agnostic behaviors)
 - **`kpi-engine.js`** — Agent KPI calculator (mood/energy metrics)
-- **`analytics.js`** — Landing page analytics API
+- **`analytics.js`** — Landing page analytics API (tracks page views, CTA clicks, checkouts, signups with conversion metrics)
 
 ### Frontend-Only Libraries
 

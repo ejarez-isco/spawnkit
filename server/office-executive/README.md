@@ -36,6 +36,7 @@ The primary production theme. 2D vanilla JS dashboard.
 - `exec-chat-widget.js` — Chat widget
 - `log-stream-ui.js` — Log stream display (F002)
 - `enhanced-agent-panel.js` — Enhanced agent panel
+- `panel-controller.js` — v1.0 overlay management system (opens/closes panels, single-panel rule, escape/backdrop handlers)
 - `panel-fixes.js` — Panel bug fixes
 - `task-queue-manager.js` — Task queue management
 - `upgrade-integration.js` — Upgrade integration

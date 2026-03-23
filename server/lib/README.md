@@ -9,7 +9,7 @@ These modules are used by `routes/server.js` and other backend components:
 **Data Access & Configuration:**
 - `oc-reader.js` — Reads OpenClaw config, agents, sessions, memory, chat, crons, tasks, skills from filesystem
 - `memory-manager.js` — F009 atomic JSON file operations for shared memory
-- `analytics.js` — Landing page analytics API
+- `analytics.js` — Landing page analytics API (tracks page views, CTA clicks, signups)
 
 **Network & Communication:**
 - `proxy-client.js` — HTTP proxy helpers (proxyRequest, proxyFetch) + CORS utility
