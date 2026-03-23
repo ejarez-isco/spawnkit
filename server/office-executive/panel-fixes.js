@@ -446,9 +446,11 @@
     function closeAddAgentWizard() {
         var overlay = document.getElementById('addAgentOverlay');
         if (overlay) {
-            overlay.style.display = 'none';
             overlay.classList.remove('open');
+            // Don't set inline display:none — CSS handles visibility via .open class
+            overlay.style.removeProperty('display');
         }
+        document.body.style.overflow = '';
     }
 
     /**

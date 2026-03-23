@@ -199,8 +199,20 @@
             } catch(e) { console.warn('Metrics load error:', e); }
         })();
 
-        // TODO list section — from REAL live data only
+        // TODO list section — from REAL live data, with demo fallback
         var todoData = E.LIVE_AGENT_DATA[agentId];
+        // Demo fallback when no live data available
+        if (!todoData && (window.__skDemoMode || !kpiSessions)) {
+            var demoTasks = {
+                ceo: { currentTask: 'Orchestrating fleet operations', todos: [{ icon: '🎯', text: 'Review fleet performance', status: 'active' }, { icon: '📊', text: 'Analyze weekly metrics', status: 'active' }], skills: ['🎯 Orchestration', '📊 Strategy', '🔮 Vision'] },
+                atlas: { currentTask: 'Optimizing workflows', todos: [{ icon: '⚙️', text: 'Automate deployment pipeline', status: 'active' }, { icon: '📋', text: 'Update process docs', status: 'done' }], skills: ['⚙️ Operations', '📋 Process', '📝 Docs'] },
+                forge: { currentTask: 'Building core features', todos: [{ icon: '🛠️', text: 'Implement auth system', status: 'active' }, { icon: '🔒', text: 'Security audit', status: 'active' }], skills: ['🛠️ Engineering', '🔒 Security', '🏗️ Architecture'] },
+                hunter: { currentTask: 'Analyzing market opportunities', todos: [{ icon: '💰', text: 'Revenue report Q1', status: 'active' }, { icon: '🔍', text: 'Competitor analysis', status: 'done' }], skills: ['💰 Revenue', '📈 Growth', '🎯 Sales'] },
+                echo: { currentTask: 'Crafting brand story', todos: [{ icon: '🎨', text: 'Design system update', status: 'active' }, { icon: '📱', text: 'Social media calendar', status: 'active' }], skills: ['🎨 Brand', '📱 Content', '✍️ Copy'] },
+                sentinel: { currentTask: 'Running QA sweep', todos: [{ icon: '✅', text: 'Full regression test', status: 'active' }, { icon: '⚠️', text: 'Risk assessment', status: 'done' }], skills: ['🛡️ Audit', '✅ QA', '⚠️ Risk'] }
+            };
+            todoData = demoTasks[agentId] || null;
+        }
         if (todoData) {
             body += '<div class="detail-section"><div class="detail-section-title">Current Task</div>';
             body += '<div style="font-size:14px;font-weight:500;color:var(--text-primary)">' + esc(todoData.currentTask || agent.task || 'Idle') + '</div>';

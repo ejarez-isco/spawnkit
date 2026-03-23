@@ -28,6 +28,8 @@
             var overlay = document.getElementById('addAgentOverlay');
             if (!overlay) return;
             wizardState = { step: 1, name: '', emoji: '🤖', role: '', model: '' };
+            // Clear any inline display:none left by panel-fixes close
+            overlay.style.removeProperty('display');
             overlay.classList.add('open');
             document.body.style.overflow = 'hidden';
             renderWizardStep();
