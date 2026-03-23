@@ -925,21 +925,7 @@ function _esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;
       }
     }
 
-    // Include API tasks first (from SpawnKit.data.tasks), then localStorage extras as fallback
-    try {
-      if (window.SpawnKit && window.SpawnKit.data && window.SpawnKit.data.tasks && Array.isArray(window.SpawnKit.data.tasks)) {
-        window.SpawnKit.data.tasks.forEach(function(t) {
-          if (t.text || t.title) tasks.unshift({ done: !!t.done, text: t.text || t.title });
-        });
-      }
-      // Add localStorage extras only as fallback
-      var extraTasks = JSON.parse(localStorage.getItem('spawnkit-extra-tasks') || '[]');
-      extraTasks.forEach(function(t) {
-        if (t.text) tasks.unshift({ done: !!t.done, text: t.text });
-      });
-    } catch(e) {}
-
-    // Default demo tasks if empty in demo mode
+    // BUG-016 fix: Add demo tasks first in demo mode, before localStorage
     if (tasks.length === 0 && window.__skDemoMode) {
       tasks = [
         { done: true, text: 'Set up SpawnKit office' },
@@ -947,6 +933,20 @@ function _esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;
         { done: false, text: 'Check website analytics' }
       ];
     }
+
+    // Include API tasks first (from SpawnKit.data.tasks), then localStorage extras
+    try {
+      if (window.SpawnKit && window.SpawnKit.data && window.SpawnKit.data.tasks && Array.isArray(window.SpawnKit.data.tasks)) {
+        window.SpawnKit.data.tasks.forEach(function(t) {
+          if (t.text || t.title) tasks.unshift({ done: !!t.done, text: t.text || t.title });
+        });
+      }
+      // Append localStorage extras (user-added tasks) to existing tasks
+      var extraTasks = JSON.parse(localStorage.getItem('spawnkit-extra-tasks') || '[]');
+      extraTasks.forEach(function(t) {
+        if (t.text) tasks.push({ done: !!t.done, text: t.text }); // push = append, unshift = prepend
+      });
+    } catch(e) {}
 
     if (tasks.length === 0) {
       container.innerHTML = '<div style="padding:16px;text-align:center;color:var(--text-secondary);font-size:13px;background:var(--bg-secondary);border:1px solid var(--border-subtle);border-radius:12px;">No active tasks today. You\'re all caught up! ✨</div>';
@@ -1034,9 +1034,13 @@ function _esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;
           tasks.push({ text: text, done: false, created: Date.now() });
           localStorage.setItem('spawnkit-extra-tasks', JSON.stringify(tasks));
           form.remove();
+          // BUG-016 fix: refresh task list without losing demo data
           if (window.OcStore) {
             var data = { sessions: window.OcStore.sessions, memory: window.OcStore.memory, chat: window.OcStore.chat, crons: window.OcStore.crons };
             renderTodayTasks(data);
+          } else {
+            // In demo mode, re-render to include new localStorage task + demo tasks
+            renderTodayTasks({ sessions: [], memory: {}, chat: [], crons: {} });
           }
           if (window.Exec && window.Exec.showToast) window.Exec.showToast('✅ Task added!');
         }
