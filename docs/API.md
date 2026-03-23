@@ -783,6 +783,35 @@ Create task.
 
 **Auth Required:** Yes (Bearer token)
 
+**Request Body:**
+```json
+{
+  "title": "Task title",
+  "description": "Task description",
+  "priority": "high|medium|low"
+}
+```
+
+**Response:**
+```json
+{
+  "ok": true,
+  "task": {
+    "id": "task_123",
+    "title": "Task title",
+    "status": "pending",
+    "created": "2024-01-01T00:00:00Z"
+  }
+}
+```
+
+**Error Response:**
+```json
+{
+  "error": "Title is required"
+}
+```
+
 ---
 
 ## Theme Routes

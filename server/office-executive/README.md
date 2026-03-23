@@ -37,7 +37,7 @@ The primary production theme. 2D vanilla JS dashboard.
 - `log-stream-ui.js` — Log stream display (F002)
 - `enhanced-agent-panel.js` — Enhanced agent panel
 - `panel-controller.js` — v1.0 overlay management system (opens/closes panels, single-panel rule, escape/backdrop handlers)
-- `panel-fixes.js` — Panel bug fixes
+- `panel-fixes.js` — Panel bug fixes (cron/missions demo mode + unified demo flag detection)
 - `task-queue-manager.js` — Task queue management
 - `upgrade-integration.js` — Upgrade integration
 - `demo-mode-patch.js` — Demo mode patches
@@ -46,7 +46,7 @@ The primary production theme. 2D vanilla JS dashboard.
 
 - `brainstorm.js` — Brainstorm UI (dialectical reasoning)
 - `chat.js` — Chat module
-- `missions.js` — Missions module
+- `missions.js` — Missions module with demo mode fallbacks for empty states
 - `settings.js` — Settings module
 - `overlays.js` — Overlay system with demo data fallbacks
 - `marketplace.js` — Skill marketplace module
@@ -65,7 +65,7 @@ The primary production theme. 2D vanilla JS dashboard.
 
 ## Version
 
-Current: v1.72.2 — Onboarding bug fixes for demo mode and returning users
+Current: v1.73.0 — Fixed cron/missions panels stuck on "Loading..." in demo mode; fixed Add Task JSON parsing error
 
 ## Dependencies
 
