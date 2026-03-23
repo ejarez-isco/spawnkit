@@ -1,0 +1,1795 @@
+{
+  "version": 1,
+  "spawnkit-mission-houses": [
+    {
+      "id": "test-decomp-1773173057",
+      "name": "Decomposition Test",
+      "description": "Validate automatic task decomposition from a mission description",
+      "agents": [
+        "sycopa"
+      ],
+      "status": "planning",
+      "tasks": [],
+      "created": "2026-03-10T20:04:17Z",
+      "updated": "2026-03-10T20:04:17Z"
+    },
+    {
+      "id": "mission_mmjfe3vyyx5ar",
+      "name": "Active quests",
+      "icon": "📦",
+      "status": "archived",
+      "color": "#6366f1",
+      "agents": [
+        "Sycopa",
+        "Forge"
+      ],
+      "description": "Assure-toi que le tab ActiveQuest qui est affiché sur la landing page soit bien avec les informations correctes et qu'il s'efface une fois que les quêtes ne sont plus actives.",
+      "tasks": [],
+      "position": {
+        "x": 14,
+        "z": 24
+      },
+      "created": "2026-03-09T16:58:51.310Z",
+      "updated": "2026-03-09T16:58:51.310Z"
+    },
+    {
+      "id": "mission_mmjg7k14ehix2",
+      "name": "TEST",
+      "icon": "💎",
+      "status": "archived",
+      "color": "#10b981",
+      "agents": [
+        "Sycopa",
+        "Sentinel"
+      ],
+      "description": "Test the mission creation flow",
+      "tasks": [],
+      "position": {
+        "x": -14,
+        "z": 24
+      },
+      "created": "2026-03-09T17:21:45.256Z",
+      "updated": "2026-03-09T17:21:45.256Z",
+      "activatedAt": "2026-03-10T20:02:30.156Z"
+    },
+    {
+      "id": "mission_mmjuigk39xfds",
+      "name": "Actove quest 2",
+      "icon": "🌐",
+      "status": "archived",
+      "color": "#f43f5e",
+      "agents": [
+        "Sycopa",
+        "Sentinel"
+      ],
+      "description": "Laisse moi la possibilté de collapse l activequest popup. et place la a gauche, elle est afficher par dessus le bouton pour fermer un left panel",
+      "tasks": [
+        {
+          "text": "Check popup active quest",
+          "done": false
+        }
+      ],
+      "position": {
+        "x": 12,
+        "z": 18
+      },
+      "created": "2026-03-10T00:02:08.595Z",
+      "updated": "2026-03-10T00:02:08.595Z",
+      "activatedAt": "2026-03-10T19:11:07.155Z"
+    },
+    {
+      "id": "mission_mml1ayy6al7ty",
+      "name": "Test2",
+      "icon": "📱",
+      "status": "archived",
+      "color": "#f59e0b",
+      "agents": [
+        "Sycopa",
+        "Sentinel"
+      ],
+      "description": "Change the pale f the active quest popup so it is displayed on the left ahnd side",
+      "tasks": [],
+      "position": {
+        "x": -12,
+        "z": 18
+      },
+      "created": "2026-03-10T20:00:02.670Z",
+      "updated": "2026-03-10T20:00:02.670Z"
+    },
+    {
+      "id": "mission_ygme4hg76e",
+      "name": "Mission Schema Upgrade",
+      "icon": "🗂️",
+      "status": "completed",
+      "color": "#a855f7",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "Extend SpawnKit mission API to support nested tasks, subtasks, subagent tracking, goal field, chat history linkage, and timestamps. Replace flat TASKS.md with SpawnKit as the authoritative task tracker.",
+      "tasks": [
+        {
+          "id": "T1",
+          "text": "Audit current missions API",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T2",
+          "text": "Extend mission schema: goal, subtasks, assignedAgent, subagentSessionId",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T3",
+          "text": "Add PATCH /missions/:id/tasks/:taskId endpoint",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T4",
+          "text": "Add GET /missions/:id endpoint",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T5",
+          "text": "Update PATCH allowed fields: goal, metadata",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T6",
+          "text": "Update AGENTS.md mission protocol with new schema",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T7",
+          "text": "Deprecate TASKS.md — kept as local fallback per Kira decision",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        }
+      ],
+      "position": {
+        "x": 12,
+        "z": 18
+      },
+      "source": "telegram",
+      "created": "2026-03-14T08:13:25.095Z",
+      "updated": "2026-03-14T08:29:30.914Z",
+      "goal": "Extend SpawnKit mission API: subtasks, assignedAgent, goal field, GET /id, PATCH /tasks/:id. Make SpawnKit authoritative task tracker."
+    },
+    {
+      "id": "mission_f9wtk3pqtfq",
+      "name": "French Real Estate Investment Analysis System",
+      "icon": "🏡",
+      "status": "archived",
+      "color": "#f97316",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "Build comprehensive real estate analysis system with automated screening, Excel export, messaging integration, and daily monitoring for French property market opportunities",
+      "goal": "Create automated system to identify high-potential French real estate investments",
+      "tasks": [
+        {
+          "id": "T1",
+          "text": "Research and document real estate site APIs, scraping feasibility, and legal compliance requirements",
+          "status": "completed",
+          "assignedAgent": "Sycopa",
+          "subagentSessionId": "agent:main:subagent:fe79d738-12e5-4971-938a-67bf04e02b89",
+          "done": false
+        },
+        {
+          "id": "T2",
+          "text": "Design investment scoring algorithm with rental yield calculation, market analysis, and location assessment",
+          "status": "pending",
+          "done": false
+        },
+        {
+          "id": "T3",
+          "text": "Build property data collection system with error handling, rate limiting, and data validation",
+          "status": "pending"
+        },
+        {
+          "id": "T4",
+          "text": "Create Excel export functionality with all required columns and formatting",
+          "status": "pending"
+        },
+        {
+          "id": "T5",
+          "text": "Implement Telegram messaging integration for high-priority property alerts",
+          "status": "pending"
+        },
+        {
+          "id": "T6",
+          "text": "Set up automated daily analysis cron job with error monitoring and reporting",
+          "status": "pending"
+        }
+      ],
+      "position": {
+        "x": -12,
+        "z": 18
+      },
+      "source": "telegram",
+      "created": "2026-03-16T17:02:51.588Z",
+      "updated": "2026-03-18T10:14:35.879Z"
+    },
+    {
+      "id": "mission_haoak8ub2af",
+      "name": "Complete Tauri Transcriber",
+      "icon": "🎙️",
+      "status": "completed",
+      "color": "#14b8a6",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "Migrate all advanced features from web version to Tauri native app: Parakeet V3 ASR, Silero VAD, real-time transcription, translation engines, TTS, global hotkeys, export/import, and professional UI",
+      "goal": "Build full-featured native speech-to-text app with all advanced features",
+      "tasks": [
+        {
+          "id": "T1",
+          "text": "Create core types and interfaces (TypeScript definitions)",
+          "status": "completed",
+          "assignedAgent": "TypeScript Foundation Sub-agent",
+          "subtasks": [
+            {
+              "id": "T1.1",
+              "text": "Define TranscriptItem, AudioDevice, Settings interfaces",
+              "status": "pending"
+            },
+            {
+              "id": "T1.2",
+              "text": "Create audio engine types",
+              "status": "pending"
+            },
+            {
+              "id": "T1.3",
+              "text": "Define translation and TTS types",
+              "status": "pending"
+            }
+          ],
+          "subagentSessionId": "7232b03a-e3cb-4706-8771-dcccc1a9fb03"
+        },
+        {
+          "id": "T2",
+          "text": "Build AudioEngine component with CPAL integration",
+          "status": "completed",
+          "assignedAgent": "AudioEngine Sub-agent",
+          "subtasks": [
+            {
+              "id": "T2.1",
+              "text": "Real-time audio capture with device selection",
+              "status": "pending"
+            },
+            {
+              "id": "T2.2",
+              "text": "Waveform visualization",
+              "status": "pending"
+            },
+            {
+              "id": "T2.3",
+              "text": "Voice activity detection integration",
+              "status": "pending"
+            }
+          ],
+          "subagentSessionId": "54ce0428-ca6b-4618-9092-8fdb248f7713"
+        },
+        {
+          "id": "T3",
+          "text": "Create TranscriptionPanel with professional UI",
+          "status": "completed",
+          "assignedAgent": "TranscriptionPanel Sub-agent",
+          "subtasks": [
+            {
+              "id": "T3.1",
+              "text": "Recording controls and status display",
+              "status": "pending"
+            },
+            {
+              "id": "T3.2",
+              "text": "Transcript history with timestamps",
+              "status": "pending"
+            },
+            {
+              "id": "T3.3",
+              "text": "Live waveform display",
+              "status": "pending"
+            }
+          ],
+          "subagentSessionId": "8c3723cf-5998-4dd5-bdfe-84a2809e77a3"
+        },
+        {
+          "id": "T4",
+          "text": "Build SettingsPanel with all configuration options",
+          "status": "in_progress",
+          "assignedAgent": "Focused Frontend Sub-agent",
+          "subtasks": [
+            {
+              "id": "T4.1",
+              "text": "Audio settings tab",
+              "status": "pending"
+            },
+            {
+              "id": "T4.2",
+              "text": "Models settings tab",
+              "status": "pending"
+            },
+            {
+              "id": "T4.3",
+              "text": "Translation and TTS settings tabs",
+              "status": "pending"
+            },
+            {
+              "id": "T4.4",
+              "text": "Hotkeys configuration",
+              "status": "pending"
+            }
+          ],
+          "subagentSessionId": "45abf4e9-c47f-491d-a47b-ae5df5d56820"
+        },
+        {
+          "id": "T5",
+          "text": "Implement TranslationEngine with multiple providers",
+          "status": "pending",
+          "assignedAgent": null,
+          "subtasks": [
+            {
+              "id": "T5.1",
+              "text": "OpenAI translation integration",
+              "status": "pending"
+            },
+            {
+              "id": "T5.2",
+              "text": "Google/Azure translation support",
+              "status": "pending"
+            },
+            {
+              "id": "T5.3",
+              "text": "Language detection and switching",
+              "status": "pending"
+            }
+          ]
+        },
+        {
+          "id": "T6",
+          "text": "Build TTSEngine with voice synthesis",
+          "status": "pending",
+          "assignedAgent": null,
+          "subtasks": [
+            {
+              "id": "T6.1",
+              "text": "System TTS integration",
+              "status": "pending"
+            },
+            {
+              "id": "T6.2",
+              "text": "Edge/OpenAI/ElevenLabs TTS support",
+              "status": "pending"
+            },
+            {
+              "id": "T6.3",
+              "text": "Voice selection and controls",
+              "status": "pending"
+            }
+          ]
+        },
+        {
+          "id": "T7",
+          "text": "Create ExportManager for data management",
+          "status": "pending",
+          "assignedAgent": null,
+          "subtasks": [
+            {
+              "id": "T7.1",
+              "text": "Export to TXT/JSON/CSV/SRT/Markdown",
+              "status": "pending"
+            },
+            {
+              "id": "T7.2",
+              "text": "Import transcript sessions",
+              "status": "pending"
+            },
+            {
+              "id": "T7.3",
+              "text": "Local storage management",
+              "status": "pending"
+            }
+          ]
+        },
+        {
+          "id": "T8",
+          "text": "Implement HotkeyManager for global shortcuts",
+          "status": "pending",
+          "assignedAgent": null,
+          "subtasks": [
+            {
+              "id": "T8.1",
+              "text": "F1-F4 hotkey registration",
+              "status": "pending"
+            },
+            {
+              "id": "T8.2",
+              "text": "Custom hotkey configuration",
+              "status": "pending"
+            },
+            {
+              "id": "T8.3",
+              "text": "System-wide hotkey handling",
+              "status": "pending"
+            }
+          ]
+        },
+        {
+          "id": "T9",
+          "text": "Rust backend implementation",
+          "status": "blocked",
+          "assignedAgent": "Rust Backend Sub-agent",
+          "subtasks": [
+            {
+              "id": "T9.1",
+              "text": "Audio engine Rust module (CPAL)",
+              "status": "pending"
+            },
+            {
+              "id": "T9.2",
+              "text": "ML models integration (Parakeet V3 ONNX)",
+              "status": "pending"
+            },
+            {
+              "id": "T9.3",
+              "text": "Tauri commands for all features",
+              "status": "pending"
+            }
+          ],
+          "subagentSessionId": "af21a58b-28d0-4fa9-84f7-1efeba5add4d"
+        },
+        {
+          "id": "T10",
+          "text": "Main App integration and final polish",
+          "status": "pending",
+          "assignedAgent": null,
+          "subtasks": [
+            {
+              "id": "T10.1",
+              "text": "Update main App.tsx with new components",
+              "status": "pending"
+            },
+            {
+              "id": "T10.2",
+              "text": "Integrate CSS design system",
+              "status": "pending"
+            },
+            {
+              "id": "T10.3",
+              "text": "Testing and bug fixes",
+              "status": "pending"
+            }
+          ]
+        }
+      ],
+      "position": {
+        "x": 14,
+        "z": 22
+      },
+      "source": "telegram",
+      "created": "2026-03-17T08:47:24.245Z",
+      "updated": "2026-03-17T10:55:15.456Z"
+    },
+    {
+      "id": "mission_y61enkft4tb",
+      "name": "Tauri Translator — Critical UX Gaps",
+      "icon": "🎙️",
+      "status": "completed",
+      "color": "#ec4899",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "Implement dual translation lanes, auto-listen mode, voice gender selection, and complete settings UI to match web app functionality. Each sub-agent handles one independent module with clear interface contracts.",
+      "goal": "Bridge functional gaps between web app and Tauri translator to achieve feature parity",
+      "tasks": [
+        {
+          "id": "T1",
+          "text": "Build Issue Diagnosis — Investigate translate_text not found error, verify command registration, test all existing commands",
+          "status": "completed",
+          "assignedAgent": "Sycopa",
+          "subtasks": [
+            {
+              "id": "T1.1",
+              "text": "Reproduce translate_text not found error",
+              "status": "pending"
+            },
+            {
+              "id": "T1.2",
+              "text": "Verify Tauri command registration in main.rs",
+              "status": "pending"
+            },
+            {
+              "id": "T1.3",
+              "text": "Test all existing commands in built binary",
+              "status": "pending"
+            },
+            {
+              "id": "T1.4",
+              "text": "Document build process and fix compilation issues",
+              "status": "pending"
+            }
+          ],
+          "subagentSessionId": "agent:main:subagent:3f9485b4-6271-4641-b4f9-c4b5634cb2d1"
+        },
+        {
+          "id": "T2",
+          "text": "Dual Config State Management — Extend AppState for PTT + Listen lane configs with persistence",
+          "status": "completed",
+          "assignedAgent": "Sycopa",
+          "subtasks": [
+            {
+              "id": "T2.1",
+              "text": "Design DualConfig interface contract",
+              "status": "pending"
+            },
+            {
+              "id": "T2.2",
+              "text": "Extend Rust AppState for dual lane support",
+              "status": "pending"
+            },
+            {
+              "id": "T2.3",
+              "text": "Add config persistence to local storage",
+              "status": "pending"
+            },
+            {
+              "id": "T2.4",
+              "text": "Create typed TypeScript interfaces",
+              "status": "pending"
+            }
+          ],
+          "subagentSessionId": "agent:main:subagent:19e2c147-90a5-4eec-b0c5-913f26f55edf"
+        },
+        {
+          "id": "T3",
+          "text": "Voice Gender Selection System — Male/female voice selection per translation lane with mapping logic",
+          "status": "completed",
+          "assignedAgent": "Sycopa",
+          "subtasks": [
+            {
+              "id": "T3.1",
+              "text": "Add gender selection to settings components",
+              "status": "pending"
+            },
+            {
+              "id": "T3.2",
+              "text": "Implement voice mapping logic per language/gender",
+              "status": "pending"
+            },
+            {
+              "id": "T3.3",
+              "text": "Update TTS commands for gender parameter",
+              "status": "pending"
+            },
+            {
+              "id": "T3.4",
+              "text": "Add UI controls for per-lane gender selection",
+              "status": "pending"
+            }
+          ],
+          "subagentSessionId": "agent:main:subagent:2d4a4b18-b31e-4cc9-bd19-48a0106c6b21"
+        },
+        {
+          "id": "T4",
+          "text": "Auto-Listen Audio Engine — Continuous monitoring mode with voice activity detection",
+          "status": "completed",
+          "assignedAgent": "Sycopa",
+          "subtasks": [
+            {
+              "id": "T4.1",
+              "text": "Extend audio engine for continuous monitoring",
+              "status": "pending"
+            },
+            {
+              "id": "T4.2",
+              "text": "Add voice activity detection for auto-listen",
+              "status": "pending"
+            },
+            {
+              "id": "T4.3",
+              "text": "Implement listen mode start/stop controls",
+              "status": "pending"
+            },
+            {
+              "id": "T4.4",
+              "text": "Add audio level monitoring for listen lane",
+              "status": "pending"
+            }
+          ],
+          "subagentSessionId": "agent:main:subagent:c40f961c-9646-4d79-9860-9a85ccbcd8a3"
+        },
+        {
+          "id": "T5",
+          "text": "Settings UI Overhaul — Complete settings panel with API keys, voice selection, model choice",
+          "status": "completed",
+          "assignedAgent": "Sycopa",
+          "subtasks": [
+            {
+              "id": "T5.1",
+              "text": "ElevenLabs API key input and validation",
+              "status": "pending"
+            },
+            {
+              "id": "T5.2",
+              "text": "Voice browsing and selection interface",
+              "status": "pending"
+            },
+            {
+              "id": "T5.3",
+              "text": "Translation model selection dropdown",
+              "status": "pending"
+            },
+            {
+              "id": "T5.4",
+              "text": "Settings persistence integration",
+              "status": "pending"
+            }
+          ],
+          "subagentSessionId": "agent:main:subagent:778a3059-36a8-4349-80f3-f7fd13c908c5"
+        },
+        {
+          "id": "T6",
+          "text": "Voice Cloning Interface — ElevenLabs instant voice cloning with recording workflow",
+          "status": "completed",
+          "assignedAgent": "Sycopa",
+          "subtasks": [
+            {
+              "id": "T6.1",
+              "text": "ElevenLabs voice cloning component",
+              "status": "pending"
+            },
+            {
+              "id": "T6.2",
+              "text": "Audio recording for voice samples",
+              "status": "pending"
+            },
+            {
+              "id": "T6.3",
+              "text": "Clone creation workflow integration",
+              "status": "pending"
+            },
+            {
+              "id": "T6.4",
+              "text": "Voice preview and testing functionality",
+              "status": "pending"
+            }
+          ],
+          "subagentSessionId": "agent:main:subagent:e62beeba-62d4-424d-9336-d7e53a729e76"
+        }
+      ],
+      "position": {
+        "x": -14,
+        "z": 22
+      },
+      "source": "telegram",
+      "created": "2026-03-17T16:10:21.036Z",
+      "updated": "2026-03-17T17:06:10.530Z"
+    },
+    {
+      "id": "mission_a73x9h9y0a8",
+      "name": "SpawnKit Translator Build Fix",
+      "icon": "🔧",
+      "status": "archived",
+      "color": "#84cc16",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "Systematic resolution of architectural mismatch between codebase imports and available dependencies. Includes mass Lucide React import fixes and GitHub Actions workflow updates.",
+      "goal": "Fix all TypeScript compilation errors and Ubuntu dependency conflicts to achieve successful Tauri app builds across all platforms",
+      "tasks": [
+        {
+          "id": "T1",
+          "text": "Audit and catalog all non-existent Lucide React imports across codebase",
+          "status": "completed",
+          "assignedAgent": "Sycopa",
+          "subagentSessionId": "agent:main:subagent:08c71d99-c21d-4816-a342-338bd74af462",
+          "done": true
+        },
+        {
+          "id": "T2",
+          "text": "Create import replacement mapping for 100+ missing Lucide React components",
+          "status": "completed",
+          "assignedAgent": "Sycopa",
+          "done": true
+        },
+        {
+          "id": "T3",
+          "text": "Update GitHub Actions workflow to resolve Ubuntu libappindicator dependency conflicts",
+          "status": "completed",
+          "assignedAgent": "Sycopa",
+          "done": true
+        },
+        {
+          "id": "T4",
+          "text": "Apply mass import replacements across all TypeScript files",
+          "status": "completed",
+          "assignedAgent": "Sycopa",
+          "done": true
+        },
+        {
+          "id": "T5",
+          "text": "Test compilation locally and verify build success on all platforms",
+          "status": "pending",
+          "done": true
+        },
+        {
+          "id": "T6",
+          "text": "Create clean release tag and deploy successful Tauri app",
+          "status": "pending",
+          "done": true
+        }
+      ],
+      "position": {
+        "x": 10,
+        "z": 24
+      },
+      "source": "telegram",
+      "created": "2026-03-17T21:35:57.642Z",
+      "updated": "2026-03-17T21:46:35.436Z"
+    },
+    {
+      "id": "mission_vxk6efy0tn",
+      "name": "Test: /mission wiring",
+      "icon": "🔮",
+      "status": "archived",
+      "color": "#a855f7",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "Verify Telegram /mission creates a 3D house",
+      "tasks": [
+        {
+          "id": "t1",
+          "text": "Check route exists",
+          "status": "done"
+        },
+        {
+          "id": "t2",
+          "text": "Verify 3D house spawns",
+          "status": "pending"
+        }
+      ],
+      "position": {
+        "x": 12,
+        "z": 18
+      },
+      "source": "telegram",
+      "created": "2026-03-11T20:19:10.657Z",
+      "updated": "2026-03-11T20:19:10.658Z"
+    },
+    {
+      "id": "mission_8n2038gcw5f",
+      "name": "3D World UX — Panels Upgrade",
+      "icon": "🏛️",
+      "status": "archived",
+      "color": "#f97316",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "Fix 3 UX problems in the medieval world panels: Agent Library lacks skill marketplace content, Brainstorm Tavern does not show full content on click, close button broken on first open.",
+      "tasks": [
+        {
+          "id": "t1",
+          "text": "Agent Library: show installed skills list + ClaWHub marketplace link",
+          "status": "done",
+          "done": true
+        },
+        {
+          "id": "t2",
+          "text": "Brainstorm Tavern: expand card on click to show full question + reply",
+          "status": "done",
+          "done": true
+        },
+        {
+          "id": "t3",
+          "text": "Close button: wire via addEventListener + expose closeBuildingPanel globally before DOM load",
+          "status": "done",
+          "done": true
+        },
+        {
+          "id": "t4",
+          "text": "Deploy + cache bust v17",
+          "status": "done",
+          "done": true
+        }
+      ],
+      "position": {
+        "x": 12,
+        "z": 18
+      },
+      "source": "telegram",
+      "created": "2026-03-11T20:43:02.430Z",
+      "updated": "2026-03-11T20:43:02.430Z"
+    },
+    {
+      "id": "mission_9at8fnt7r6q",
+      "name": "CLI-Anything Integration",
+      "icon": "⚙️",
+      "status": "archived",
+      "color": "#14b8a6",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "Integrate CLI-Anything concepts into SpawnKit: auto-generate agent-native CLIs for tools, expose structured JSON outputs, add cli-anything skill to marketplace, enable agents to control software via CLI harness.",
+      "tasks": [
+        {
+          "id": "t1",
+          "text": "Analyze CLI-Anything harness methodology and extract what applies to SpawnKit agents",
+          "status": "pending"
+        },
+        {
+          "id": "t2",
+          "text": "Build cli-anything SpawnKit skill (SKILL.md) that lets SpawnKit agents invoke CLI-Anything workflow on any repo",
+          "status": "pending"
+        },
+        {
+          "id": "t3",
+          "text": "Add cli-anything skill to SpawnKit skill marketplace (skills/ dir + manifest)",
+          "status": "pending"
+        },
+        {
+          "id": "t4",
+          "text": "Test the skill end-to-end and commit to spawnkit repo",
+          "status": "pending"
+        }
+      ],
+      "position": {
+        "x": 12,
+        "z": 18
+      },
+      "source": "telegram",
+      "created": "2026-03-12T06:24:53.319Z",
+      "updated": "2026-03-12T06:24:53.319Z"
+    },
+    {
+      "id": "mission_0o1donmztggn",
+      "name": "Arena Battle — HKUDS Skills",
+      "icon": "🏟️",
+      "status": "archived",
+      "color": "#ec4899",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "Build 3 challenger skills (LightRAG, RAG-Anything, DeepCode-loop) then battle them against existing SpawnKit skills. Winners get shipped, losers get improvement tickets.",
+      "tasks": [
+        {
+          "id": "t1",
+          "text": "Build LightRAG skill — challenger vs deep-research",
+          "status": "in-progress"
+        },
+        {
+          "id": "t2",
+          "text": "Build RAG-Anything skill — challenger vs due-diligence",
+          "status": "in-progress"
+        },
+        {
+          "id": "t3",
+          "text": "Build DeepCode user-in-loop skill — challenger vs large-build",
+          "status": "in-progress"
+        },
+        {
+          "id": "t4",
+          "text": "Run Arena battle #1: LightRAG vs deep-research",
+          "status": "pending"
+        },
+        {
+          "id": "t5",
+          "text": "Run Arena battle #2: RAG-Anything vs due-diligence",
+          "status": "pending"
+        },
+        {
+          "id": "t6",
+          "text": "Run Arena battle #3: DeepCode-loop vs large-build",
+          "status": "pending"
+        },
+        {
+          "id": "t7",
+          "text": "Ship winners, create improvement tickets for losers",
+          "status": "pending"
+        }
+      ],
+      "position": {
+        "x": -12,
+        "z": 18
+      },
+      "source": "telegram",
+      "created": "2026-03-12T06:53:05.358Z",
+      "updated": "2026-03-12T06:53:05.358Z"
+    },
+    {
+      "id": "mission_mmnp2kytub0m5",
+      "name": "Test Carlo",
+      "icon": "🌐",
+      "status": "archived",
+      "color": "#84cc16",
+      "agents": [],
+      "description": "Envoie un messate telegram a Georges L",
+      "tasks": [],
+      "position": {
+        "x": 14,
+        "z": 22
+      },
+      "created": "2026-03-12T16:40:54.437Z",
+      "updated": "2026-03-12T16:40:54.437Z"
+    },
+    {
+      "id": "mission_3k2x70gzx8i",
+      "name": "Test Telegram Topics v3",
+      "icon": "🎯",
+      "status": "archived",
+      "color": "#f59e0b",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "Testing the updated API with topic creation",
+      "goal": "Testing the updated API with topic creation",
+      "tasks": [],
+      "position": {
+        "x": -10,
+        "z": 24
+      },
+      "source": "telegram",
+      "created": "2026-03-19T14:23:15.112Z",
+      "updated": "2026-03-19T16:11:24.257Z",
+      "create_telegram_topic": true,
+      "metadata": {}
+    },
+    {
+      "id": "mission_im0fphx7c5",
+      "name": "Complete Topics System Test",
+      "icon": "✅",
+      "status": "archived",
+      "color": "#0ea5e9",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "Final test of the complete Telegram topics integration",
+      "goal": "Final test of the complete Telegram topics integration",
+      "tasks": [
+        {
+          "id": "T1",
+          "text": "Test forum setup detection",
+          "status": "pending"
+        },
+        {
+          "id": "T2",
+          "text": "Send setup instructions",
+          "status": "pending"
+        }
+      ],
+      "position": {
+        "x": 16,
+        "z": 20
+      },
+      "source": "telegram",
+      "created": "2026-03-19T14:24:53.406Z",
+      "updated": "2026-03-19T14:24:58.358Z",
+      "create_telegram_topic": true,
+      "metadata": {}
+    },
+    {
+      "id": "mission_mtwjsr94i8g",
+      "name": "Complete System Test",
+      "icon": "🚀",
+      "status": "archived",
+      "color": "#a855f7",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "Testing automatic topic creation for Telegram missions",
+      "goal": "Testing automatic topic creation for Telegram missions",
+      "tasks": [],
+      "position": {
+        "x": -16,
+        "z": 20
+      },
+      "source": "telegram",
+      "created": "2026-03-19T14:26:49.389Z",
+      "updated": "2026-03-19T14:26:49.389Z",
+      "create_telegram_topic": true,
+      "metadata": {}
+    },
+    {
+      "id": "mission_7cqiur3lzxp",
+      "name": "SpawnKit Topic Optimization",
+      "icon": "🎯",
+      "status": "archived",
+      "color": "#f97316",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "Test and improve how sub-agent notifications route to dedicated mission topics vs current active topic",
+      "goal": "Optimize notification routing for mission workflows",
+      "tasks": [
+        {
+          "id": "T1",
+          "text": "Create dedicated mission topic mechanism",
+          "status": "pending"
+        },
+        {
+          "id": "T2",
+          "text": "Spawn 3D mission house via API",
+          "status": "pending"
+        },
+        {
+          "id": "T3",
+          "text": "Route sub-agent notifications to mission topic",
+          "status": "pending"
+        },
+        {
+          "id": "T4",
+          "text": "Verify end-to-end topic isolation",
+          "status": "pending"
+        }
+      ],
+      "position": {
+        "x": 12,
+        "z": 26
+      },
+      "source": "telegram",
+      "created": "2026-03-19T15:08:33.889Z",
+      "updated": "2026-03-19T15:08:33.889Z",
+      "create_telegram_topic": true,
+      "metadata": {}
+    },
+    {
+      "id": "mission_y4t125ie6am",
+      "name": "Topic Integration Test",
+      "icon": "🚀",
+      "status": "archived",
+      "color": "#14b8a6",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "Test mission creation → topic creation → sub-agent routing → completion in isolated thread",
+      "goal": "Verify complete mission workflow with dedicated topics",
+      "tasks": [
+        {
+          "id": "T1",
+          "text": "Create mission with dedicated topic",
+          "status": "completed"
+        },
+        {
+          "id": "T2",
+          "text": "Spawn sub-agent in new topic",
+          "status": "pending"
+        },
+        {
+          "id": "T3",
+          "text": "Verify routing isolation",
+          "status": "pending"
+        },
+        {
+          "id": "T4",
+          "text": "Complete mission workflow",
+          "status": "pending"
+        }
+      ],
+      "position": {
+        "x": -12,
+        "z": 26
+      },
+      "source": "telegram",
+      "created": "2026-03-19T15:11:19.971Z",
+      "updated": "2026-03-19T15:11:20.185Z",
+      "create_telegram_topic": true,
+      "metadata": {
+        "topic_thread_id": 79,
+        "topic_name": "🎯 Mission: Topic Integration Test",
+        "topic_group_id": -1003753447849
+      }
+    },
+    {
+      "id": "mission_tycsi0ywkbg",
+      "name": "Implement Proper Mission UX Pattern",
+      "icon": "🎯",
+      "status": "approved",
+      "color": "#ec4899",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "Fix 4 critical UX gaps: approval flow, spawn location, progress monitoring, status visualization. Make it SpawnKit-ready.",
+      "goal": "Build polished mission system with approval flow, progress monitoring, and clean UX",
+      "tasks": [
+        {
+          "id": "T1",
+          "text": "📝 Mission Approval Flow - inline buttons + callback handling",
+          "status": "pending"
+        },
+        {
+          "id": "T2",
+          "text": "📝 Clean Mission Spawn - topic isolation + context separation",
+          "status": "pending"
+        },
+        {
+          "id": "T3",
+          "text": "📝 Progress Monitoring - sub-agent watcher + real-time updates",
+          "status": "pending"
+        },
+        {
+          "id": "T4",
+          "text": "📝 Status Visualization - emoji states + live task updates",
+          "status": "complete",
+          "assignedAgent": "Sycopa",
+          "subtasks": [
+            {
+              "id": "T4.1",
+              "text": "Enhanced emoji progression system",
+              "status": "complete"
+            },
+            {
+              "id": "T4.2",
+              "text": "Real-time progress bars",
+              "status": "complete"
+            },
+            {
+              "id": "T4.3",
+              "text": "Visual task dependencies",
+              "status": "complete"
+            },
+            {
+              "id": "T4.4",
+              "text": "Time tracking integration",
+              "status": "complete"
+            },
+            {
+              "id": "T4.5",
+              "text": "Status summary formatting",
+              "status": "complete"
+            }
+          ]
+        },
+        {
+          "id": "T5",
+          "text": "📝 SpawnKit Integration - documentation + reusable components",
+          "status": "pending"
+        }
+      ],
+      "position": {
+        "x": 16,
+        "z": 26
+      },
+      "source": "telegram",
+      "created": "2026-03-19T15:59:48.882Z",
+      "updated": "2026-03-19T16:23:09.712Z",
+      "create_telegram_topic": false,
+      "metadata": {
+        "approvedBy": "YI",
+        "approvedAt": "2026-03-19T16:01:00Z"
+      }
+    },
+    {
+      "id": "mission_n3v6tssm57m",
+      "name": "Swiss Banks Accepting Third-Party Crypto Payments",
+      "icon": "🏦",
+      "status": "archived",
+      "color": "#84cc16",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "Research traditional and crypto-native Swiss banks, their regulatory compliance, and current policies on third-party crypto payment acceptance",
+      "goal": "Comprehensive survey of Swiss banks that accept third-party cryptocurrency payments",
+      "tasks": [
+        {
+          "id": "T1",
+          "text": "Research Swiss crypto banking regulatory framework (FINMA guidelines)",
+          "status": "pending"
+        },
+        {
+          "id": "T2",
+          "text": "Identify traditional Swiss banks with crypto services",
+          "status": "pending"
+        },
+        {
+          "id": "T3",
+          "text": "Research crypto-native Swiss banks and their third-party policies",
+          "status": "pending"
+        },
+        {
+          "id": "T4",
+          "text": "Verify current third-party payment acceptance policies",
+          "status": "pending"
+        },
+        {
+          "id": "T5",
+          "text": "Compile comprehensive report with contact details and requirements",
+          "status": "pending"
+        }
+      ],
+      "position": {
+        "x": -10,
+        "z": 24
+      },
+      "source": "telegram",
+      "created": "2026-03-19T17:29:08.665Z",
+      "updated": "2026-03-19T17:29:08.665Z",
+      "create_telegram_topic": false,
+      "metadata": {}
+    },
+    {
+      "id": "mission_zbheiwlsc4g",
+      "name": "Port Mission UX Pattern to SpawnKit",
+      "icon": "🚀",
+      "status": "archived",
+      "color": "#06b6d4",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "Direct implementation: port approval flow, topic isolation, mission-aware routing, and decommission system from Sycopa workspace to SpawnKit production",
+      "goal": "Integrate complete mission UX system into SpawnKit main repository",
+      "tasks": [
+        {
+          "id": "T1",
+          "text": "Analyze SpawnKit repository structure and integration points",
+          "status": "pending"
+        },
+        {
+          "id": "T2",
+          "text": "Port mission approval system to SpawnKit codebase",
+          "status": "pending"
+        },
+        {
+          "id": "T3",
+          "text": "Implement topic creation and routing in SpawnKit context",
+          "status": "pending"
+        },
+        {
+          "id": "T4",
+          "text": "Add decommission system to SpawnKit",
+          "status": "pending"
+        },
+        {
+          "id": "T5",
+          "text": "Update SpawnKit documentation and test end-to-end workflow",
+          "status": "pending"
+        }
+      ],
+      "position": {
+        "x": -16,
+        "z": 26
+      },
+      "source": "telegram",
+      "created": "2026-03-19T17:47:35.757Z",
+      "updated": "2026-03-19T17:47:35.757Z",
+      "create_telegram_topic": false,
+      "metadata": {}
+    },
+    {
+      "id": "mission_7zdo8bgjv8j",
+      "name": "Live Production Test F012",
+      "icon": "🏗️",
+      "status": "archived",
+      "color": "#ef4444",
+      "agents": [
+        "ApoMac",
+        "ProductionTester"
+      ],
+      "description": "Testing real-time mission updates on production",
+      "goal": "Testing real-time mission updates on production",
+      "tasks": [],
+      "position": {
+        "x": -10,
+        "z": 24
+      },
+      "source": "telegram",
+      "created": "2026-03-19T21:07:25.450Z",
+      "updated": "2026-03-19T21:10:58.224Z",
+      "create_telegram_topic": false,
+      "metadata": {}
+    },
+    {
+      "id": "mission_14wcvv1k1up",
+      "name": "SpawnKit Translator Stabilization",
+      "icon": "🎭",
+      "status": "archived",
+      "color": "#6366f1",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "Systematic audit and stabilization of dual-architecture translation service (Rust CLI + Tauri native app). Focus on build stability, feature parity, and desktop-specific enhancements.",
+      "goal": "Ensure Tauri app builds successfully and achieves functional parity with WebApp plus desktop features",
+      "tasks": [
+        {
+          "id": "T1",
+          "text": "Audit current build status (Rust CLI + Tauri app)",
+          "status": "✅",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T2",
+          "text": "Fix compilation errors and dependency issues",
+          "status": "✅",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T3",
+          "text": "Verify Tauri app core functionality (audio capture, translation)",
+          "status": "✅",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T4",
+          "text": "Compare Tauri app vs WebApp feature matrix",
+          "status": "✅",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T5",
+          "text": "Implement missing features for parity",
+          "status": "✅",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T6",
+          "text": "Add local desktop features (hotkeys, system tray, native audio)",
+          "status": "✅",
+          "assignedAgent": "Sub-agent"
+        },
+        {
+          "id": "T7",
+          "text": "Test cross-platform compatibility",
+          "status": "✅",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T8",
+          "text": "Performance optimization and error handling",
+          "status": "✅",
+          "assignedAgent": "Sub-agent"
+        }
+      ],
+      "position": {
+        "x": -12,
+        "z": 18
+      },
+      "source": "telegram",
+      "created": "2026-03-20T12:22:59.411Z",
+      "updated": "2026-03-20T15:46:22.804Z",
+      "create_telegram_topic": false,
+      "metadata": {}
+    },
+    {
+      "id": "mission_ao4izhj1r08",
+      "name": "Griffin CI/CD & Clean Architecture",
+      "icon": "🦅",
+      "status": "archived",
+      "color": "#10b981",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "Convert Bastion PackageReferences to ProjectReferences, fix CI/CD, refactor remaining 17 services to Clean Architecture",
+      "goal": "Unblock CI/CD pipeline and complete Clean Architecture refactor for all 24 microservices",
+      "tasks": [
+        {
+          "id": "T1",
+          "text": "Create root nuget.config with GitLab source as fallback",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T2",
+          "text": "Convert all Bastion PackageReferences to ProjectReferences",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T3",
+          "text": "Fix Griffin.sln to include all common/ projects",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T4",
+          "text": "Validate local dotnet build passes",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T5",
+          "text": "Push and verify CI/CD pipeline passes",
+          "status": "in-progress",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T6",
+          "text": "Refactor Tier 1: onboard, recipients, fee-rule, fee-structure, webhooks",
+          "status": "pending",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T7",
+          "text": "Refactor Tier 2: reports, sign-up, bankday, event-logger, monthly-fee",
+          "status": "pending",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T8",
+          "text": "Refactor Tier 3: bee, deposit-notification, health, live-support-chat, net-worth-calculator, pdf, promocodes",
+          "status": "pending",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T9",
+          "text": "Expand CI matrix to cover all services",
+          "status": "pending",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T10",
+          "text": "Docker Compose validation for full stack",
+          "status": "pending",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T11",
+          "text": "Integration test expansion for new services",
+          "status": "pending",
+          "assignedAgent": "Sycopa"
+        }
+      ],
+      "position": {
+        "x": 14,
+        "z": 22
+      },
+      "source": "telegram",
+      "created": "2026-03-20T14:40:01.432Z",
+      "updated": "2026-03-20T14:43:49.737Z",
+      "create_telegram_topic": false,
+      "metadata": {}
+    },
+    {
+      "id": "mission_9wmp7q8rup",
+      "name": "SpawnKit Repository Analysis & Feature Porting",
+      "icon": "🔍",
+      "status": "archived",
+      "color": "#f43f5e",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "Analyze the SpawnKit GitHub repository to understand current state vs target state (F004 vs F014), identify where breaking changes occurred, and design a safe feature porting pipeline with comprehensive testing and documentation.",
+      "goal": "Complete inventory of SpawnKit repo state, identify missing F005-F014 features, and create systematic porting strategy with testing checkpoints",
+      "tasks": [
+        {
+          "id": "T1",
+          "text": "Repository Inventory - Analyze current state, branches, commit history, and version tracking",
+          "status": "completed",
+          "assignedAgent": "Sycopa",
+          "subtasks": [
+            {
+              "id": "T1.1",
+              "text": "Clone and analyze SpawnKit repository structure",
+              "status": "pending"
+            },
+            {
+              "id": "T1.2",
+              "text": "Map version history: v1.70.4-F004, v1.70.4, subsequent commits",
+              "status": "pending"
+            },
+            {
+              "id": "T1.3",
+              "text": "Identify all branches and their purposes",
+              "status": "pending"
+            },
+            {
+              "id": "T1.4",
+              "text": "Document current repository state and architecture",
+              "status": "pending"
+            }
+          ],
+          "subagentSessionId": "agent:main:subagent:8148bb01-de01-4854-9249-31a424f5564d"
+        },
+        {
+          "id": "T2",
+          "text": "Feature Gap Analysis - Identify missing F005-F014 features and locate breaking changes",
+          "status": "completed",
+          "assignedAgent": "Sycopa",
+          "subtasks": [
+            {
+              "id": "T2.1",
+              "text": "Extract and catalog features from F004 baseline",
+              "status": "pending"
+            },
+            {
+              "id": "T2.2",
+              "text": "Identify what F005-F014 features should contain",
+              "status": "pending"
+            },
+            {
+              "id": "T2.3",
+              "text": "Locate commits that introduced breaking changes",
+              "status": "pending"
+            },
+            {
+              "id": "T2.4",
+              "text": "Create feature matrix: what we have vs what we need",
+              "status": "pending"
+            }
+          ],
+          "subagentSessionId": "agent:main:subagent:80d128f0-675d-4ac4-a641-3e78df3dc238"
+        },
+        {
+          "id": "T3",
+          "text": "Systematic Porting Strategy - Design safe migration path with testing checkpoints",
+          "status": "completed",
+          "assignedAgent": "Sycopa",
+          "subtasks": [
+            {
+              "id": "T3.1",
+              "text": "Design incremental feature porting methodology",
+              "status": "pending"
+            },
+            {
+              "id": "T3.2",
+              "text": "Create testing validation pipeline for each feature",
+              "status": "pending"
+            },
+            {
+              "id": "T3.3",
+              "text": "Establish rollback procedures for failed migrations",
+              "status": "pending"
+            },
+            {
+              "id": "T3.4",
+              "text": "Document feature integration process and checkpoints",
+              "status": "pending"
+            }
+          ],
+          "subagentSessionId": "agent:main:subagent:8a2ff914-d5ec-429a-8eac-e92ab74ed875"
+        },
+        {
+          "id": "T4",
+          "text": "Implementation Pipeline - Execute systematic feature porting with comprehensive logging",
+          "status": "in_progress",
+          "assignedAgent": "Sycopa",
+          "subtasks": [
+            {
+              "id": "T4.1",
+              "text": "Setup testing environment and validation tools",
+              "status": "completed"
+            },
+            {
+              "id": "T4.2",
+              "text": "F009 Shared Memory ported and validated",
+              "status": "completed"
+            },
+            {
+              "id": "T4.3",
+              "text": "Document and test each feature integration",
+              "status": "in_progress"
+            },
+            {
+              "id": "T4.4",
+              "text": "Create final F014-equivalent stable branch",
+              "status": "pending"
+            }
+          ]
+        }
+      ],
+      "position": {
+        "x": -14,
+        "z": 22
+      },
+      "source": "telegram",
+      "created": "2026-03-20T19:08:15.428Z",
+      "updated": "2026-03-20T21:29:31.330Z",
+      "create_telegram_topic": false,
+      "metadata": {}
+    },
+    {
+      "id": "mission_nopfqtmtwy",
+      "name": "SpawnKit Documentation Overhaul",
+      "icon": "📚",
+      "status": "completed",
+      "color": "#f59e0b",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "Complete documentation overhaul: root README, ARCHITECTURE.md, API.md, per-directory READMEs, theme docs, and automated Sonnet cron for doc freshness after commits.",
+      "goal": "Make SpawnKit fully self-documenting — every folder, every module, clear dependency trees, so any human or agent can understand the architecture instantly",
+      "tasks": [
+        {
+          "id": "T1",
+          "text": "Root README.md overhaul — full arch tree, quickstart, contribution guide",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T2",
+          "text": "docs/ARCHITECTURE.md — upward/downward dependency graph, data flow, module map",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T3",
+          "text": "docs/API.md — all 20 route endpoints documented",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T4",
+          "text": "Server core READMEs — routes/, lib/, auth/, shared/, plugins/, data/, dashboard/",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T5",
+          "text": "Theme READMEs — executive, medieval, medieval-v2",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T6",
+          "text": "Peripheral READMEs — test/, scripts/, arena/, landing/, skills/, blueprints/",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T7",
+          "text": "Sonnet cron — git-diff-aware doc freshness checker",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        }
+      ],
+      "position": {
+        "x": -12,
+        "z": 18
+      },
+      "source": "telegram",
+      "created": "2026-03-21T10:37:09.138Z",
+      "updated": "2026-03-21T10:46:06.000Z"
+    },
+    {
+      "id": "mission_biyg7shlhg6",
+      "name": "Theme Pluggability — Phase 1",
+      "icon": "🔌",
+      "status": "completed",
+      "color": "#0ea5e9",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "Phase 1 of ApoMac PRD: theme manifests, spawnkit-sdk.js, migrate Executive + Medieval, refactor theme-auth, centralize demo data.",
+      "goal": "Unified SDK replacing duplicated data-bridge.js + OcStore dual system. Score 4/10 → 8/10.",
+      "tasks": [
+        {
+          "id": "T1",
+          "text": "Create theme.json manifest schema + add to both themes",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T2",
+          "text": "Unify data-bridge.js → server/lib/spawnkit-sdk.js (unified data layer)",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T3",
+          "text": "Migrate Executive from OcStore + data-bridge → spawnkit-sdk.js",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T4",
+          "text": "Migrate Medieval from data-bridge → spawnkit-sdk.js",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T5",
+          "text": "Refactor theme-auth.js to work universally",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T6",
+          "text": "Centralize demo data into server/lib/demo-data.js",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        }
+      ],
+      "position": {
+        "x": 10,
+        "z": 24
+      },
+      "source": "telegram",
+      "created": "2026-03-21T11:58:26.740Z",
+      "updated": "2026-03-21T12:12:06.943Z"
+    },
+    {
+      "id": "mission_nzef3qz0jcm",
+      "name": "Office City Theme — FULL BUILD",
+      "icon": "🏙️",
+      "status": "completed",
+      "color": "#a855f7",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "43 tasks across 7 phases. PRD: docs/PRD-OFFICE-CITY.md. Low-poly urban theme with vehicles, day/night cycle, agents as urban professionals.",
+      "goal": "Build a complete low-poly 3D city theme for SpawnKit with full feature parity to Medieval",
+      "tasks": [
+        {
+          "id": "T1",
+          "text": "Create office-city directory structure + theme.json",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T2",
+          "text": "Build city-game-engine.js — Three.js scene, camera, controls",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T3",
+          "text": "Build city-world.js — street grid, building placement",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T4",
+          "text": "Build city-scene.js — lighting, shadows, basic sky",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T5",
+          "text": "Build city-characters.js — agent avatar loading + idle",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T6",
+          "text": "Build index.html — loads engine + spawnkit-sdk.js",
+          "status": "done",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T7",
+          "text": "Integration test: city loads in browser, no JS errors",
+          "status": "pending",
+          "assignedAgent": "Sycopa"
+        }
+      ],
+      "position": {
+        "x": -10,
+        "z": 24
+      },
+      "source": "telegram",
+      "created": "2026-03-21T16:29:07.653Z",
+      "updated": "2026-03-21T17:01:45.401Z"
+    },
+    {
+      "id": "mission_hswm7cp26bf",
+      "name": "E2E Test Mission",
+      "icon": "🧪",
+      "status": "archived",
+      "color": "#f97316",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "Test mission creation for SpawnKit E2E validation",
+      "goal": "Test mission creation for SpawnKit E2E validation",
+      "tasks": [
+        {
+          "id": "T1",
+          "text": "Verify mission creation works",
+          "status": "pending"
+        }
+      ],
+      "position": {
+        "x": 16,
+        "z": 20
+      },
+      "source": "telegram",
+      "created": "2026-03-23T05:03:22.105Z",
+      "updated": "2026-03-23T05:03:22.105Z"
+    }
+  ],
+  "updatedAt": "2026-03-23T08:35:26.367Z",
+  "userId": "user_2i1r3r"
+}

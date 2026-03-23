@@ -14,13 +14,17 @@
 .memory-overlay,
 .chat-history-overlay,
 .mc-overlay,
-#.theme-picker-overlay-disabled,
+.theme-picker-overlay,
 #settingsOverlay,
 #missionsOverlay,
 #remoteOverlay,
 #orchestrationOverlay,
 #addAgentOverlay,
-#activateAgentModal { display: none !important; }
+#activateAgentModal {
+  display: none !important;
+  opacity: 0;
+  pointer-events: none;
+}
 
 .mailbox-overlay.open,
 .todo-overlay.open,
@@ -37,7 +41,11 @@
 #remoteOverlay.open,
 #orchestrationOverlay.open,
 #addAgentOverlay.open,
-#activateAgentModal.open { display: block !important; }
+#activateAgentModal.open {
+  display: block !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
 
 .mc-overlay.visible { display: flex !important; opacity: 1; }
 
@@ -3052,10 +3060,9 @@
            ═══════════════════════════════════════════════════ */
         .cron-overlay {
             position: fixed; inset: 0; z-index: 200;
-            pointer-events: none; opacity: 0;
             transition: opacity 0.3s var(--ease-smooth);
         }
-        .cron-overlay.open { pointer-events: auto; opacity: 1; }
+        .cron-overlay.open { pointer-events: auto !important; opacity: 1 !important; }
         .cron-overlay.open .cron-backdrop { opacity: 1; }
         .cron-overlay.open .cron-panel { transform: translateX(0); }
         .cron-backdrop {
@@ -3163,7 +3170,7 @@
             pointer-events: none; opacity: 0;
             transition: opacity 0.3s var(--ease-smooth);
         }
-        .memory-overlay.open { pointer-events: auto; opacity: 1; }
+        .memory-overlay.open { pointer-events: auto !important; opacity: 1 !important; }
         .memory-overlay.open .memory-backdrop { opacity: 1; }
         .memory-overlay.open .memory-panel { transform: translateX(0); }
         .memory-backdrop {
@@ -3623,11 +3630,10 @@
         .theme-picker-overlay {
             position: fixed; inset: 0; z-index: 10000;
             background: rgba(0,0,0,0.5); backdrop-filter: blur(8px);
-            display: flex; align-items: center; justify-content: center;
-            opacity: 0; pointer-events: none;
+            align-items: center; justify-content: center;
             transition: opacity 0.3s ease;
         }
-        .theme-picker-overlay.open { opacity: 1; pointer-events: all; }
+        .theme-picker-overlay.open { display: flex !important; opacity: 1 !important; pointer-events: all !important; }
         .theme-picker-panel {
             background: var(--exec-white, #fff); border-radius: 20px;
             padding: 32px; width: 520px; max-width: 92vw;
