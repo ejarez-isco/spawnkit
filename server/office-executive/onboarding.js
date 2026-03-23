@@ -1242,4 +1242,15 @@ window.__skOnboardingV2 = true;
     }
   }
 
+  // Demo mode fallback: no token AND not onboarded — trigger after auth safety timeout (3s + margin)
+  if (localStorage.getItem('spawnkit-onboarded') !== 'true' && !localStorage.getItem('spawnkit-token')) {
+    console.log('[Onboarding] Demo mode detected — scheduling onboarding after auth safety');
+    var demoFallback = function() { setTimeout(init, 500); };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function() { setTimeout(demoFallback, 3500); });
+    } else {
+      setTimeout(demoFallback, 3500);
+    }
+  }
+
 })();

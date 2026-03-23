@@ -80,6 +80,9 @@
       if (document.body && document.body.classList.contains('sk-auth-pending')) {
         console.warn('[Auth Safety] Auth gate stuck — forcing page visible after 3s');
         document.body.classList.remove('sk-auth-pending');
+        // Dispatch skAuthResolved so onboarding/agent-pulse can init in demo mode
+        window.dispatchEvent(new Event('skAuthResolved'));
+        console.log('[Auth Safety] Dispatched skAuthResolved for demo mode');
       }
     }, 3000);
     </script>
@@ -1117,7 +1120,7 @@
 <script src="smart-notifications.js"></script>
     
     <!-- Version footer -->
-    <div id="sk-version" style="position:fixed;bottom:4px;right:8px;font-size:10px;color:rgba(142,142,147,0.5);z-index:99999;font-family:-apple-system,sans-serif;pointer-events:auto;cursor:pointer;" onclick="document.getElementById('themePickerOverlay').classList.add('open')">v1.72.1 · 🎨 Themes</div>
+    <div id="sk-version" style="position:fixed;bottom:4px;right:8px;font-size:10px;color:rgba(142,142,147,0.5);z-index:99999;font-family:-apple-system,sans-serif;pointer-events:auto;cursor:pointer;" onclick="document.getElementById('themePickerOverlay').classList.add('open')">v1.72.2 · 🎨 Themes</div>
     <script src="upgrade-integration.js"></script>
     
 </body>
