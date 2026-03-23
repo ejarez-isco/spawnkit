@@ -143,7 +143,7 @@ module.exports = async function oc_dataRoutes(req, res, ctx) {
     if (req.method === 'POST' && route === '/api/oc/tasks') {
       try {
         const body = await readBody(req);
-        const taskData = JSON.parse(body);
+        const taskData = typeof body === "string" ? JSON.parse(body) : body;
 
         if (!taskData.title) {
           res.writeHead(400);
