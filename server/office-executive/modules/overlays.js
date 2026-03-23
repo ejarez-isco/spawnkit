@@ -752,6 +752,18 @@
             try { crons = window.OcStore.crons.jobs || []; } catch(e) {}
         }
 
+        // 5) Demo mode fallback: show sample crons so the panel is not empty
+        var isDemoMode = window.SK_DEMO_MODE || window.__skDemoMode || (window.SpawnKit && window.SpawnKit.authMode === 'demo');
+        if ((!crons || !Array.isArray(crons) || crons.length === 0) && isDemoMode) {
+            crons = [
+                { id: 'demo-briefing', owner: 'ApoMac', schedule: '30 6 * * *', task: 'Morning Briefing: weather, calendar, priorities', enabled: true, status: 'active', state: { nextRunAtMs: Date.now() + 36000000 } },
+                { id: 'demo-health', owner: 'Sentinel', schedule: '0 */2 * * *', task: 'Fleet health check and anomaly scan', enabled: true, status: 'active', state: { nextRunAtMs: Date.now() + 7200000 } },
+                { id: 'demo-retro', owner: 'ApoMac', schedule: '0 23 * * *', task: 'Daily retrospective and self-improvement', enabled: true, status: 'active', state: { nextRunAtMs: Date.now() + 50400000 } },
+                { id: 'demo-news', owner: 'Echo', schedule: '0 8 * * 1-5', task: 'Tech news digest and trend analysis', enabled: true, status: 'active', state: { nextRunAtMs: Date.now() + 43200000 } }
+            ];
+            console.log('[Overlays] Demo mode: using sample cron data');
+        }
+
         if (!crons || !Array.isArray(crons) || crons.length === 0) {
             var emptyEl = document.createElement('div');
             emptyEl.className = 'cron-empty';

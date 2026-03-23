@@ -7,7 +7,7 @@
 
     var API_URL = window.location.origin;
     var skF = window.skFetch || fetch;
-    var isDemo = window.SK_DEMO_MODE;
+    var isDemo = window.SK_DEMO_MODE || window.__skDemoMode || (window.SpawnKit && window.SpawnKit.authMode === 'demo');
 
     // Default skill list for demo mode
     var DEMO_SKILLS = [
@@ -59,8 +59,8 @@
                 displayCrons(data);
             })
             .catch(function(error) {
-                console.warn('[Panel Fixes] Cron API error:', error);
-                displayCronError();
+                console.warn('[Panel Fixes] Cron API error, falling back to demo crons:', error);
+                displayDemoCrons();
             });
     }
 
