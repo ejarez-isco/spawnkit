@@ -10,13 +10,13 @@ The primary production theme. 2D vanilla JS dashboard.
 - `app.js` — Config, utilities, onboarding flow, live agent behaviors
 - `main.js` — Core logic, panel management, navigation
 - `agents.js` — Agent creation wizard
-- `auth.js` — Client-side auth gate (Bearer token check) with 3-second safety timeout
+- `auth.js` — Client-side auth gate (Bearer token check) with 3-second safety timeout + demo mode fallback
 - `config.js` — Theme configuration
 - `mission-desk.js` — Mission desk UI (create, view, manage missions)
 - `mission-control.js` — CEO Mission Control (chat, tasks, fleet, remote tabs)
 - Uses unified SpawnKit SDK (`../lib/spawnkit-sdk.js`) for all data management (replaced legacy `oc-data-store.js` + `src/data-bridge.js`)
 - `orchestration.js` — Orchestration panel
-- `onboarding.js` — First-time user onboarding flow
+- `onboarding.js` — First-time user onboarding flow with demo mode detection and returning user handling
 - `overlay-manager.js` — Overlay/modal system
 - `smart-notifications.js` — Notification display
 
@@ -48,7 +48,7 @@ The primary production theme. 2D vanilla JS dashboard.
 - `chat.js` — Chat module
 - `missions.js` — Missions module
 - `settings.js` — Settings module
-- `overlays.js` — Overlay system
+- `overlays.js` — Overlay system with demo data fallbacks
 - `marketplace.js` — Skill marketplace module
 - `skills-catalog.js` — Skills catalog
 - `creator-profile.js` — Creator profile
@@ -62,6 +62,10 @@ The primary production theme. 2D vanilla JS dashboard.
 ## Tests
 
 - `tests/api.test.js`, `tests/modules.test.js`, `tests/static.test.js`
+
+## Version
+
+Current: v1.72.2 — Onboarding bug fixes for demo mode and returning users
 
 ## Dependencies
 
