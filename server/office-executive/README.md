@@ -10,7 +10,7 @@ The primary production theme. 2D vanilla JS dashboard.
 - `app.js` — Config, utilities, onboarding flow, live agent behaviors
 - `main.js` — Core logic, panel management, navigation
 - `agents.js` — Agent creation wizard
-- `auth.js` — Client-side auth gate (Bearer token check)
+- `auth.js` — Client-side auth gate (Bearer token check) with 3-second safety timeout
 - `config.js` — Theme configuration
 - `mission-desk.js` — Mission desk UI (create, view, manage missions)
 - `mission-control.js` — CEO Mission Control (chat, tasks, fleet, remote tabs)
