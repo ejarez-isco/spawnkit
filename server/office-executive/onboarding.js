@@ -874,7 +874,7 @@ window.__skOnboardingV2 = true;
     if (skipAllBtn) {
       skipAllBtn.addEventListener('click', function() {
         localStorage.setItem('spawnkit-onboarded', 'true');
-        var overlay = document.getElementById('skOnboardingOverlay');
+        var overlay = document.getElementById('skObOverlay');
         if (overlay) { overlay.style.opacity = '0'; setTimeout(function() { overlay.remove(); }, 300); }
         var sb = document.querySelector('.exec-statusbar'); if (sb) sb.style.display = '';
       });
