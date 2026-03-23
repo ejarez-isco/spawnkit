@@ -12,6 +12,12 @@ window.__skOnboardingV2 = true;
   var params = new URLSearchParams(window.location.search);
   if (params.has('skipOnboarding')) return;
   if (localStorage.getItem('spawnkit-onboarded') === 'true') return;
+  // Returning user who was auto-onboarded by old auth.js — treat as onboarded
+  if (localStorage.getItem("spawnkit-connected-once") === "1" && localStorage.getItem("spawnkit-onboarded") !== "true") {
+    console.log("[Onboarding] Returning user (connected-once=1) — marking onboarded, skipping");
+    localStorage.setItem("spawnkit-onboarded", "true");
+    return;
+  }
 
   // ── CSS ────────────────────────────────────────────────────────────────────
   var css = `
@@ -1211,6 +1217,12 @@ window.__skOnboardingV2 = true;
   function init() {
     // Skip if already onboarded
     if (localStorage.getItem('spawnkit-onboarded') === 'true') return;
+    // Returning user (auth verified token, set connected-once) — auto-mark onboarded
+    if (localStorage.getItem("spawnkit-connected-once") === "1") {
+      localStorage.setItem("spawnkit-onboarded", "true");
+      console.log("[Onboarding] Returning user detected in init() — skipping");
+      return;
+    }
     // Guard: prevent double init (skAuthResolved + fallback both fire)
     if (_initDone) { console.log('[OB-DEBUG] init() already ran, skipping duplicate'); return; }
     _initDone = true;
