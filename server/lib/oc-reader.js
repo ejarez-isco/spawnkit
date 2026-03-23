@@ -190,6 +190,7 @@ function getConfig() {
 }
 
 function getCrons() {
+  console.log("[getCrons] START"); const start = Date.now();
   try {
     const ocPath = ['/usr/local/bin/openclaw', '/opt/homebrew/bin/openclaw', process.env.HOME + '/.local/bin/openclaw']
       .find(p => fs.existsSync(p));
@@ -198,6 +199,7 @@ function getCrons() {
       const parsed = JSON.parse(out);
       return { jobs: Array.isArray(parsed) ? parsed : (parsed.jobs || []) };
     }
+  console.log("[getCrons] END (fallback) took " + (Date.now() - start) + "ms");
   } catch(e) {}
   return { jobs: [] };
 }

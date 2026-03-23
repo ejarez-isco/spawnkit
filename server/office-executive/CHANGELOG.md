@@ -1,3 +1,67 @@
+## v1.73.3 — 2026-03-23 20:00
+### Fixed
+- **MIS-001: Missions panel "Loading missions..." never resolves in demo mode**
+  - Root cause: PanelController overwrites openMissionsPanel without calling renderMissions()
+  - Fix: PanelController now calls window._renderMissions() on open; added 2s timeout fallback
+  - Debug log: [Missions] Demo mode: showing sample missions
+  - Tested: Browser — missions panel shows 1 active + 3 completed demo missions
+
+## v1.73.2 — 2026-03-23 19:55
+### Fixed
+- **DEPLOY: All patches applied to wrong directory**
+  - Root cause: PM2 serves from /mnt/HC_Volume.../spawnkit/server/, not /home/apocyz_runner/spawnkit-server/
+  - Fix: Copied all patched files to correct production directory, restarted PM2
+  - Cache-busted: overlays.js?v=17300, missions.js?v=17300, panel-fixes.js?v=17300
+
+## v1.73.1 — 2026-03-23 19:45
+### Fixed
+- **BUG-015: Add Task fails with "Invalid JSON" error**
+  - Root cause: readBody() returns parsed object, oc-data.js called JSON.parse() again (double parse)
+  - Fix: typeof body === "string" ? JSON.parse(body) : body
+  - Debug log: existing [fetch] logs cover the request path
+  - Tested: curl POST returns 201 with valid task data (auth-gated, localStorage fallback works)
+
+## v1.73.0 — 2026-03-23 19:40
+### Fixed
+- **CRON-001: Cron panel stuck on "Loading cron jobs..." / empty in demo mode**
+  - Root cause 1: panel-fixes.js checked window.SK_DEMO_MODE but auth.js sets window.__skDemoMode
+  - Root cause 2: overlays.js renderCronJobs() had no demo data fallback — showed empty state
+  - Fix 1: panel-fixes.js isDemo checks all 3 flags (SK_DEMO_MODE, __skDemoMode, SpawnKit.authMode)
+  - Fix 2: panel-fixes.js catch block falls back to displayDemoCrons() instead of displayCronError()
+  - Fix 3: overlays.js adds fallback #5 with 4 sample cron jobs before empty state check
+  - Debug log: [Overlays] Demo mode: using sample cron data
+  - Tested: Browser — cron panel shows "Daily morning briefing", "Check fleet health", etc.
+
+- **MIS-001 + BUG-011: Missions panel always shows empty "All Clear" in demo mode**
+  - Root cause: No demo missions fallback — only shows data from live OcStore sessions
+  - Fix: Added demo mode branch with 1 active mission (65% progress) + 3 completed missions
+  - Debug log: [Missions] Demo mode: showing sample missions
+  - Tested: Browser — missions panel populated in demo mode
+
+---
+
+## v1.73.0 — 2026-03-23 19:45
+### Fixed
+- **CRON-001: Cron panel stuck on "Loading cron jobs..." in demo mode**
+  - Root cause: panel-fixes.js checked wrong demo flag; overlays.js had no demo fallback
+  - Fix: Unified demo detection across panel-fixes.js + overlays.js; added 4 sample cron jobs
+  - Tested: Cron panel shows demo scheduled jobs in demo mode
+
+- **BUG-015: Add Task fails with "Invalid JSON" error**
+  - Root cause: readBody() returns parsed object, but oc-data.js called JSON.parse() again
+  - Fix: Smart parse with type check
+  - Tested: API returns 201 with valid task data
+
+- **MIS-001 + BUG-011: Missions panel always shows empty "All Clear" in demo mode**
+  - Root cause: No demo missions fallback — only shows data from live OcStore sessions
+  - Fix: Added demo mode branch with 1 active mission + 3 completed missions
+  - Tested: Missions panel populated in demo mode
+
+### Changed
+- Version bump: v1.72.2 -> v1.73.0
+
+---
+
 # SpawnKit Executive Office — CHANGELOG
 
 ## v1.72.0 — 2026-03-23 15:30
