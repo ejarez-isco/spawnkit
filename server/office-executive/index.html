@@ -75,6 +75,13 @@
         });
       };
     })();
+    // Safety: if auth doesn't resolve in 3s, force-show the page
+    setTimeout(function() {
+      if (document.body && document.body.classList.contains('sk-auth-pending')) {
+        console.warn('[Auth Safety] Auth gate stuck — forcing page visible after 3s');
+        document.body.classList.remove('sk-auth-pending');
+      }
+    }, 3000);
     </script>
 </head>
 <body class="sk-auth-pending">
