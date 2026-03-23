@@ -65,7 +65,7 @@ The primary production theme. 2D vanilla JS dashboard.
 
 ## Version
 
-Current: v1.73.0 — Fixed cron/missions panels stuck on "Loading..." in demo mode; fixed Add Task JSON parsing error
+Current: v1.73.7 — Fixed Add Task replaces demo tasks bug (BUG-016), onboarding beat transition flicker (ONB-003), and multiple overlays opening simultaneously (BUG-007)
 
 ## Dependencies
 
