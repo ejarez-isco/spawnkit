@@ -290,8 +290,8 @@
     briefing: function() { if (window.openDailyBriefPanel) window.openDailyBriefPanel(); },
     profile: function() { if (window.openCreatorProfilePanel) window.openCreatorProfilePanel(); },
     communications: function() {
-      if (typeof window.openMailbox === 'function') { window.openMailbox('messages'); return; }
-      var b = $('mailboxBtn'); if (b) b.click();
+      // v1.77.0: Communications removed
+      console.log('[MissionDesk] Communications panel removed');
     },
     deploy: function() { if (window.DeployWizard) window.DeployWizard.open(); },
     skills: function() {

@@ -180,8 +180,8 @@
   window.closeThemePicker = function() { closePanel("themePicker"); };
 
   // Mission Control
-  window.openMissionControl = function() { openPanel("missionControl"); };
-  window.closeMissionControl = function() { closePanel("missionControl"); };
+  window.openMissionControl = function() { if (window.openActiveMissions) window.openActiveMissions(); };
+  window.closeMissionControl = function() { /* v1.77.0: no-op */ };
 
   // Communications (alias for mailbox)
   window.openCommunicationsPanel = function() { openPanel("mailbox"); };

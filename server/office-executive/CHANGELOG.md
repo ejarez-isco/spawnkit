@@ -1,3 +1,40 @@
+## v1.77.0 — 2026-03-24 14:10 — Deep Cleanup: Dead Code Removal
+### Removed — HTML (348 lines removed, 1185 → 837)
+- `chatOverlay` — legacy CEO Chat overlay (replaced by chat view)
+- `mailboxOverlay` — CEO Communications / Mailbox (Kira: no value)
+- `missionsOverlay` — legacy Missions panel (replaced by Active Missions)
+- `missionControlOverlay` — 3-column Mission Control (replaced by Active Missions)
+- `gridView` — legacy office grid with 7 rooms (display:none since v1.74)
+- `hierarchyView` — legacy org chart (empty, display:none)
+- Status bar stubs (missionsBtn, cronBtn, memoryBtn, etc.)
+
+### Removed — JS Files Stopped Loading (6 scripts, ~180KB)
+- `mc-core.js` — MC overlay initialization (MC removed)
+- `modules/mission-control.js` — MC overlay logic (superseded)
+- `modules/missions.js` — legacy missions panel (superseded by Active Missions)
+- `modules/chat.js` — CEO Communications mailbox (removed feature)
+- `swarm-ui.js` — cosmetic swarm animation (no external refs)
+- `task-queue-manager.js` — task queue display (no external refs)
+
+### Removed — Dead Files from Disk
+- `config.js` (0 bytes, empty)
+- `feature-toolbar.js` (zero references anywhere)
+- `log-stream-ui.js` (self-contained, never loaded)
+- `oc-data-store.js` (replaced by spawnkit-sdk)
+- `usage-metrics-ui.js` (self-contained, never loaded)
+- `mission-control.js` (root-level duplicate of modules/)
+- 6 `.bak`/`.backup` files
+
+### Fixed — Dangling References
+- `mission-desk.js`: boardroom route → brainstorm, communications route → no-op
+- `overlays.js`: CEO click → no longer routes to Mission Control
+- `panel-controller.js`: MC open/close → redirects to Active Missions
+
+### Stats
+- HTML: 1,185 → 837 lines (-29%)
+- JS loaded: 34 → 28 files (-18%)
+- Dead files deleted: 12
+
 ## v1.76.3 — 2026-03-24 14:00 — Mission Task List: Drag-to-Reorder + Sequential Execution
 ### Changed
 - "Today's Tasks" → "Today's Missions" with enhanced UX

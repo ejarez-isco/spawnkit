@@ -38,7 +38,7 @@
     }
 
 
-    /* v1.76.3: Agent bar active state */
+    /* v1.77.0: Agent bar active state */
     .md-agent-icon--active {
       background: var(--exec-blue, #007AFF) !important;
       border-radius: 50% !important;
@@ -430,286 +430,19 @@
         <!-- View Toggle removed: Mission Desk is the primary view -->
 
         <!-- Office Grid decommissioned: Mission Desk is the primary view -->
-        <div id="gridView" style="display:none!important">
-
-            <!-- ── CEO Room ────────────────────────────── -->
-            <button class="exec-room exec-room--ceo" aria-label="CEO Office — ApoMac" data-agent="ceo">
-                <span class="exec-room-label">CEO Office</span>
-                <div class="ceo-content">
-                    <div class="agent-avatar agent-avatar--lg" aria-hidden="true">
-                        <svg><use href="#avatar-ceo"/></svg>
-                        <span class="agent-status-dot agent-status-dot--active" aria-label="Active"></span>
-                    </div>
-                    <div class="ceo-info">
-                        <span class="agent-name">👑 ApoMac</span>
-                        <span class="agent-role">Chief Executive Officer</span>
-                        <span style="font-size:9px;font-weight:700;color:#FFD60A;text-transform:uppercase;letter-spacing:0.8px;">Team Lead · Always Active</span>
-                    </div>
-                </div>
-                <!-- Buttons removed: Inbox → Mission Control Chat, Orchestration → dispersed to Settings/Mission Control -->
-
-                <!-- CEO Detail (hidden by default) -->
-                <div class="agent-detail" id="detail-ceo">
-                    <div class="agent-detail-row">
-                        <span class="agent-detail-label">Status</span>
-                        <span class="agent-detail-value">🟢 Active</span>
-                    </div>
-                    <div class="agent-detail-row">
-                        <span class="agent-detail-label">Current Task</span>
-                        <span class="agent-detail-value">Reviewing team roadmap</span>
-                    </div>
-                    <div class="agent-detail-row">
-                        <span class="agent-detail-label">Tasks Today</span>
-                        <span class="agent-detail-value">12</span>
-                    </div>
-                    <div class="agent-detail-row">
-                        <span class="agent-detail-label">Uptime</span>
-                        <span class="agent-detail-value">4h 23m</span>
-                    </div>
-                </div>
-            </button>
-
-            <!-- ── Atlas Room ──────────────────────────── -->
-            <button class="exec-room exec-room--atlas" aria-label="Atlas — COO" data-agent="atlas">
-                <span class="exec-room-label">Atlas</span>
-                <div class="agent-avatar" aria-hidden="true">
-                    <svg><use href="#avatar-atlas"/></svg>
-                    <span class="agent-status-dot agent-status-dot--active" aria-label="Active"></span>
-                </div>
-                <span class="agent-name">Atlas</span>
-                <span class="agent-role">COO</span>
-                <div class="agent-detail" id="detail-atlas">
-                    <div class="agent-detail-row">
-                        <span class="agent-detail-label">Status</span>
-                        <span class="agent-detail-value">🟢 Active</span>
-                    </div>
-                    <div class="agent-detail-row">
-                        <span class="agent-detail-label">Current Task</span>
-                        <span class="agent-detail-value">Coordinating workflows</span>
-                    </div>
-                    <div class="agent-detail-row">
-                        <span class="agent-detail-label">Tasks Today</span>
-                        <span class="agent-detail-value">8</span>
-                    </div>
-                </div>
-            </button>
-
-            <!-- ── Forge Room ──────────────────────────── -->
-            <button class="exec-room exec-room--forge" aria-label="Forge — CTO" data-agent="forge">
-                <span class="exec-room-label">Forge</span>
-                <div class="agent-avatar" aria-hidden="true">
-                    <svg><use href="#avatar-forge"/></svg>
-                    <span class="agent-status-dot agent-status-dot--busy" aria-label="Busy"></span>
-                </div>
-                <span class="agent-name">Forge</span>
-                <span class="agent-role">CTO</span>
-                <div class="agent-detail" id="detail-forge">
-                    <div class="agent-detail-row">
-                        <span class="agent-detail-label">Status</span>
-                        <span class="agent-detail-value">🟡 Building</span>
-                    </div>
-                    <div class="agent-detail-row">
-                        <span class="agent-detail-label">Current Task</span>
-                        <span class="agent-detail-value">Executive theme build</span>
-                    </div>
-                    <div class="agent-detail-row">
-                        <span class="agent-detail-label">Tasks Today</span>
-                        <span class="agent-detail-value">5</span>
-                    </div>
-                </div>
-            </button>
-
-            <!-- ── Hunter Room ─────────────────────────── -->
-            <button class="exec-room exec-room--hunter" aria-label="Hunter — CRO" data-agent="hunter">
-                <span class="exec-room-label">Hunter</span>
-                <div class="agent-avatar" aria-hidden="true">
-                    <svg><use href="#avatar-hunter"/></svg>
-                    <span class="agent-status-dot agent-status-dot--active" aria-label="Active"></span>
-                </div>
-                <span class="agent-name">Hunter</span>
-                <span class="agent-role">CRO</span>
-                <div class="agent-detail" id="detail-hunter">
-                    <div class="agent-detail-row">
-                        <span class="agent-detail-label">Status</span>
-                        <span class="agent-detail-value">🟢 Active</span>
-                    </div>
-                    <div class="agent-detail-row">
-                        <span class="agent-detail-label">Current Task</span>
-                        <span class="agent-detail-value">Prospecting leads</span>
-                    </div>
-                    <div class="agent-detail-row">
-                        <span class="agent-detail-label">Tasks Today</span>
-                        <span class="agent-detail-value">14</span>
-                    </div>
-                </div>
-            </button>
-
-            <!-- ── Echo Room ───────────────────────────── -->
-            <button class="exec-room exec-room--echo" aria-label="Echo — CMO" data-agent="echo">
-                <span class="exec-room-label">Echo</span>
-                <div class="agent-avatar" aria-hidden="true">
-                    <svg><use href="#avatar-echo"/></svg>
-                    <span class="agent-status-dot agent-status-dot--idle" aria-label="Idle"></span>
-                </div>
-                <span class="agent-name">Echo</span>
-                <span class="agent-role">CMO</span>
-                <div class="agent-detail" id="detail-echo">
-                    <div class="agent-detail-row">
-                        <span class="agent-detail-label">Status</span>
-                        <span class="agent-detail-value">⚪ Idle</span>
-                    </div>
-                    <div class="agent-detail-row">
-                        <span class="agent-detail-label">Current Task</span>
-                        <span class="agent-detail-value">Awaiting assignments</span>
-                    </div>
-                    <div class="agent-detail-row">
-                        <span class="agent-detail-label">Tasks Today</span>
-                        <span class="agent-detail-value">3</span>
-                    </div>
-                </div>
-            </button>
-
-            <!-- ── Meeting Room / Boardroom ────────────── -->
-            <button class="exec-room exec-room--meeting" aria-label="Active Boardroom — Click to view meetings" data-room="meeting">
-                <span class="exec-room-label">Boardroom</span>
-                <div class="meeting-status">
-                    <span class="meeting-icon" aria-hidden="true">🏛️</span>
-                    <span class="meeting-label">Active Meetings</span>
-                    <span class="meeting-count" id="meetingCount">2</span>
-                </div>
-                <div class="meeting-preview" id="meetingPreview">
-                    <div class="meeting-active" style="color:var(--text-tertiary);font-size:11px;">Loading...</div>
-                </div>
-            </button>
-
-            <!-- ── Sentinel Room ───────────────────────── -->
-            <button class="exec-room exec-room--sentinel" aria-label="Sentinel — QA & Security" data-agent="sentinel">
-                <span class="exec-room-label">Sentinel</span>
-                <div class="agent-avatar" aria-hidden="true">
-                    <svg><use href="#avatar-sentinel"/></svg>
-                    <span class="agent-status-dot agent-status-dot--active" aria-label="Active"></span>
-                </div>
-                <span class="agent-name">Sentinel</span>
-                <span class="agent-role">QA & Security</span>
-                <div class="agent-detail" id="detail-sentinel">
-                    <div class="agent-detail-row">
-                        <span class="agent-detail-label">Status</span>
-                        <span class="agent-detail-value">🟢 Active</span>
-                    </div>
-                    <div class="agent-detail-row">
-                        <span class="agent-detail-label">Current Task</span>
-                        <span class="agent-detail-value">Monitoring systems</span>
-                    </div>
-                    <div class="agent-detail-row">
-                        <span class="agent-detail-label">Tasks Today</span>
-                        <span class="agent-detail-value">7</span>
-                    </div>
-                </div>
-            </button>
-
-        </div>
-        <!-- /exec-floor -->
+                <!-- REMOVED v1.77.0: gridView (legacy office grid) -->
 
         <!-- Org Chart decommissioned -->
-        <div id="hierarchyView" style="display:none!important"></div>
+        <!-- REMOVED v1.77.0: hierarchyView -->
 
         <!-- ═══ Status Bar (Bottom) ═══ -->
-        <!-- Legacy statusbar decommissioned. Hidden stubs preserve IDs for JS compatibility -->
-        <div style="display:none!important">
-            <button id="missionsBtn"></button>
-            <button id="cronBtn"></button>
-            <button id="memoryBtn"></button>
-            <button id="chatBtn"></button>
-            <button id="settingsBtn"></button>
-            <button id="remoteBtn"></button>
-            <button id="themesBtn"></button>
-            <button id="addAgentBtn"></button>
-            <input id="commandInput" />
-            <span id="statusAgentCount"></span>
-            <span id="statusSystem"></span>
-        </div>
+                <!-- REMOVED v1.77.0: legacy status bar stubs -->
 
     </div>
     <!-- /exec-container -->
 
     <!-- ═══ CEO Communications Hub (was Mailbox) ═══ -->
-    <div class="mailbox-overlay" id="mailboxOverlay" role="dialog" aria-modal="true" aria-label="CEO Communications" aria-hidden="true">
-        <div class="mailbox-backdrop" id="mailboxBackdrop"></div>
-        <div class="mailbox-panel">
-            <div class="mailbox-header">
-                <div class="mailbox-title">
-                    <span aria-hidden="true">📬</span>
-                    CEO Communications
-                </div>
-                <button class="mailbox-close" id="mailboxClose" aria-label="Close communications">×</button>
-            </div>
-            
-            <!-- Communication Tabs -->
-            <div class="comm-tabs">
-                <button class="comm-tab active" id="chatTab" data-tab="chat">
-                    <span class="comm-tab-icon" aria-hidden="true">💬</span>
-                    <span>Chat</span>
-                </button>
-                <button class="comm-tab" id="messagesTab" data-tab="messages">
-                    <span class="comm-tab-icon" aria-hidden="true">📩</span>
-                    <span>Messages</span>
-                </button>
-                <button class="comm-tab" id="activityTab" data-tab="activity">
-                    <span class="comm-tab-icon" aria-hidden="true">🔔</span>
-                    <span>Activity</span>
-                </button>
-            </div>
-
-            <!-- Chat Tab Content -->
-            <div class="comm-tab-content active" id="chatTabContent">
-                <!-- Target Selector Bar -->
-                <div class="chat-target-bar">
-                    <div class="chat-target-selector">
-                        <label for="chatTargetSelect" class="chat-target-label">Target:</label>
-                        <select id="chatTargetSelect" class="chat-target-select">
-                            <option value="">Loading targets...</option>
-                        </select>
-                        <div class="chat-current-target" id="chatCurrentTarget">
-                            <span class="target-icon">🎯</span>
-                            <span class="target-name">Main HQ</span>
-                        </div>
-                    </div>
-                    <button class="chat-history-btn" id="chatHistoryBtn" aria-label="View unified history">
-                        <span class="history-icon">📋</span>
-                        <span>History</span>
-                    </button>
-                </div>
-                
-                <div class="chat-tab-messages" id="chatTabMessages">
-                    <div class="chat-tab-empty" id="chatTabEmpty">No messages yet. Send a message to the target.</div>
-                </div>
-                <div class="chat-tab-input-bar">
-                    <input class="chat-tab-input" id="chatTabInput" type="text" placeholder="Send a message..." autocomplete="off" spellcheck="false" />
-                    <button class="chat-tab-send" id="chatTabSend" aria-label="Send">↑</button>
-                </div>
-            </div>
-
-            <!-- Messages Tab Content -->
-            <div class="comm-tab-content" id="messagesTabContent">
-                <div class="mailbox-messages" id="mailboxMessages">
-                    <!-- Messages populated by JS -->
-                </div>
-            </div>
-
-            <!-- Activity Tab Content -->
-            <div class="comm-tab-content" id="activityTabContent">
-                <div class="activity-tab-content" id="activityFeedList">
-                    <div class="activity-item">
-                        <span class="activity-icon">⏳</span>
-                        <div class="activity-content">
-                            <div class="activity-text">Loading activity…</div>
-                            <div class="activity-time"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+        <!-- REMOVED v1.77.0: mailboxOverlay (CEO Communications) -->
 
     <!-- ═══ Agent TODO Panel ═══ -->
     <div class="todo-overlay" id="todoOverlay" role="dialog" aria-modal="true" aria-labelledby="todoTitle" aria-hidden="true">
@@ -770,25 +503,7 @@
     </div>
 
     <!-- ═══ CEO Chat Panel (HIDDEN - moved to Communications Hub) ═══ -->
-    <div class="chat-overlay" id="chatOverlay" role="dialog" aria-modal="true" aria-label="CEO Chat" style="display: none;" aria-hidden="true">
-        <div class="chat-backdrop" id="chatBackdrop"></div>
-        <div class="chat-panel">
-            <div class="chat-header">
-                <div class="chat-title">
-                    <span class="chat-title-dot"></span>
-                    CEO Chat
-                </div>
-                <button class="chat-close" id="chatClose" aria-label="Close chat">×</button>
-            </div>
-            <div class="chat-messages" id="chatMessages">
-                <div class="chat-empty" id="chatEmpty">No messages yet. Send a mission to the CEO.</div>
-            </div>
-            <div class="chat-input-bar">
-                <input class="chat-input" id="chatInput" type="text" placeholder="Send a message..." autocomplete="off" spellcheck="false" style="flex:1;" />
-                <button class="chat-send" id="chatSend" aria-label="Send">↑</button>
-            </div>
-        </div>
-    </div>
+        <!-- REMOVED v1.77.0: chatOverlay (legacy CEO Chat, replaced by chat view) -->
 
     <!-- ═══ Cron / Calendar Overlay (Feature 4) ═══ -->
     <div class="cron-overlay" id="cronOverlay" role="dialog" aria-modal="true" aria-label="Cron Jobs" aria-hidden="true">
@@ -825,35 +540,7 @@
     </div>
 
     <!-- ═══ Missions Panel (NEW #2) ═══ -->
-    <div class="cron-overlay" id="missionsOverlay" role="dialog" aria-modal="true" aria-label="Missions" aria-hidden="true">
-        <div class="cron-backdrop" id="missionsBackdrop"></div>
-        <div class="cron-panel">
-            <div class="cron-header" style="flex-wrap:wrap;gap:8px;">
-                <div class="cron-title" style="flex:1;">
-                    <span aria-hidden="true">🎯</span>
-                    Active Missions
-                </div>
-                <button id="newMissionBtn" style="padding:6px 14px;border-radius:8px;border:none;background:var(--exec-blue);color:white;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">+ New Mission</button>
-                <button class="cron-close" id="missionsClose" aria-label="Close">×</button>
-            </div>
-            <div id="newMissionForm" style="display:none;padding:16px 20px;border-bottom:1px solid var(--border-subtle);background:var(--bg-tertiary);">
-                <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:8px;">🚀 New Mission</div>
-                <textarea id="newMissionInput" rows="3" placeholder="Describe the mission... e.g. Research the top 5 stablecoin competitors and summarize their reserve strategies" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border-medium);border-radius:10px;font-size:13px;font-family:inherit;resize:none;background:var(--bg-primary);color:var(--text-primary);"></textarea>
-                <div style="display:flex;gap:8px;margin-top:10px;align-items:center;">
-                    <select id="newMissionModel" style="padding:6px 10px;border:1px solid var(--border-medium);border-radius:8px;font-size:12px;font-family:inherit;background:var(--bg-primary);color:var(--text-secondary);cursor:pointer;">
-                        <option value="sonnet">Sonnet (fast)</option>
-                        <option value="opus">Opus (deep)</option>
-                    </select>
-                    <div style="flex:1;"></div>
-                    <button id="cancelMissionBtn" style="padding:6px 14px;border-radius:8px;border:1px solid var(--border-medium);background:transparent;color:var(--text-secondary);font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;">Cancel</button>
-                    <button id="launchMissionBtn" style="padding:6px 14px;border-radius:8px;border:none;background:linear-gradient(135deg,#30D158,#007AFF);color:white;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">🚀 Launch</button>
-                </div>
-            </div>
-            <div class="cron-body" id="missionsBody">
-                <div class="cron-empty">Loading missions…</div>
-            </div>
-        </div>
-    </div>
+        <!-- REMOVED v1.77.0: missionsOverlay (replaced by Active Missions) -->
 
     <!-- ═══ Settings Panel (NEW #3 + NEW #5) ═══ -->
     <div class="detail-overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="Settings" aria-hidden="true">
@@ -980,9 +667,9 @@
     <script src="overlay-manager.js"></script>
     <script src="panel-controller.js?v=17350"></script>
     <script src="modules/overlays.js?v=17300"></script>
-    <script src="modules/chat.js"></script>
+    <!-- REMOVED v1.77.0: modules/chat.js (CEO Communications mailbox) -->
     <script src="modules/brainstorm.js"></script>
-    <script src="modules/missions.js?v=17300"></script>
+    <!-- REMOVED v1.77.0: modules/missions.js (superseded by Active Missions) -->
     <script src="modules/active-missions.js"></script>
     <script src="modules/settings.js"></script>
     <script src="modules/marketplace.js"></script>
@@ -991,8 +678,8 @@
 
     <!-- ═══ Mission Desk — Chat-First UI ═══ -->
     <script src="mission-desk.js"></script>
-    <script src="modules/mission-control.js"></script>
-    <script src="swarm-ui.js"></script>
+    <!-- REMOVED v1.77.0: modules/mission-control.js (superseded by Active Missions) -->
+    <!-- REMOVED v1.77.0: swarm-ui.js (cosmetic swarm animation, no refs) -->
 
     <!-- Fleet client disabled: relay endpoints not yet deployed. Re-enable when fleet.spawnkit.ai/api/fleet/* is live -->
     <!-- <script src="./src/fleet-client.js"></script> -->
@@ -1007,52 +694,14 @@
 
     <!-- Mission Control HTML (Claude Cowork layout) -->
     <link rel="stylesheet" href="mc-layout.css">
-    <div class="mc-overlay" id="missionControlOverlay" aria-hidden="true">
-
-        <!-- LEFT SIDEBAR -->
-        <div class="mc-sidebar-left" id="mcSideLeft">
-            <!-- mc-sidebar-left.js renders + wires the action buttons dynamically -->
-            <div class="mc-sl-section-label">Recent</div>
-            <div class="mc-sl-history" id="mcHistoryList"></div>
-            <div class="mc-sl-footer" id="mcUserFooter"></div>
-        </div>
-
-        <!-- CENTER PANEL -->
-        <div class="mc-center" id="mcCenter">
-            <div class="mc-center-tabs" id="mcCenterTabs">
-                <button class="mc-tab active" data-tab="chat">Chat</button>
-                <button class="mc-tab" data-tab="orchestration">Orchestration</button>
-                <button class="mc-tab" data-tab="remote">Remote</button>
-            </div>
-            <div class="mc-center-title" id="mcCenterTitle"></div>
-            <div class="mc-center-body" id="mcCenterBody"></div>
-            <div class="mc-center-input" id="mcCenterInput">
-                <textarea id="mcChatInput" placeholder="Reply..." rows="1"></textarea>
-                <div class="mc-input-bar">
-                    <button class="mc-attach-btn" id="mcAttach">+</button>
-                    <div class="mc-input-right">
-                        <span class="mc-model-label" id="mcModelLabel">Opus 4.6 <span class="mc-model-chevron">⌄</span></span>
-                        <button class="mc-send-btn" id="mcSend">↑</button>
-                    </div>
-                </div>
-            </div>
-            <div class="mc-center-disclaimer">AI can make errors. Please verify responses.</div>
-        </div>
-
-        <!-- RIGHT SIDEBAR -->
-        <div class="mc-sidebar-right" id="mcSideRight">
-            <div class="mc-sr-section" id="mcProgression"></div>
-            <div class="mc-sr-section" id="mcFiles"></div>
-            <div class="mc-sr-section" id="mcContext"></div>
-        </div>
-    </div>
+        <!-- REMOVED v1.77.0: missionControlOverlay (replaced by Active Missions) -->
 
 
     <!-- ═══ CEO Mission Control JS (modular) ═══ -->
-    <!-- REMOVED v1.76.3: mc-sidebar-left.js (old MC 3-column) -->
-    <!-- REMOVED v1.76.3: mc-center.js (old MC 3-column) -->
-    <!-- REMOVED v1.76.3: mc-sidebar-right.js (old MC 3-column) -->
-    <script src="mc-core.js?v=17350"></script>
+    <!-- REMOVED v1.77.0: mc-sidebar-left.js (old MC 3-column) -->
+    <!-- REMOVED v1.77.0: mc-center.js (old MC 3-column) -->
+    <!-- REMOVED v1.77.0: mc-sidebar-right.js (old MC 3-column) -->
+    <!-- REMOVED v1.77.0: mc-core.js (MC overlay, replaced by Active Missions) -->
     <script src="skill-forge.js"></script>
     <script src="use-case-explorer.js"></script>
     <script src="skill-marketplace.js"></script>
@@ -1135,15 +784,15 @@
     
     <!-- Panel Fixes - Enhance Cron and Add Agent panels -->
     <script src="panel-fixes.js?v=17300"></script>
-    <!-- REMOVED v1.76.3: exec-chat-widget.js (floating chat widget) -->
+    <!-- REMOVED v1.77.0: exec-chat-widget.js (floating chat widget) -->
     <script src="exec-agent-pulse.js"></script>
 <script src="enhanced-agent-panel.js"></script>
-<script src="task-queue-manager.js"></script>
-<!-- REMOVED v1.76.3: smart-notifications.js (auto-open notifications) -->
+<!-- REMOVED v1.77.0: task-queue-manager.js (no external refs) -->
+<!-- REMOVED v1.77.0: smart-notifications.js (auto-open notifications) -->
     
     <!-- Version footer -->
-    <div id="sk-version" style="position:fixed;bottom:4px;right:8px;font-size:10px;color:rgba(142,142,147,0.5);z-index:99999;font-family:-apple-system,sans-serif;pointer-events:auto;cursor:pointer;" title="Click for changelog">v1.76.3</div>
-    <!-- REMOVED v1.76.3: upgrade-integration.js (Upgrade to Pro CTA) -->
+    <div id="sk-version" style="position:fixed;bottom:4px;right:8px;font-size:10px;color:rgba(142,142,147,0.5);z-index:99999;font-family:-apple-system,sans-serif;pointer-events:auto;cursor:pointer;" title="Click for changelog">v1.77.0</div>
+    <!-- REMOVED v1.77.0: upgrade-integration.js (Upgrade to Pro CTA) -->
     <script>
     // Version badge — click to show changelog (Executive style)
     (function() {
