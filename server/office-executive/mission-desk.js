@@ -15,7 +15,7 @@
   // Other agents are loaded dynamically from API/OcStore sessions.
   // Template agents are shown only in demo mode.
   var AGENTS_TEMPLATES = [
-    { id: 'ceo',      name: 'ApoMac',   role: 'CEO', avatar: '#avatar-ceo',      status: 'active', color: '#007AFF', real: true },
+    { id: 'ceo',      name: 'CEO',       role: 'Your AI Lead', avatar: '#avatar-ceo', status: 'active', color: '#007AFF', real: true },
     { id: 'atlas',    name: 'Atlas',    role: 'COO', avatar: '#avatar-atlas',    status: 'idle',   color: '#BF5AF2', real: false },
     { id: 'forge',    name: 'Forge',    role: 'CTO', avatar: '#avatar-forge',    status: 'idle',   color: '#FF9F0A', real: false },
     { id: 'hunter',   name: 'Hunter',   role: 'CRO', avatar: '#avatar-hunter',   status: 'idle',   color: '#FF453A', real: false },
@@ -102,7 +102,7 @@
     if (!container) return;
     var agents = getAllAgents();
     container.innerHTML = agents.map(function(a) {
-      var isTemplate = a.real === false;
+      var isTemplate = a.real === false && _isConnected;
       var av = a.avatar
         ? '<svg viewBox="0 0 48 48"><use href="' + a.avatar + '"/></svg>'
         : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:20px;background:' + (a.color||'#007AFF') + '22;border-radius:50%;">' + esc(a.name.charAt(0)) + '</div>';

@@ -89,7 +89,7 @@
     };
 
     window.proceedToCheckout = function() {
-        window.open('https://spawnkit.lemonsqueezy.com/checkout', '_blank');
+        window.open('/deploy?plan=pro', '_self');
     };
 
     // Initialize immediately

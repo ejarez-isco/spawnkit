@@ -1,0 +1,360 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e1]:
+  - generic [ref=e3]:
+    - generic [ref=e4]:
+      - generic [ref=e5]:
+        - generic [ref=e6]:
+          - generic [ref=e7]: SpawnKit
+          - generic [ref=e8]: Beta
+        - button "User menu" [ref=e10] [cursor=pointer]:
+          - generic [ref=e11]: U
+      - generic [ref=e12]:
+        - heading "Hello! Your assistant is ready ✨" [level=1] [ref=e13]
+        - paragraph [ref=e14]: Ask me anything, or pick a quick action below.
+      - generic [ref=e15]:
+        - textbox "Type a message or ask a question..." [ref=e16]
+        - button "Send" [ref=e17] [cursor=pointer]:
+          - img [ref=e18]
+      - generic [ref=e21]:
+        - button "☀️ Today's weather" [ref=e22] [cursor=pointer]
+        - button "📰 Today's news" [ref=e23] [cursor=pointer]
+        - button "⏰ Set a reminder" [ref=e24] [cursor=pointer]
+        - button "💡 What can you do?" [ref=e25] [cursor=pointer]
+      - generic [ref=e26]: Your Team
+      - generic:
+        - button "ApoMac":
+          - generic [ref=e27] [cursor=pointer]:
+            - img [ref=e28]
+            - generic:
+              - strong: Main
+              - text: — idle
+          - generic [ref=e31] [cursor=pointer]: ApoMac
+          - generic [ref=e32] [cursor=pointer]: CEO
+        - button "Forge":
+          - generic [ref=e33] [cursor=pointer]:
+            - img [ref=e34]
+            - generic:
+              - strong: Cto-forge
+              - text: — idle
+          - generic [ref=e37] [cursor=pointer]: Forge
+          - generic [ref=e38] [cursor=pointer]: CTO · Builder
+        - button "Atlas":
+          - generic [ref=e39] [cursor=pointer]:
+            - img [ref=e40]
+            - generic:
+              - strong: Coo-atlas
+              - text: — idle
+          - generic [ref=e43] [cursor=pointer]: Atlas
+          - generic [ref=e44] [cursor=pointer]: COO · Navigator
+        - button "Hunter":
+          - generic [ref=e45] [cursor=pointer]:
+            - img [ref=e46]
+            - generic:
+              - strong: Cro-hunter
+              - text: — idle
+          - generic [ref=e49] [cursor=pointer]: Hunter
+          - generic [ref=e50] [cursor=pointer]: CRO · Scout
+        - button "Echo":
+          - generic [ref=e51] [cursor=pointer]:
+            - img [ref=e52]
+            - generic:
+              - strong: Cmo-echo
+              - text: — idle
+          - generic [ref=e55] [cursor=pointer]: Echo
+          - generic [ref=e56] [cursor=pointer]: CMO · Communicator
+        - button "Sentinel":
+          - generic [ref=e57] [cursor=pointer]:
+            - img [ref=e58]
+            - generic:
+              - strong: Sentinel
+              - text: — idle
+          - generic [ref=e61] [cursor=pointer]: Sentinel
+          - generic [ref=e62] [cursor=pointer]: CSO · Guardian
+        - button "Add Agent":
+          - generic [ref=e64] [cursor=pointer]: +
+          - generic [ref=e65] [cursor=pointer]: Add Agent
+          - generic [ref=e66] [cursor=pointer]: New
+      - generic [ref=e67]:
+        - generic [ref=e68]: Today's Tasks
+        - button "+ Add Task" [ref=e69] [cursor=pointer]
+      - generic [ref=e71]:
+        - generic [ref=e72]:
+          - generic [ref=e73] [cursor=pointer]: ✅
+          - generic [ref=e74]: Set up SpawnKit office
+        - generic [ref=e75]:
+          - generic [ref=e76] [cursor=pointer]: ⬜️
+          - generic [ref=e77]: Review new product designs
+        - generic [ref=e78]:
+          - generic [ref=e79] [cursor=pointer]: ⬜️
+          - generic [ref=e80]: Check website analytics
+      - generic [ref=e81]: Quick Actions
+      - generic [ref=e82]:
+        - button "🎯 Missions Give a task to your AI" [ref=e83] [cursor=pointer]:
+          - generic [ref=e84]: 🎯
+          - generic [ref=e85]: Missions
+          - generic [ref=e86]: Give a task to your AI
+        - button "📋 Daily Briefing Weather, news & tasks" [ref=e87] [cursor=pointer]:
+          - generic [ref=e88]: 📋
+          - generic [ref=e89]: Daily Briefing
+          - generic [ref=e90]: Weather, news & tasks
+        - button "🧠 Brainstorm Think through ideas together" [ref=e91] [cursor=pointer]:
+          - generic [ref=e92]: 🧠
+          - generic [ref=e93]: Brainstorm
+          - generic [ref=e94]: Think through ideas together
+        - button "⚡ Skills Add new abilities" [ref=e95] [cursor=pointer]:
+          - generic [ref=e96]: ⚡
+          - generic [ref=e97]: Skills
+          - generic [ref=e98]: Add new abilities
+        - button "📅 Scheduled Tasks Recurring automations" [ref=e99] [cursor=pointer]:
+          - generic [ref=e100]: 📅
+          - generic [ref=e101]: Scheduled Tasks
+          - generic [ref=e102]: Recurring automations
+        - button "📬 Communications Connect Telegram, WhatsApp…" [ref=e103] [cursor=pointer]:
+          - generic [ref=e104]: 📬
+          - generic [ref=e105]: Communications
+          - generic [ref=e106]: Connect Telegram, WhatsApp…
+      - generic [ref=e108]:
+        - generic [ref=e109]: 👋 Connect Your Instance
+        - generic [ref=e110]: Connect to your OpenClaw gateway to manage agents, chat, and automate tasks.
+        - button "🚀 Get Started" [ref=e111] [cursor=pointer]
+      - generic [ref=e112]: Connect Anywhere
+      - generic [ref=e113]:
+        - button "✈️ Telegram Connected" [ref=e114] [cursor=pointer]:
+          - generic [ref=e115]: ✈️
+          - generic [ref=e116]: Telegram
+          - generic [ref=e117]: Connected
+        - button "💬 WhatsApp Connected" [ref=e118] [cursor=pointer]:
+          - generic [ref=e119]: 💬
+          - generic [ref=e120]: WhatsApp
+          - generic [ref=e121]: Connected
+        - button "🔒 Signal Available" [ref=e122] [cursor=pointer]:
+          - generic [ref=e123]: 🔒
+          - generic [ref=e124]: Signal
+          - generic [ref=e125]: Available
+        - button "🎮 Discord Available" [ref=e126] [cursor=pointer]:
+          - generic [ref=e127]: 🎮
+          - generic [ref=e128]: Discord
+          - generic [ref=e129]: Available
+        - button "🍎 iMessage Available" [ref=e130] [cursor=pointer]:
+          - generic [ref=e131]: 🍎
+          - generic [ref=e132]: iMessage
+          - generic [ref=e133]: Available
+        - button "📡 Slack Available" [ref=e134] [cursor=pointer]:
+          - generic [ref=e135]: 📡
+          - generic [ref=e136]: Slack
+          - generic [ref=e137]: Available
+    - generic:
+      - generic:
+        - button "Back to Mission Desk": ←
+        - generic: Mission Chat
+        - generic: Connected
+      - generic:
+        - button "ApoMac":
+          - img
+          - generic:
+            - strong: Ceo
+            - text: — idle
+        - button "Atlas":
+          - img
+          - generic:
+            - strong: Atlas
+            - text: — idle
+        - button "Forge":
+          - img
+          - generic:
+            - strong: Forge
+            - text: — idle
+        - button "Hunter":
+          - img
+          - generic:
+            - strong: Hunter
+            - text: — idle
+        - button "Echo":
+          - img
+          - generic:
+            - strong: Echo
+            - text: — idle
+        - button "Sentinel":
+          - img
+          - generic:
+            - strong: Sentinel
+            - text: — idle
+      - generic:
+        - textbox "Follow up..."
+        - button "Send":
+          - img
+    - generic [ref=e140]:
+      - heading [level=3]
+      - button "×" [ref=e141]
+  - generic [ref=e143] [cursor=pointer]: v1.73.7 · 🎨 Themes
+  - generic [ref=e144]:
+    - generic [ref=e145]:
+      - heading "🔔 Notifications" [level=3] [ref=e146]
+      - generic [ref=e147]:
+        - button "Clear All" [ref=e148] [cursor=pointer]
+        - button "⚙️" [ref=e149] [cursor=pointer]
+    - generic [ref=e150]:
+      - button "All" [ref=e151] [cursor=pointer]
+      - button "Critical" [ref=e152] [cursor=pointer]
+      - button "System" [ref=e153] [cursor=pointer]
+      - button "Tasks" [ref=e154] [cursor=pointer]
+      - button "Agents" [ref=e155] [cursor=pointer]
+    - generic [ref=e156]:
+      - generic [ref=e157]:
+        - generic [ref=e158]:
+          - generic [ref=e159]: ⚙️
+          - generic [ref=e160]: New User Signup
+          - generic [ref=e161]: now
+        - generic [ref=e162]: Enterprise customer signed up for Pro plan
+        - button "Dismiss" [ref=e164] [cursor=pointer]
+      - generic [ref=e165]:
+        - generic [ref=e166]:
+          - generic [ref=e167]: ⚙️
+          - generic [ref=e168]: System Alert
+          - generic [ref=e169]: now
+        - generic [ref=e170]: High CPU usage detected on Forge
+        - generic [ref=e171]:
+          - button "Restart Forge" [ref=e172] [cursor=pointer]
+          - button "Check Logs" [ref=e173] [cursor=pointer]
+          - button "Dismiss" [ref=e174] [cursor=pointer]
+      - generic [ref=e175]:
+        - generic [ref=e176]:
+          - generic [ref=e177]: 📋
+          - generic [ref=e178]: Task Completed
+          - generic [ref=e179]: now
+        - generic [ref=e180]: Strategic Review has been completed by ApoMac
+        - button "Dismiss" [ref=e182] [cursor=pointer]
+      - generic [ref=e183]:
+        - generic [ref=e184]:
+          - generic [ref=e185]: ⚙️
+          - generic [ref=e186]: Welcome!
+          - generic [ref=e187]: now
+        - generic [ref=e188]: Smart Notification System is now active
+        - button "Dismiss" [ref=e190] [cursor=pointer]
+  - generic [ref=e191] [cursor=pointer]: ✨ Upgrade to Pro - €29.99/mo
+  - generic [ref=e192]: 🚀 Demo Mode - Full features preview
+  - generic [ref=e193] [cursor=pointer]:
+    - text: 🎮 DEMO MODE — Set
+    - code [ref=e194]: window.OC_RELAY_URL
+    - text: or
+    - link "Get SpawnKit" [ref=e195]:
+      - /url: https://spawnkit.ai
+    - text: for live data
+  - button "💬 Chat with Sycopa" [ref=e196] [cursor=pointer]: 💬 Chat with Sycopa
+  - generic [ref=e198]:
+    - generic:
+      - generic:
+        - generic: ✨
+        - heading "Welcome to SpawnKit" [level=1]
+        - paragraph:
+          - text: Your personal AI assistant — ready in minutes.
+          - text: No technical skills needed.
+        - button "Tap to continue →"
+        - button "Already set up? Skip →"
+    - generic [ref=e200]:
+      - paragraph [ref=e206]: Quick Setup
+      - heading "Let's get to know you" [level=2] [ref=e207]
+      - paragraph [ref=e208]: Just two quick things and you're all set.
+      - generic [ref=e209]:
+        - generic [ref=e210]: What's your first name?
+        - textbox "What's your first name?" [active] [ref=e211]:
+          - /placeholder: e.g. Marie
+      - generic [ref=e212]:
+        - generic [ref=e213]: Give your assistant a name
+        - textbox "Give your assistant a name" [ref=e214]:
+          - /placeholder: e.g. Luna, Max, Assisty
+      - generic [ref=e215]:
+        - button "Skip setup →" [ref=e216] [cursor=pointer]
+        - button "Continue →" [disabled] [ref=e217]
+    - generic:
+      - generic:
+        - paragraph: Connect
+        - heading "Connect Your Channels" [level=2]
+        - paragraph: Choose where your team can reach you. All connections are optional.
+        - generic:
+          - generic:
+            - generic: 💬
+            - heading "Telegram" [level=4]
+            - paragraph: Connected
+            - button "✓ Connected"
+            - generic:
+              - img
+          - generic:
+            - generic: 🔒
+            - heading "Signal" [level=4]
+            - paragraph: Not connected
+            - button "Connect"
+            - generic:
+              - img
+          - generic:
+            - generic: 🎮
+            - heading "Discord" [level=4]
+            - paragraph: Not connected
+            - button "Connect"
+            - generic:
+              - img
+          - generic:
+            - generic: 💬
+            - heading "iMessage" [level=4]
+            - paragraph: Not connected
+            - button "Connect"
+            - generic:
+              - img
+          - generic:
+            - generic: 💼
+            - heading "Slack" [level=4]
+            - paragraph: Not connected
+            - button "Connect"
+            - generic:
+              - img
+          - generic:
+            - generic: 📱
+            - heading "WhatsApp" [level=4]
+            - paragraph: Not connected
+            - button "Connect"
+            - generic:
+              - img
+        - generic:
+          - button "Skip for now →"
+          - button "Continue →"
+    - generic:
+      - generic:
+        - paragraph: Try it out
+        - heading "Send your first message" [level=2]
+        - paragraph: "Ask anything — or try one of these ideas:"
+        - generic:
+          - paragraph: "💡 Try asking:"
+        - textbox: What's the weather like today?
+        - generic:
+          - generic: Your assistant will respond
+          - button "Send →"
+    - generic:
+      - generic:
+        - paragraph: Your Office
+        - heading "Everything you need" [level=2]
+        - paragraph: Here's what's waiting for you inside.
+        - generic:
+          - generic:
+            - generic: 🎯
+            - generic:
+              - heading "Missions" [level=4]
+              - paragraph: Give your assistant a task to complete
+          - generic:
+            - generic: 🧠
+            - generic:
+              - heading "Brainstorm" [level=4]
+              - paragraph: Think through ideas together
+          - generic:
+            - generic: 📅
+            - generic:
+              - heading "Scheduled Tasks" [level=4]
+              - paragraph: Morning briefings, reminders, and more
+          - generic:
+            - generic: 📬
+            - generic:
+              - heading "Connect" [level=4]
+              - paragraph: Chat via Telegram, WhatsApp, or SMS
+        - button "Enter Your Office →"
+```

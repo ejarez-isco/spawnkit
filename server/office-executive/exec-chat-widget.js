@@ -12,8 +12,9 @@
     var API_URL = window.OC_API_URL || window.location.origin;
     var MAX_HISTORY = 50;
 
+    var _isDemo = !localStorage.getItem('spawnkit-connected-once');
     var AGENTS = [
-        { id: 'sycopa',   name: 'Sycopa',   role: 'Commander', emoji: '🎭', color: '#007AFF' },
+        { id: 'assistant', name: (_isDemo ? 'Your AI' : 'Sycopa'), role: 'Commander', emoji: (_isDemo ? '🤖' : '🎭'), color: '#007AFF' },
         { id: 'forge',    name: 'Forge',     role: 'CTO',      emoji: '⚒️', color: '#FF9F0A' },
         { id: 'atlas',    name: 'Atlas',     role: 'COO',      emoji: '📜', color: '#BF5AF2' },
         { id: 'hunter',   name: 'Hunter',    role: 'CRO',      emoji: '🏹', color: '#FF453A' },
