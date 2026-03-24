@@ -1,5 +1,13 @@
 # SpawnKit Changelog
 
+## v1.79.6 — 2026-03-24
+### Added — Phase 1 Feature 7: Skill Assignment API
+- **`server/routes/skills.js`**: NEW — Skill management REST endpoints (~150 LOC)
+- `GET /api/skills`: List all available skills with per-agent assignment info, role map, base skills
+- `POST /api/skills/assign`: Assign skill to agent by agentId + skillName
+- `DELETE /api/skills/assign`: Remove skill from agent
+- `POST /api/skills/sync`: Resync all agents skill symlinks
+
 ## v1.79.5 — 2026-03-24
 ### Added — Phase 1 Feature 6: Role→Skill Mapping in Templates
 - `generateSKILLS(config)` already added in v1.79.0 (Feature 1) — generates SKILLS.md with base + role skills
