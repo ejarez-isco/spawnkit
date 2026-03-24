@@ -1,9 +1,9 @@
-# SpawnKit Executive Office — Frontend Architecture v1.76.3
+# SpawnKit Executive Office — Frontend Architecture v1.77.0
 
-> **Date:** 2026-03-24
+> **Date:** 2026-03-24  
 > **Current URL:** https://app.spawnkit.ai/office-executive/
-> **Version:** 1.76.3
-> **Total Files:** 34 JS + 4 CSS + 1 HTML
+> **Version:** 1.77.0 (Deep Cleanup)
+> **Total Files:** 28 JS + 4 CSS + 1 HTML
 
 ---
 
@@ -12,7 +12,7 @@
 ### 1.1 HTML
 | File | Lines | Purpose |
 |------|-------|---------|
-| `index.html` | 1,185 | Main entry point. All overlays, SVG avatars, onboarding wizard, inline scripts |
+| `index.html` | 837 | Main entry point. Active overlays, SVG avatars, onboarding wizard, inline scripts |
 
 ### 1.2 CSS (4 files, ~215KB total)
 | File | Size | Purpose |
@@ -22,7 +22,7 @@
 | `mc-layout.css` | 22KB | Mission Control 3-column layout (largely unused post v1.76) |
 | `unified-panel.css` | 9KB | v1.75+ design system — brainstorm-style overlay harmonization |
 
-### 1.3 JavaScript (34 loaded files)
+### 1.3 JavaScript (28 loaded files)
 
 #### Core Framework (7 files)
 | File | Lines | Purpose | Exports |
@@ -44,25 +44,23 @@
 | File | Lines | Purpose | Trigger | Style | Exports |
 |------|-------|---------|---------|-------|---------|
 | `modules/overlays.js` | 1,372 | Cron, Memory, Detail, TODO, Remote overlays + Daily Brief | Legacy status bar, user menu | Slide-right | `window.openCronPanel`, `openMemoryPanel`, `openDetailPanel`, `openTodoForAgent`, `openDailyBriefPanel` |
-| `modules/chat.js` | 744 | CEO Communications (Mailbox) — chat/messages/activity tabs | Quick Action (removed v1.76) | Slide-right | `window.openMailbox`, `window.closeMailbox` |
 | `modules/brainstorm.js` | 527 | Brainstorm / Boardroom — full-screen overlay with AI team debate | Quick Action "Brainstorm" | Full-screen glassmorphism | `window.openMeetingPanel`, `window.closeMeetingPanel` |
-| `modules/missions.js` | 254 | Legacy Missions panel — subagent list + new mission launcher | Legacy route | Slide-right (cron-style) | `window.openMissionsPanel`, `window.closeMissionsPanel` |
 | `modules/active-missions.js` | 366 | **NEW v1.76.2** Active Missions — brainstorm-style mission list/detail | Quick Action "Active Missions" | Full-screen glassmorphism | `window.openActiveMissions`, `window.ActiveMissions` |
 | `modules/settings.js` | 214 | Settings panel — API config, model selection, creator profile link | User menu → Settings | Slide-right | `window.openSettingsPanel`, `window.closeSettingsPanel` |
 | `modules/marketplace.js` | 100 | Skill marketplace browser | Deprecated route | Slide-right | `window.openMarketplace` |
 | `modules/skills-catalog.js` | 116 | Skills catalog / browser | Settings (v1.76+) | Slide-right | `window.openSkills` |
 | `modules/creator-profile.js` | 134 | Creator profile editor | Settings → Profile | Slide-right | `window.openCreatorProfile` |
 
-#### Modules — Mission Control (5 files)
+#### Modules — Mission Control (REMOVED v1.77.0)
 | File | Lines | Purpose | Status |
 |------|-------|---------|--------|
-| `modules/mission-control.js` | 622 | Mission Control overlay + agent selection | Partially replaced by Active Missions |
-| `mc-core.js` | 89 | MC initialization, open/close, keyboard shortcuts | **Script loaded** (v1.76) |
 | `mc-sidebar-left.js` | 400 | MC left sidebar — session history, agent list | **Not loaded** (removed v1.76.0) |
 | `mc-center.js` | 781 | MC center pane — chat, agent select, model selector | **Not loaded** (removed v1.76.0) |
 | `mc-sidebar-right.js` | 389 | MC right sidebar — progression, files, context | **Not loaded** (removed v1.76.0) |
 
-#### Standalone Feature Modules (12 files)
+*Note: `modules/mission-control.js`, `mc-core.js` — removed v1.77.0, replaced by Active Missions*
+
+#### Standalone Feature Modules (10 files)
 | File | Lines | Purpose | Status |
 |------|-------|---------|--------|
 | `onboarding.js` | 1,272 | 3-step onboarding wizard (Welcome → Connect → Enter) | ✅ Active |
@@ -73,17 +71,21 @@
 | `skill-forge.js` | 314 | Skill creation/editing interface | ✅ Active |
 | `use-case-explorer.js` | 238 | Use case browser — discover what SpawnKit can do | ✅ Active |
 | `skill-marketplace.js` | 182 | Marketplace browser for installing skills | ✅ Active |
-| `swarm-ui.js` | 192 | Swarm visualization — agent activity animation | ✅ Active |
 | `exec-agent-pulse.js` | 147 | Agent pulse animation (status dots) | ✅ Active |
 | `enhanced-agent-panel.js` | 364 | Enhanced agent detail with skills, TODO, activity | ✅ Active |
-| `task-queue-manager.js` | 362 | Task queue display + management | ✅ Active |
 
-#### Removed / Not Loaded (3 files)
+#### Removed / Not Loaded (9 files)
 | File | Lines | Purpose | Status |
 |------|-------|---------|--------|
 | `exec-chat-widget.js` | 362 | Floating chat widget near user icon | **Removed v1.76.0** |
 | `upgrade-integration.js` | 115 | "Upgrade to Pro" CTA injection | **Removed v1.76.0** |
 | `smart-notifications.js` | 366 | Auto-opening notification panel | **Removed v1.76.0** |
+| `mc-core.js` | 89 | MC overlay initialization | **Removed v1.77.0** |
+| `modules/mission-control.js` | 622 | MC overlay + agent selection | **Removed v1.77.0** |
+| `modules/missions.js` | 254 | Legacy Missions panel | **Removed v1.77.0** |
+| `modules/chat.js` | 744 | CEO Communications Mailbox | **Removed v1.77.0** |
+| `swarm-ui.js` | 192 | Cosmetic swarm animation | **Removed v1.77.0** |
+| `task-queue-manager.js` | 362 | Task queue display | **Removed v1.77.0** |
 
 #### Shared Libraries (3 files in `../lib/`)
 | File | Purpose |
@@ -656,17 +658,21 @@ SETTINGS ───────────────────────�
 
 ---
 
-## 6. Hidden / Legacy Elements (still in DOM)
+## 6. Hidden / Legacy Elements (REMOVED v1.77.0)
 
+**All dead HTML removed in v1.77.0 cleanup:**
 | Element | ID | Status | Notes |
 |---------|-----|--------|-------|
-| Grid View | `gridView` | `display:none!important` | Legacy office grid with 7 rooms |
-| Hierarchy View | `hierarchyView` | `display:none!important` | Legacy org chart |
-| Status Bar stubs | `missionsBtn`, `cronBtn`, etc. | `display:none!important` | Hidden button stubs for JS compat |
-| CEO grid room | `data-agent="ceo"` | Hidden in grid | Full CEO detail card |
-| Agent rooms | `data-agent="{id}"` | Hidden in grid | Atlas, Forge, Hunter, Echo, Sentinel rooms |
-| Meeting Room | `data-room="meeting"` | Hidden in grid | Boardroom with meeting preview |
-| Chat Resume Btn | `mdChatResumeBtn` | `display:none!important` | Permanently hidden v1.76.0 |
+| Grid View | `gridView` | **REMOVED** | Legacy office grid with 7 rooms — 348 lines deleted |
+| Hierarchy View | `hierarchyView` | **REMOVED** | Legacy org chart — empty div removed |
+| Status Bar stubs | `missionsBtn`, `cronBtn`, etc. | **REMOVED** | Hidden button stubs — no longer needed |
+| Chat Overlay | `chatOverlay` | **REMOVED** | Legacy CEO Chat overlay — replaced by chat view |
+| Mailbox Overlay | `mailboxOverlay` | **REMOVED** | CEO Communications — Kira said no value |
+| Legacy Missions Overlay | `missionsOverlay` | **REMOVED** | Old missions panel — replaced by Active Missions |
+| Mission Control Overlay | `missionControlOverlay` | **REMOVED** | 3-column MC layout — replaced by Active Missions |
+| Chat Resume Btn | `mdChatResumeBtn` | `display:none!important` | Still present, permanently hidden |
+
+**HTML reduction: 1,185 → 837 lines (-29%)**
 
 ---
 
@@ -688,27 +694,44 @@ Dark mode support via `prefers-color-scheme` media query.
 
 ---
 
-## 8. Pending Cleanup (Phase 5-7 of Navigation Redesign)
+## 8. v1.77.0 Cleanup Summary
+
+**Dead Code Removal:**
+- **HTML:** 1,185 → 837 lines (-348 lines, -29%)
+- **JS loaded:** 34 → 28 files (-6 scripts, ~180KB less)
+- **Disk space:** 12 dead files deleted (backups, unused modules)
+- **Overlays removed:** 7 (chat, mailbox, missions, MC, grid, hierarchy, status bar)
+- **Dangling refs:** 15+ fixed across 4 JS files
+
+**Performance impact:**
+- Page load: ~180KB less JS + smaller HTML DOM
+- Memory: fewer event listeners, DOM nodes, globals
+- Maintenance: 6,639 lines of code removed from git history
+
+---
+
+## 9. Remaining Cleanup (Phase 5-7 of Navigation Redesign)
+
+### ✅ COMPLETED v1.77.0:
+- [x] Remove `mailboxOverlay` (CEO Communications) — **DONE**
+- [x] Remove legacy `missionsOverlay` — **DONE** 
+- [x] Remove `chatOverlay` (legacy CEO Chat) — **DONE**
+- [x] Remove `gridView` + all hidden rooms — **DONE**
+- [x] Remove `hierarchyView` + status bar stubs — **DONE**
+- [x] Remove `mc-core.js` — **DONE**
+- [x] Remove `modules/mission-control.js` — **DONE**
+- [x] Remove `modules/missions.js` — **DONE**
+- [x] Remove `modules/chat.js` — **DONE**
+- [x] Delete dead files from disk — **DONE**
 
 ### To harmonize (brainstorm-style):
 - [ ] Cron/Scheduled Tasks overlay → full-screen
-- [ ] Daily Brief → full-screen
+- [ ] Daily Brief → full-screen  
 - [ ] Skills → move into Settings tab
 
 ### To merge:
 - [ ] Boardroom (`meetingOverlay`) label → "Brainstorm" (not "Executive Boardroom")
 
-### To remove from HTML:
-- [ ] `mailboxOverlay` (CEO Communications) — entire block
-- [ ] Legacy `missionsOverlay` — replaced by Active Missions
-- [ ] `chatOverlay` (legacy CEO Chat) — replaced by chat view
-
-### JS files to potentially remove from loading:
-- [ ] `mc-core.js` — MC overlay still loads but sidebars gone
-- [ ] `modules/mission-control.js` — partially superseded
+### JS files to potentially remove:
 - [ ] `orchestration.js` — 900 lines, mostly unused in demo
-
-### Dead files on disk (not loaded):
-- `mc-sidebar-left.js`, `mc-center.js`, `mc-sidebar-right.js` (removed from script tags)
-- `exec-chat-widget.js`, `upgrade-integration.js`, `smart-notifications.js` (removed from script tags)
-- Various `.backup`, `.bak` files
+- [ ] `channel-onboarding.js` — 1,295 lines, could be lazy-loaded
