@@ -1,3 +1,31 @@
+# SpawnKit Changelog
+
+## v1.78.3 — 2026-03-24 22:45
+### Added — V2 Progress Tracker (Phase 0, Feature 4)
+- **New file:** `server/office-executive/docs/v2-progress.md`
+  - Tracks all Phase 0-3 features with status, version, commit hash
+  - Phase 0: 4/4 features complete ✅
+  - Summary of deliverables with LOC estimates
+
+## v1.78.2 — 2026-03-24 22:40
+### Added — Theme API Documentation (Phase 0, Feature 3)
+- **New file:** `docs/THEME-API.md` — comprehensive REST API reference for theme builders
+  - Documents all endpoints grouped by domain: Auth, Agents, Chat, Memory, Missions, Skills, Setup, Channels, Themes, Fleet, Notifications, Logs, Metrics, Wizard
+  - Request/response examples for every major endpoint
+  - "How to build your own theme" guide with theme.json schema
+
+## v1.78.1 — 2026-03-24 22:35
+### Added — Auth Flow Polish (Phase 0, Feature 2)
+- **Backend:** `GET /api/auth/onboarding-status` — returns `{ authenticated, modelsConfigured, channelsConfigured, nextStep }`
+- **Backend:** Google OAuth response now includes `modelsConfigured` flag
+- **Frontend:** `auth.js` checks onboarding status after auth resolves
+
+## v1.78.0 — 2026-03-24 22:30
+### Added — Model Configuration Onboarding (Phase 0, Feature 1)
+- **Backend:** `server/lib/model-config.js` — ModelConfig class with encrypted API key storage, fallback chain, provider validation
+- **API Routes** added to `server/routes/setup.js`: GET/POST models, POST validate
+- **Frontend:** New onboarding Beat 15 "Configure Your AI" in `onboarding.js` with provider cards, key input, test connection
+
 ## v1.77.3 — 2026-03-24 15:10 — Phase 7: Final Cleanup — Navigation Redesign Complete
 ### Removed
 - Deleted 12 orphan JS files from disk (mc-sidebar-left/center/right, exec-chat-widget, upgrade-integration, smart-notifications, swarm-ui, task-queue-manager, modules/chat.js, mc-core.js, modules/missions.js, modules/mission-control.js, mission-control.js.dead)
