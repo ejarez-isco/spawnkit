@@ -1,12 +1,23 @@
 {
   "id": "office-executive",
   "name": "Executive Office",
-  "version": "1.71.6",
+  "version": "1.74.0",
   "description": "Professional 2D office dashboard with mission control, agent orchestration, and real-time metrics",
-  "icon": "🏢",
+  "icon": "\ud83c\udfe2",
   "entryPoint": "index.html",
   "engine": "vanilla-js",
-  "features": ["chat", "missions", "agents", "crons", "memory", "fleet", "brainstorm", "skills", "notifications", "arena"],
+  "features": [
+    "chat",
+    "missions",
+    "agents",
+    "crons",
+    "memory",
+    "fleet",
+    "brainstorm",
+    "skills",
+    "notifications",
+    "arena"
+  ],
   "sdkVersion": "1.0",
   "author": "SpawnKit Team",
   "minServerVersion": "1.71.0"

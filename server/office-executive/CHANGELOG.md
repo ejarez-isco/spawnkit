@@ -1,3 +1,37 @@
+## v1.74.0 — 2026-03-24 07:00
+### Added
+- **UnifiedPanel v1.0 Design System** (Approach B — UI Harmonization)
+  - NEW: unified-panel.css — shared design system for all overlay panels
+  - Missions & Orchestration panels now use full-screen slide-up pattern (matching brainstorm)
+  - All panel headers, close buttons, and titles harmonized with consistent sizing/spacing
+  - Reusable component classes: up-card, up-badge, up-btn-primary, up-btn-secondary, up-empty
+  - Responsive: all panels go full-width on mobile (<768px)
+  - Dark mode support for unified components
+
+### Fixed
+- **DEMO-001: Chat widget shows personal agent name in demo mode**
+  - Root cause: Hardcoded Sycopa as first agent in exec-chat-widget.js
+  - Fix: Check  localStorage; show "Your AI" with 🤖 emoji in demo mode
+  - Debug log: ChatWidget Demo mode detected using generic agent name
+  - Tested: Browser — pill shows "💬 Chat with Your AI" in demo mode
+
+- **DEMO-002: "Your Team" section appears empty/dimmed in demo mode**
+  - Root cause: isTemplate check dimmed all template agents regardless of demo state
+  - Fix: Only apply template dimming when isConnected is true (real connected mode)
+  - Debug log: ChatWidget Demo mode detected using generic agent name
+  - Tested: Browser — 6 agents visible with full opacity + proper avatars
+
+- **PAY-001: Two different payment providers (Stripe + Lemon Squeezy)**
+  - Root cause: upgrade-integration.js linked to lemonsqueezy.com, deploy-wizard.js used Stripe
+  - Fix: Unified to /deploy?plan=pro route (single internal checkout flow)
+  - Tested: Browser — Upgrade button routes to deploy page
+
+### Changed
+- Missions panel: right-slide → full-screen slide-up (brainstorm pattern)
+- Orchestration panel: right-slide → full-screen slide-up (brainstorm pattern)
+- All close buttons: harmonized 32px, rounded, hover state
+- All panel titles: 17px, weight 700, consistent icon+text gap
+
 ## v1.73.7 — 2026-03-23 22:00
 ### Fixed
 - **BUG-016: Add Task replaces demo tasks instead of appending**
