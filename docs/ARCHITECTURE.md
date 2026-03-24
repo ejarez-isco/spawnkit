@@ -655,7 +655,7 @@ SpawnKit uses a multi-stage deployment pipeline:
 1. **GitHub Actions CI/CD** (`.github/workflows/`)
    - `ci.yml` — Run test suite on push/PR
    - `deploy.yml` — Auto-deploy to production
-   - `deploy-hetzner.yml` — Hetzner-specific deployment
+   - `deploy-hetzner.yml.disabled` — Disabled Hetzner-specific deployment
    - `pr-check.yml` — PR validation checks
 
 2. **Deploy Script** (`deploy.sh`)
