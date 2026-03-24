@@ -103,6 +103,7 @@
     var agents = getAllAgents();
     container.innerHTML = agents.map(function(a) {
       var isTemplate = a.real === false && _isConnected;
+      if (!_isConnected && a.real === false) console.log('[MissionDesk] Showing template agent at full opacity (demo mode):', a.name);
       var av = a.avatar
         ? '<svg viewBox="0 0 48 48"><use href="' + a.avatar + '"/></svg>'
         : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:20px;background:' + (a.color||'#007AFF') + '22;border-radius:50%;">' + esc(a.name.charAt(0)) + '</div>';
