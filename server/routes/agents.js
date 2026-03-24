@@ -8,6 +8,12 @@ const AgentBootstrapper = require('../lib/agent-bootstrapper');
 module.exports = async function agentsRoutes(req, res, ctx) {
   const { readBody, getAgents, WORKSPACE, OC_GATEWAY, OC_TOKEN } = ctx;
 
+  /** @private Auth guard for mutating endpoints */
+  function requireAuth(req) {
+    const authHeader = (req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
+    return authHeader === (process.env.SPAWNKIT_API_TOKEN || '') || authHeader === OC_TOKEN;
+  }
+
   // ─── Local API routes ────────────────────────────────────
 
   // ═══ AGENT CREATION SYSTEM ═══════════════════════════════════════════
@@ -32,6 +38,7 @@ module.exports = async function agentsRoutes(req, res, ctx) {
   // POST /api/oc/agents/create — Create a new agent
   if (req.url === '/api/oc/agents/create' && req.method === 'POST') {
     res.setHeader('Content-Type', 'application/json');
+    if (!requireAuth(req)) { res.writeHead(401); res.end(JSON.stringify({ error: 'unauthorized' })); return true; }
     const body = await readBody(req);
     const { name, displayName, role, model, traits, skills, theme, emoji, customInstructions } = body || {};
 
@@ -148,6 +155,7 @@ module.exports = async function agentsRoutes(req, res, ctx) {
   const agentDeleteMatch = req.url.match(/^\/api\/oc\/agents\/([a-z0-9-]+)$/) ;
   if (agentDeleteMatch && req.method === 'DELETE') {
     res.setHeader('Content-Type', 'application/json');
+    if (!requireAuth(req)) { res.writeHead(401); res.end(JSON.stringify({ error: 'unauthorized' })); return true; }
     const agentId = agentDeleteMatch[1];
     if (agentId === 'main') {
       res.writeHead(403);
@@ -159,8 +167,11 @@ module.exports = async function agentsRoutes(req, res, ctx) {
       const ocBinDel = process.env.OC_BIN || '/home/apocyz_runner/.npm-global/bin/openclaw';
       const spawnEnvDel = { ...process.env, PATH: (process.env.PATH || '') + ':/home/apocyz_runner/.npm-global/bin' };
       const result = spawnSync(ocBinDel, ['agents', 'delete', agentId, '--force'], { encoding: 'utf8', timeout: 10000, env: spawnEnvDel });
-      // Also remove workspace
+      // Also remove workspace (with path traversal guard)
       const agentDir = path.join(AGENTS_BASE_DIR, agentId);
+      if (!agentDir.startsWith(AGENTS_BASE_DIR + path.sep)) {
+        res.writeHead(400); res.end(JSON.stringify({ error: 'Invalid agent id' })); return true;
+      }
       if (fs.existsSync(agentDir)) fs.rmSync(agentDir, { recursive: true, force: true });
       res.writeHead(200);
       res.end(JSON.stringify({ ok: true, deleted: agentId }));

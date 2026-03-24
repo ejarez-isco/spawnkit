@@ -8,6 +8,12 @@ const { ModelConfig, PROVIDERS } = require('../lib/model-config');
 module.exports = async function setupRoutes(req, res, ctx) {
   const { readBody, OC_GATEWAY, OC_TOKEN, WORKSPACE, SESSIONS_FILE } = ctx;
 
+  /** @private Auth guard for mutating endpoints */
+  function requireAuth(req) {
+    const authHeader = (req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
+    return authHeader === (process.env.SPAWNKIT_API_TOKEN || '') || authHeader === OC_TOKEN;
+  }
+
   // ── Setup Wizard API ──────────────────────────────────────
 
   // GET /api/setup/status — aggregate status of all 6 setup steps
@@ -920,8 +926,9 @@ module.exports = async function setupRoutes(req, res, ctx) {
     return true;
   }
 
-  // POST /api/setup/models — save model configuration
+  // POST /api/setup/models — save model configuration (auth required — stores API keys)
   if (req.url === '/api/setup/models' && req.method === 'POST') {
+    if (!requireAuth(req)) { res.writeHead(401, {'Content-Type':'application/json'}); res.end(JSON.stringify({ error: 'unauthorized' })); return true; }
     try {
       const body = await readBody(req);
       if (!body) {
