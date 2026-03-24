@@ -972,68 +972,54 @@ function _esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;
     container.innerHTML = html;
   }
 
-  // Add Task button handler
+  // v1.76.2: Add Task button handler
   var addTaskBtn = document.getElementById('mdAddTaskBtn');
   if (addTaskBtn) {
     addTaskBtn.addEventListener('click', function() {
       var container = document.getElementById('missionDeskTasks');
       if (!container) return;
+      
       // Check if form already exists
       if (document.getElementById('mdAddTaskForm')) return;
+      
       var form = document.createElement('div');
       form.id = 'mdAddTaskForm';
       form.style.cssText = 'display:flex;gap:8px;padding:10px;background:var(--bg-secondary);border:1px solid var(--border-subtle);border-radius:12px;margin-bottom:8px;';
-      form.innerHTML = '<input id="mdAddTaskInput" type="text" placeholder="New task..." style="flex:1;padding:8px 12px;border:1px solid var(--border-medium);border-radius:8px;font-size:13px;font-family:inherit;background:var(--bg-primary);color:var(--text-primary);" />'
-        + '<button id="mdAddTaskConfirm" style="padding:8px 14px;border-radius:8px;border:none;background:var(--exec-blue);color:white;font-size:12px;font-weight:600;cursor:pointer;">Add</button>';
+      form.innerHTML = '<input id="mdAddTaskInput" type="text" placeholder="New mission task..." style="flex:1;padding:8px 12px;border:1px solid var(--border-medium);border-radius:8px;font-size:13px;font-family:inherit;background:var(--bg-primary);color:var(--text-primary);" />' +
+        '<button id="mdAddTaskConfirm" style="padding:8px 14px;border-radius:8px;border:none;background:var(--exec-blue);color:white;font-size:12px;font-weight:600;cursor:pointer;">Add</button>';
+      
       container.insertBefore(form, container.firstChild);
       var input = document.getElementById('mdAddTaskInput');
       input.focus();
-      input.addEventListener('keydown', function(e) { if (e.key === 'Enter') document.getElementById('mdAddTaskConfirm').click(); });
+      
+      input.addEventListener('keydown', function(e) { 
+        if (e.key === 'Enter') document.getElementById('mdAddTaskConfirm').click(); 
+      });
+      
       document.getElementById('mdAddTaskConfirm').addEventListener('click', function() {
         var text = input.value.trim();
         if (!text) return;
         
-        // Try API first, fallback to localStorage
-        var token = localStorage.getItem('spawnkit-api-token') || localStorage.getItem('spawnkit-token');
-        var apiBase = window.OC_API_URL || window.location.origin;
+        var tasks = getMissionTasks();
+        var newTask = {
+          id: 'tsk-' + Date.now(),
+          text: text,
+          done: false,
+          started: false,
+          order: tasks.length
+        };
         
-        if (token && apiBase) {
-          fetch(apiBase + '/api/oc/tasks', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer ' + token
-            },
-            body: JSON.stringify({ title: text })
-          })
-          .then(response => {
-            if (response.ok) {
-              form.remove();
-              // Refresh OcStore to get updated tasks
-              if (window.OcStore && window.OcStore.refresh) window.OcStore.refresh();
-              if (window.Exec && window.Exec.showToast) window.Exec.showToast('✅ Task added!');
-            } else {
-              throw new Error('API failed');
-            }
-          })
-          .catch(error => {
-            console.warn('API failed, falling back to localStorage:', error);
-            // Fallback to localStorage
-            var tasks = [];
-            try { tasks = JSON.parse(localStorage.getItem('spawnkit-extra-tasks') || '[]'); } catch(e) {}
-            tasks.push({ text: text, done: false, created: Date.now() });
-            localStorage.setItem('spawnkit-extra-tasks', JSON.stringify(tasks));
-            form.remove();
-            if (window.OcStore) {
-              var data = { sessions: window.OcStore.sessions, memory: window.OcStore.memory, chat: window.OcStore.chat, crons: window.OcStore.crons };
-              renderTodayTasks(data);
-            }
-            if (window.Exec && window.Exec.showToast) window.Exec.showToast('⚠️ Task added offline');
-          });
-        } else {
-          // No token, use localStorage
-          var tasks = [];
-          try { tasks = JSON.parse(localStorage.getItem('spawnkit-extra-tasks') || '[]'); } catch(e) {}
+        tasks.push(newTask);
+        saveMissionTasks(tasks);
+        form.remove();
+        renderTodayTasks();
+        
+        if (window.Exec && window.Exec.showToast) {
+          window.Exec.showToast('✅ Task added to mission queue!');
+        }
+      });
+    });
+  } catch(e) {}
           tasks.push({ text: text, done: false, created: Date.now() });
           localStorage.setItem('spawnkit-extra-tasks', JSON.stringify(tasks));
           form.remove();

@@ -1,3 +1,23 @@
+## v1.76.3 — 2026-03-24 14:00 — Mission Task List: Drag-to-Reorder + Sequential Execution
+### Changed
+- "Today's Tasks" → "Today's Missions" with enhanced UX
+- Drag-to-reorder tasks with HTML5 drag API (grab cursor, visual feedback)
+- Sequential task execution: next task unlocked only when previous is done/started
+- Task actions: ▶ Start (creates mission), ✓ Complete, ≡ Drag handle
+- Visual states: ⬜ queued, 🔄 started, ✅ completed
+- Next task gets prominent "▶ Start" button, others get smaller "▶"
+- Hover reveals action buttons (opacity transition)
+
+### Added
+- Task state management in localStorage ('spawnkit-mission-tasks')
+- createMissionFromTask(): ▶ button → opens Active Missions with new mission
+- 4 demo tasks showing sequential workflow
+- Disabled state for tasks blocked by incomplete predecessors
+
+### Removed
+- Old TODO.md parsing from OcStore (replaced by mission task system)
+- Legacy API task fetching (simplified to localStorage-first approach)
+
 ## v1.76.2 — 2026-03-24 13:50 — Active Missions: Brainstorm-style Full-Screen Overlay
 ### Added
 - New Active Missions overlay (modules/active-missions.js) — full-screen brainstorm-style UI
