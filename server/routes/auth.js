@@ -1,6 +1,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { ModelConfig } = require('../lib/model-config');
 
 module.exports = async function authRoutes(req, res, ctx) {
   const { readBody, proxyFetch, WORKSPACE } = ctx;
@@ -73,7 +74,11 @@ module.exports = async function authRoutes(req, res, ctx) {
 
       res.setHeader('Content-Type', 'application/json');
       res.writeHead(200);
-      res.end(JSON.stringify({ ok: true, user: userProfile }));
+      // Check if models are configured
+      const mc = new ModelConfig(WORKSPACE);
+      const modelsConfigured = mc.isConfigured();
+      console.log('[Auth] Google auth success, modelsConfigured:', modelsConfigured);
+      res.end(JSON.stringify({ ok: true, user: userProfile, modelsConfigured }));
     } catch(e) {
       res.writeHead(500, {'Content-Type':'application/json'});
       res.end(JSON.stringify({ error: 'Google verification failed: ' + e.message }));
@@ -121,6 +126,68 @@ module.exports = async function authRoutes(req, res, ctx) {
 
   function writeChannels(data) {
     fs.writeFileSync(CHANNELS_FILE, JSON.stringify(data, null, 2));
+  }
+
+
+  // GET /api/auth/onboarding-status — comprehensive onboarding status check
+  if (req.url === '/api/auth/onboarding-status' && req.method === 'GET') {
+    try {
+      // Check authentication
+      const profilePath = path.join(WORKSPACE, '.spawnkit-user.json');
+      let authenticated = false;
+      try {
+        authenticated = fs.existsSync(profilePath) && !!JSON.parse(fs.readFileSync(profilePath, 'utf8')).email;
+      } catch (e) { /* not authenticated */ }
+
+      // Check model configuration
+      const mc = new ModelConfig(WORKSPACE);
+      const modelsConfigured = mc.isConfigured();
+
+      // Check channel configuration
+      const channelsFile = path.join(WORKSPACE, '.spawnkit-channels.json');
+      let channelsConfigured = false;
+      try {
+        if (fs.existsSync(channelsFile)) {
+          const channels = JSON.parse(fs.readFileSync(channelsFile, 'utf8'));
+          channelsConfigured = Object.keys(channels).length > 0;
+        }
+      } catch (e) { /* no channels */ }
+
+      // Also check OpenClaw config for channels
+      if (!channelsConfigured) {
+        try {
+          const configPath = path.join(process.env.HOME, '.openclaw', 'config.yaml');
+          if (fs.existsSync(configPath)) {
+            const config = fs.readFileSync(configPath, 'utf8');
+            channelsConfigured = config.includes('channels:') || config.includes('telegram:') || config.includes('discord:');
+          }
+        } catch (e) { /* no config */ }
+      }
+
+      // Determine next required step
+      let nextStep = 'complete';
+      if (!authenticated) nextStep = 'auth';
+      else if (!modelsConfigured) nextStep = 'models';
+      else if (!channelsConfigured) nextStep = 'channels';
+
+      console.log('[Auth] Onboarding status:', { authenticated, modelsConfigured, channelsConfigured, nextStep });
+
+      res.setHeader('Content-Type', 'application/json');
+      res.writeHead(200);
+      res.end(JSON.stringify({
+        ok: true,
+        authenticated,
+        modelsConfigured,
+        channelsConfigured,
+        nextStep,
+        onboardingComplete: authenticated && modelsConfigured,
+      }));
+    } catch (e) {
+      console.error('[Auth] onboarding-status error:', e.message);
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    }
+    return true;
   }
 
 

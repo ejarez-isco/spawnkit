@@ -1,7 +1,7 @@
 {
   "id": "office-executive",
   "name": "Executive Office",
-  "version": "1.77.3",
+  "version": "1.78.3",
   "description": "Professional 2D office dashboard with mission control, agent orchestration, and real-time metrics",
   "icon": "\ud83c\udfe2",
   "entryPoint": "index.html",
