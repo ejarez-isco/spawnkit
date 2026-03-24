@@ -1,6 +1,12 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { TaskPatternTracker } = require('../lib/task-pattern-tracker');
+let _chatTracker = null;
+function getChatTracker(workspace) {
+  if (!_chatTracker) _chatTracker = new TaskPatternTracker({ workspace });
+  return _chatTracker;
+}
 
 // ── Shared LLM config ──────────────────────────────────────────────────
 const LLM_URL = process.env.LLM_PROXY_URL || 'http://127.0.0.1:8317';
@@ -117,6 +123,8 @@ ${wsContext ? '## Your Context\n' + wsContext : ''}`;
 
       res.writeHead(200);
       res.end(JSON.stringify({ ok: true, answer, complexity }));
+      // V2 Phase 2: Fire-and-forget task tracking
+      try { getChatTracker(WORKSPACE).track({ type: 'brainstorm', message: question }); } catch(e) { /* non-blocking */ }
     } catch (e) {
       const isTimeout = e.name === 'AbortError';
       console.error('[brainstorm]', isTimeout ? 'Timeout' : 'Error:', e.message);
@@ -191,6 +199,8 @@ ${wsContext ? '## Your Context\n' + wsContext : ''}`;
         console.log('[chat-persona]', personaName, 'replied:', reply.substring(0, 60));
         res.writeHead(200);
         res.end(JSON.stringify({ ok: true, reply, persona: personaName }));
+        // V2 Phase 2: Fire-and-forget task tracking
+        try { getChatTracker(WORKSPACE).track({ type: 'chat', message: userText, agentId: personaName.toLowerCase() }); } catch(e) { /* non-blocking */ }
       } catch (e) {
         console.error('[chat-persona] Failed:', e.message);
         res.writeHead(502);
@@ -216,6 +226,8 @@ ${wsContext}`;
       console.log('[chat] Reply:', reply.substring(0, 80));
       res.writeHead(200);
       res.end(JSON.stringify({ ok: true, reply }));
+      // V2 Phase 2: Fire-and-forget task tracking
+      try { getChatTracker(WORKSPACE).track({ type: 'chat', message: message }); } catch(e) { /* non-blocking */ }
     } catch (e) {
       console.error('[chat] Failed:', e.message);
       res.writeHead(502);

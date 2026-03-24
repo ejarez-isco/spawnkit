@@ -1,5 +1,17 @@
 # SpawnKit Changelog
 
+## v1.80.6 — 2026-03-24 23:36
+### Added — Skill Proposals API + Chat Integration (Phase 2, Feature 7) 🟢 Medium
+- **New file:** `server/routes/skill-proposals.js` (~137 LOC)
+  - `GET /api/skill-proposals` — list pending proposals
+  - `POST /api/skill-proposals/:id/accept` — accept and create skill
+  - `POST /api/skill-proposals/:id/dismiss` — dismiss proposal
+  - `POST /api/skill-proposals/analyze` — trigger pattern analysis + proposal generation
+- **Modified:** `server/server.js` — registered skill-proposals routes
+- **Modified:** `server/routes/chat.js` — integrated fire-and-forget task tracking
+  - Tracks brainstorm, persona chat, and default chat interactions
+  - Non-blocking: errors silently caught to never affect chat response times
+
 ## v1.80.5 — 2026-03-24 23:34
 ### Added — Skill Proposer (Phase 2, Feature 6) 🟡 High
 - **New file:** `server/lib/skill-proposer.js` (~296 LOC)
