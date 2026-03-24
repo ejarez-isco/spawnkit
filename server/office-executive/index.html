@@ -1121,8 +1121,46 @@
 <script src="smart-notifications.js"></script>
     
     <!-- Version footer -->
-    <div id="sk-version" style="position:fixed;bottom:4px;right:8px;font-size:10px;color:rgba(142,142,147,0.5);z-index:99999;font-family:-apple-system,sans-serif;pointer-events:auto;cursor:pointer;" onclick="document.getElementById('themePickerOverlay').classList.add('open')">v1.74.0 · 🎨 Themes</div>
+    <div id="sk-version" style="position:fixed;bottom:4px;right:8px;font-size:10px;color:rgba(142,142,147,0.5);z-index:99999;font-family:-apple-system,sans-serif;pointer-events:auto;cursor:pointer;" title="Click for changelog">v1.74.0</div>
     <script src="upgrade-integration.js"></script>
-    
+    <script>
+    // Version badge — click to show changelog (Executive style)
+    (function() {
+        var versionEl = document.getElementById('sk-version');
+        if (!versionEl) return;
+        // Fetch version info and update display
+        fetch('/api/oc/version').then(function(r) { return r.json(); }).then(function(v) {
+            var ver = (v && v.current && v.current.version) || (v && v.version) || null;
+            if (ver) versionEl.textContent = 'v' + ver;
+        }).catch(function() {});
+        // Click -> show changelog overlay
+        versionEl.addEventListener('click', function() {
+            if (document.getElementById('sk-changelog-overlay')) { document.getElementById('sk-changelog-overlay').remove(); return; }
+            fetch('/api/oc/version').then(function(r) { return r.json(); }).then(function(v) {
+                var changelog = (v && v.changelog) || (v && v.latest && v.latest.changelog) || (v && v.current && v.current.changelog) || null;
+                if (!changelog) return;
+                var overlay = document.createElement('div');
+                overlay.id = 'sk-changelog-overlay';
+                overlay.style.cssText = 'position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);';
+                var panel = document.createElement('div');
+                panel.style.cssText = 'width:min(520px,90vw);max-height:80vh;overflow-y:auto;background:var(--bg-primary,#FFFFFF);border:1px solid var(--border-subtle,#F2F2F7);border-radius:16px;padding:28px;color:var(--text-primary,#1C1C1E);font-family:-apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 24px 80px rgba(0,0,0,0.15);';
+                var html = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;"><h2 style="margin:0;color:var(--text-primary,#1C1C1E);font-size:20px;font-weight:700;letter-spacing:-0.02em;">Changelog</h2><button onclick="document.getElementById('sk-changelog-overlay').remove()" style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:var(--bg-tertiary,#F2F2F7);border:none;border-radius:8px;color:var(--text-secondary,#636366);font-size:16px;cursor:pointer;">x</button></div>';
+                changelog.forEach(function(entry) {
+                    html += '<div style="margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border-subtle,#F2F2F7);">';
+                    html += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span style="font-size:14px;font-weight:700;color:var(--exec-blue,#007AFF);">v' + entry.version + '</span><span style="font-size:11px;color:var(--text-tertiary,#AEAEB2);">' + entry.date + '</span></div>';
+                    html += '<div style="font-size:15px;color:var(--text-primary,#1C1C1E);margin-bottom:8px;font-weight:600;">' + entry.title + '</div>';
+                    html += '<ul style="margin:0;padding-left:18px;font-size:13px;color:var(--text-secondary,#636366);line-height:1.7;">';
+                    entry.items.forEach(function(item) { html += '<li style="margin-bottom:2px;">' + item + '</li>'; });
+                    html += '</ul></div>';
+                });
+                panel.innerHTML = html;
+                overlay.appendChild(panel);
+                overlay.addEventListener('click', function(e) { if (e.target === overlay) overlay.remove(); });
+                document.body.appendChild(overlay);
+                console.log('[Changelog] Overlay opened with ' + changelog.length + ' entries');
+            });
+        });
+    })();
+    </script>
 </body>
 </html>
