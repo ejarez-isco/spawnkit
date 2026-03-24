@@ -1,3 +1,14 @@
+## v1.77.1 — 2026-03-24 14:50 — Phase 5: Panel Consistency
+### Changed
+- ALL overlays now use brainstorm-style full-screen (meeting-overlay class)
+- Cron/Scheduled Tasks: slide-right → full-screen glassmorphism
+- Memory View: slide-right → full-screen glassmorphism
+- Remote Offices: slide-right → full-screen glassmorphism
+- Orchestration: slide-right → full-screen glassmorphism
+- "Executive Boardroom" renamed → "Brainstorm"
+- Consistent back button (← in rounded square) across all overlays
+- Content area: max-width 900px, centered, scrollable
+
 ## v1.77.0 — 2026-03-24 14:10 — Deep Cleanup: Dead Code Removal
 ### Removed — HTML (348 lines removed, 1185 → 837)
 - `chatOverlay` — legacy CEO Chat overlay (replaced by chat view)
