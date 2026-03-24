@@ -1,5 +1,16 @@
 # SpawnKit Changelog
 
+## v1.80.5 — 2026-03-24 23:34
+### Added — Skill Proposer (Phase 2, Feature 6) 🟡 High
+- **New file:** `server/lib/skill-proposer.js` (~296 LOC)
+  - `SkillProposer` class: LLM-powered skill proposal generation
+  - `propose()`: generate skill proposal from detected pattern (name, description, triggerPhrases, full SKILL.md)
+  - `listProposals()`: list pending proposals from `.skill-proposals/` directory
+  - `accept()`: create skill directory + SKILL.md from accepted proposal
+  - `dismiss()`: remove rejected proposal
+  - Fallback SKILL.md generation when LLM output is unparseable
+  - Proper YAML frontmatter, sections, and agent-native structure
+
 ## v1.80.4 — 2026-03-24 23:32
 ### Added — Task Pattern Tracker (Phase 2, Feature 5) 🟡 High
 - **New file:** `server/lib/task-pattern-tracker.js` (~275 LOC)
