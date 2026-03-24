@@ -229,7 +229,7 @@ spawnkit/
 │
 ├── deploy.sh                        # Production deploy script
 ├── playwright.config.js             # Playwright config
-└── package.json                     # Project manifest
+└── package.json                     # Project manifest (includes ws dependency for WebSocket support)
 ```
 
 ## Dependency Flow
