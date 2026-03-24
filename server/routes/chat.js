@@ -73,6 +73,55 @@ module.exports = async function chatRoutes(req, res, ctx) {
   const SESSIONS_FILE = ctx.SESSIONS_FILE || process.env.HOME + '/.openclaw/agents/main/sessions/sessions.json';
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // POST /api/brainstorm/:id/to-mission — Convert brainstorm to mission (v1.81.3)
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  const toMissionMatch = req.url.match(/^\/api\/brainstorm\/([^\/]+)\/to-mission$/);
+  if (toMissionMatch && req.method === 'POST') {
+    res.setHeader('Content-Type', 'application/json');
+    try {
+      const body = await readBody(req);
+      const question = body?.question || 'Brainstorm Mission';
+      const answer = body?.answer || '';
+
+      // Extract tasks from bullet points in the answer
+      const taskMatches = answer.match(/^[-*]\s+(.+)$/gm) || [];
+      const todos = taskMatches.slice(0, 10).map(t => ({
+        text: t.replace(/^[-*]\s+/, '').trim(),
+        done: false
+      }));
+
+      // Detect agents mentioned
+      const agentMap = { forge: 'forge', atlas: 'atlas', hunter: 'hunter', echo: 'echo', sentinel: 'sentinel' };
+      const agents = ['ceo'];
+      Object.keys(agentMap).forEach(name => {
+        if (answer.toLowerCase().includes(name)) agents.push(agentMap[name]);
+      });
+
+      const mission = {
+        id: 'mis-' + Date.now(),
+        title: question.substring(0, 100),
+        status: 'queued',
+        progress: 0,
+        agents: [...new Set(agents)],
+        startedAt: null,
+        todos: todos.length > 0 ? todos : [{ text: 'Review brainstorm results', done: false }],
+        chat: [{ agent: 'ceo', text: 'Mission created from brainstorm', time: 'just now' }],
+        files: [],
+        brainstormSource: { question, complexity: body?.complexity }
+      };
+
+      console.log('[brainstorm-to-mission] Created mission:', mission.id, mission.title.substring(0, 50));
+      res.writeHead(200);
+      res.end(JSON.stringify({ ok: true, mission }));
+    } catch (e) {
+      console.error('[brainstorm-to-mission] Error:', e.message);
+      res.writeHead(500);
+      res.end(JSON.stringify({ error: e.message }));
+    }
+    return true;
+  }
+
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // POST /api/brainstorm — Team brainstorm via CLIProxyAPI
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   if (req.url.replace(/\?.*/, '') === '/api/brainstorm' && req.method === 'POST') {

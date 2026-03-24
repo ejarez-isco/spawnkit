@@ -1,8 +1,8 @@
 # SpawnKit V2 — Progress Tracker
 
-**Last updated:** 2026-03-24 23:40
-**Branch:** `feature/v2-phase2`
-**Current version:** v1.80.6
+**Last updated:** 2026-03-25 00:00
+**Branch:** `feature/v2-phase3`
+**Current version:** v1.82.3
 
 ---
 
@@ -81,22 +81,45 @@
 
 ## Phase 3: Executive Office V2
 
-| # | Feature | Status | Priority | Est. LOC |
-|---|---------|--------|----------|----------|
-| 1 | Markdown renderer | ⬜ Not started | 🔴 | 80 |
-| 2 | Todo widget | ⬜ Not started | 🔴 | 120 |
-| 3 | Markdown in all views | ⬜ Not started | 🔴 | 220 |
-| 4 | Brainstorm → Mission flow | ⬜ Not started | 🟡 | 160 |
-| 5 | State manager | ⬜ Not started | 🟡 | 100 |
-| 6 | App shell | ⬜ Not started | 🟡 | 150 |
-| 7 | Component library | ⬜ Not started | 🟡 | 220 |
-| 8 | Agent detail page | ⬜ Not started | 🟡 | 200 |
-| 9 | Skill manager page | ⬜ Not started | 🟢 | 130 |
-| 10 | AutoEvolve dashboard | ⬜ Not started | 🟡 | 150 |
-| 11 | Auto-Skill suggestion UI | ⬜ Not started | 🟢 | 50 |
-| 12 | CSS consolidation | ⬜ Not started | 🟢 | 100 |
-| 13 | HTML cleanup | ⬜ Not started | 🟡 | 150 |
-| 14 | Model config UI (settings) | ⬜ Not started | 🟡 | 100 |
+| # | Feature | Status | Version | Commit | Notes |
+|---|---------|--------|---------|--------|-------|
+| 1 | Markdown renderer | ✅ Done | v1.81.0 | (in 2093c34) | MarkdownRenderer + marked.js + highlight.js |
+| 2 | Todo widget | ✅ Done | v1.81.1 | (in 2093c34) | TodoWidget with drag-reorder, add/delete |
+| 3 | Markdown in all views | ✅ Done | v1.81.2 | (in 2093c34) | Chat, brainstorm, missions, memory |
+| 4 | Brainstorm → Mission flow | ✅ Done | v1.81.3 | (in 2093c34) | Launch as Mission button + backend route |
+| 5 | State manager | ✅ Done | v1.81.4 | — | AppState: reactive data layer ~160 LOC |
+| 6 | App shell | ✅ Done | v1.81.5 | — | AppShell: hash routing + init ~180 LOC |
+| 7 | Component library | ✅ Done | v1.81.6 | — | AgentCard + SkillBadge + MemoryViewer ~260 LOC |
+| 8 | Agent detail page | ✅ Done | v1.81.7 | — | 5-tab agent view: Chat/Skills/Memory/TODO/Activity ~280 LOC |
+| 9 | Skill manager page | ✅ Done | v1.81.8 | — | 3-tab skill mgmt: Installed/Marketplace/Create ~170 LOC |
+| 10 | AutoEvolve dashboard | ✅ Done | v1.81.9 | — | Targets, history charts, run/register/remove ~200 LOC |
+| 11 | Auto-Skill suggestion UI | ✅ Done | v1.82.0 | — | Suggested Skills card with accept/dismiss ~100 LOC |
+| 12 | CSS consolidation | ✅ Done | v1.82.1 | — | Removed mc-layout.css, 3 files remain |
+| 13 | HTML cleanup | ✅ Done | v1.82.2 | — | CDN tags, new scripts, removed dead comments |
+| 14 | Model config UI (settings) | ✅ Done | v1.82.3 | — | AI Models section + Test Connection button |
+
+### Phase 3 Deliverables Summary
+- **`server/office-executive/lib/markdown-renderer.js`** — MarkdownRenderer: marked.js wrapper + XSS sanitizer ~176 LOC
+- **`server/office-executive/lib/todo-widget.js`** — TodoWidget: interactive checklist component ~177 LOC
+- **`server/office-executive/lib/state-manager.js`** — AppState: reactive data layer ~160 LOC
+- **`server/office-executive/lib/app-shell.js`** — AppShell: hash routing + app init ~180 LOC
+- **`server/office-executive/components/agent-card.js`** — AgentCard component ~80 LOC
+- **`server/office-executive/components/skill-badge.js`** — SkillBadge component ~60 LOC
+- **`server/office-executive/components/memory-viewer.js`** — MemoryViewer component ~120 LOC
+- **`server/office-executive/components/skill-suggestions.js`** — SkillSuggestions widget ~100 LOC
+- **`server/office-executive/pages/agent-detail.js`** — AgentDetailPage: 5-tab agent view ~280 LOC
+- **`server/office-executive/pages/skill-manager.js`** — SkillManager: 3-tab skill mgmt ~170 LOC
+- **`server/office-executive/pages/autoevolve-dashboard.js`** — AutoEvolveDashboard ~200 LOC
+- **`server/office-executive/markdown.css`** — Markdown rendering styles ~176 LOC
+- **`server/office-executive/modules/brainstorm.js`** — Modified: Launch as Mission button + flow
+- **`server/office-executive/modules/settings.js`** — Modified: AI Models section + Test Connection
+- **`server/office-executive/modules/overlays.js`** — Modified: MarkdownRenderer integration
+- **`server/office-executive/modules/active-missions.js`** — Modified: markdown in chat
+- **`server/office-executive/mission-desk.js`** — Modified: MarkdownRenderer in chat fmt()
+- **`server/office-executive/unified-panel.css`** — Modified: component library CSS (+520 LOC)
+- **`server/office-executive/index.html`** — Modified: CDN tags, new scripts, cleanup
+- **`server/routes/chat.js`** — Modified: brainstorm-to-mission API route
+- **Total Phase 3**: ~2,280 LOC across 20 files
 
 ---
 
@@ -107,5 +130,5 @@
 | Phase 0 | 4 | 4 | 0 | ~690 | ~900 |
 | Phase 1 | 8 | 8 | 0 | ~1,050 | ~1,050 |
 | Phase 2 | 7 | 7 | 0 | ~1,925 | ~1,925 |
-| Phase 3 | 14 | 0 | 14 | 0 | ~1,930 |
-| **Total** | **33** | **19** | **14** | **~3,665** | **~4,930** |
+| Phase 3 | 14 | 14 | 0 | ~2,280 | ~2,280 |
+| **Total** | **33** | **33** | **0** | **~5,945** | **~6,155** |

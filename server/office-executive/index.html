@@ -74,6 +74,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css?v=20260307">
     <link rel="stylesheet" href="unified-panel.css?v=20260324">
+    <link rel="stylesheet" href="markdown.css?v=20260324">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11/styles/github-dark.min.css">
     <link rel="stylesheet" href="mission-desk.css?v=20260307b">
     <link rel="stylesheet" href="../responsive.css">
     <script>
@@ -430,20 +432,12 @@
         <!-- View Toggle removed: Mission Desk is the primary view -->
 
         <!-- Office Grid decommissioned: Mission Desk is the primary view -->
-                <!-- REMOVED v1.77.3: gridView (legacy office grid) -->
-
         <!-- Org Chart decommissioned -->
-        <!-- REMOVED v1.77.3: hierarchyView -->
-
         <!-- ═══ Status Bar (Bottom) ═══ -->
-                <!-- REMOVED v1.77.3: legacy status bar stubs -->
-
     </div>
     <!-- /exec-container -->
 
     <!-- ═══ CEO Communications Hub (was Mailbox) ═══ -->
-        <!-- REMOVED v1.77.3: mailboxOverlay (CEO Communications) -->
-
     <!-- ═══ Agent TODO Panel ═══ -->
     <div class="todo-overlay" id="todoOverlay" role="dialog" aria-modal="true" aria-labelledby="todoTitle" aria-hidden="true">
         <div class="todo-backdrop" id="todoBackdrop"></div>
@@ -503,8 +497,6 @@
     </div>
 
     <!-- ═══ CEO Chat Panel (HIDDEN - moved to Communications Hub) ═══ -->
-        <!-- REMOVED v1.77.3: chatOverlay (legacy CEO Chat, replaced by chat view) -->
-
     <!-- ═══ Cron / Calendar Overlay (Feature 4) ═══ -->
     <div class="meeting-overlay" id="cronOverlay" role="dialog" aria-modal="true" aria-label="Scheduled Tasks" aria-hidden="true">
         <div class="meeting-backdrop" id="cronBackdrop"></div>
@@ -538,8 +530,6 @@
     </div>
 
     <!-- ═══ Missions Panel (NEW #2) ═══ -->
-        <!-- REMOVED v1.77.3: missionsOverlay (replaced by Active Missions) -->
-
     <!-- ═══ Settings Panel (NEW #3 + NEW #5) ═══ -->
     <div class="meeting-overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="Settings" aria-hidden="true">
         <div class="meeting-backdrop" id="settingsBackdrop"></div>
@@ -653,18 +643,26 @@
     <script src="auth.js"></script>
 <script src="demo-mode-patch.js"></script>
     <!-- SpawnKit SDK (unified data layer — replaces data-bridge.js + oc-data-store.js) -->
+    <!-- CDN: Markdown rendering + syntax highlighting (v1.82.2) -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/highlight.js@11/highlight.min.js"></script>
+
     <script src="../lib/demo-data.js"></script>
     <script src="../lib/spawnkit-sdk.js"></script>
     <script src="app.js"></script>
+
+    <!-- ═══ Phase 3 Libraries (v1.81.0+) ═══ -->
+    <script src="lib/markdown-renderer.js"></script>
+    <script src="lib/todo-widget.js"></script>
+    <script src="lib/state-manager.js"></script>
+    <script src="lib/app-shell.js"></script>
 
     <!-- ═══ Main App Logic ═══ -->
     <script src="main.js"></script>
     <script src="overlay-manager.js"></script>
     <script src="panel-controller.js?v=17350"></script>
     <script src="modules/overlays.js?v=17300"></script>
-    <!-- REMOVED v1.77.3: modules/chat.js (CEO Communications mailbox) -->
     <script src="modules/brainstorm.js"></script>
-    <!-- REMOVED v1.77.3: modules/missions.js (superseded by Active Missions) -->
     <script src="modules/active-missions.js"></script>
     <script src="modules/settings.js"></script>
     <script src="modules/marketplace.js"></script>
@@ -673,8 +671,6 @@
 
     <!-- ═══ Mission Desk — Chat-First UI ═══ -->
     <script src="mission-desk.js"></script>
-    <!-- REMOVED v1.77.3: modules/mission-control.js (superseded by Active Missions) -->
-    <!-- REMOVED v1.77.3: swarm-ui.js (cosmetic swarm animation, no refs) -->
 
     <!-- Fleet client disabled: relay endpoints not yet deployed. Re-enable when fleet.spawnkit.ai/api/fleet/* is live -->
     <!-- <script src="./src/fleet-client.js"></script> -->
@@ -685,18 +681,10 @@
 
     <!-- ═══ Orchestration Panel Logic ═══ -->
     <script src="orchestration.js"></script>
-
-
-    <!-- Mission Control HTML (Claude Cowork layout) -->
-    <link rel="stylesheet" href="mc-layout.css">
-        <!-- REMOVED v1.77.3: missionControlOverlay (replaced by Active Missions) -->
-
-
     <!-- ═══ CEO Mission Control JS (modular) ═══ -->
-    <!-- REMOVED v1.77.3: mc-sidebar-left.js (old MC 3-column) -->
-    <!-- REMOVED v1.77.3: mc-center.js (old MC 3-column) -->
-    <!-- REMOVED v1.77.3: mc-sidebar-right.js (old MC 3-column) -->
-    <!-- REMOVED v1.77.3: mc-core.js (MC overlay, replaced by Active Missions) -->
+
+
+
     <script src="skill-forge.js"></script>
     <script src="use-case-explorer.js"></script>
     <script src="skill-marketplace.js"></script>
@@ -779,15 +767,22 @@
     
     <!-- Panel Fixes - Enhance Cron and Add Agent panels -->
     <script src="panel-fixes.js?v=17300"></script>
-    <!-- REMOVED v1.77.3: exec-chat-widget.js (floating chat widget) -->
     <script src="exec-agent-pulse.js"></script>
 <script src="enhanced-agent-panel.js"></script>
-<!-- REMOVED v1.77.3: task-queue-manager.js (no external refs) -->
-<!-- REMOVED v1.77.3: smart-notifications.js (auto-open notifications) -->
-    
+
+    <!-- ═══ Phase 3 Components (v1.81.6+) ═══ -->
+    <script src="components/agent-card.js"></script>
+    <script src="components/skill-badge.js"></script>
+    <script src="components/memory-viewer.js"></script>
+    <script src="components/skill-suggestions.js"></script>
+
+    <!-- ═══ Phase 3 Pages (v1.81.7+) ═══ -->
+    <script src="pages/agent-detail.js"></script>
+    <script src="pages/skill-manager.js"></script>
+    <script src="pages/autoevolve-dashboard.js"></script>
+
     <!-- Version footer -->
-    <div id="sk-version" style="position:fixed;bottom:4px;right:8px;font-size:10px;color:rgba(142,142,147,0.5);z-index:99999;font-family:-apple-system,sans-serif;pointer-events:auto;cursor:pointer;" title="Click for changelog">v1.77.3</div>
-    <!-- REMOVED v1.77.3: upgrade-integration.js (Upgrade to Pro CTA) -->
+    <div id="sk-version" style="position:fixed;bottom:4px;right:8px;font-size:10px;color:rgba(142,142,147,0.5);z-index:99999;font-family:-apple-system,sans-serif;pointer-events:auto;cursor:pointer;" title="Click for changelog">v1.82.2</div>
     <script>
     // Version badge — click to show changelog (Executive style)
     (function() {
@@ -827,6 +822,14 @@
             });
         });
     })();
+    </script>
+
+    <!-- ═══ App Shell Init (v1.81.5) ═══ -->
+    <script>
+    if (window.AppShell) {
+      window.AppShell.init();
+      console.log('[index.html] AppShell.init() called');
+    }
     </script>
 </body>
 </html>

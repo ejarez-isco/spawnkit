@@ -2,8 +2,8 @@
 
 > **Date:** 2026-03-24  
 > **Current URL:** https://app.spawnkit.ai/office-executive/
-> **Version:** 1.77.3 (Navigation Redesign Complete)
-> **Total Files:** 25 JS + 4 CSS + 1 HTML
+> **Version:** 1.82.3 (V2 Phase 3 Complete)
+> **Total Files:** 36 JS + 3 CSS + 1 HTML
 
 ---
 
@@ -713,3 +713,53 @@ All 7 phases completed (v1.76.0 → v1.77.3):
 - [ ] `orchestration.js` — 900 lines, could be lazy-loaded or simplified
 - [ ] `channel-onboarding.js` — 1,295 lines, could be lazy-loaded
 - [ ] Consider bundling JS files for production (currently 25 separate requests)
+
+---
+
+## 10. V2 Phase 3 — New Files (v1.81.0 → v1.82.3)
+
+### 10.1 Libraries (`lib/`)
+| File | Lines | Purpose | Exports |
+|------|-------|---------|---------|
+| `lib/markdown-renderer.js` | 176 | Markdown → sanitized HTML via marked.js | `window.MarkdownRenderer` |
+| `lib/todo-widget.js` | 177 | Interactive TODO checklist component | `window.TodoWidget` |
+| `lib/state-manager.js` | 160 | Reactive data layer (AppState) | `window.AppState` |
+| `lib/app-shell.js` | 180 | Hash routing + app init | `window.AppShell` |
+
+### 10.2 Components (`components/`)
+| File | Lines | Purpose | Exports |
+|------|-------|---------|---------|
+| `components/agent-card.js` | 80 | Agent card: avatar, name, role, status | `window.AgentCard` |
+| `components/skill-badge.js` | 60 | Skill pill with install/remove action | `window.SkillBadge` |
+| `components/memory-viewer.js` | 120 | File tree sidebar + markdown content | `window.MemoryViewer` |
+| `components/skill-suggestions.js` | 100 | Suggested skills card from proposals | `window.SkillSuggestions` |
+
+### 10.3 Pages (`pages/`)
+| File | Lines | Purpose | Exports |
+|------|-------|---------|---------|
+| `pages/agent-detail.js` | 280 | Full agent detail: Chat/Skills/Memory/TODO/Activity | `window.AgentDetailPage` |
+| `pages/skill-manager.js` | 170 | Skill management: Installed/Marketplace/Create | `window.SkillManager` |
+| `pages/autoevolve-dashboard.js` | 200 | AutoEvolve targets, history, run actions | `window.AutoEvolveDashboard` |
+
+### 10.4 CSS
+| File | Size | Purpose |
+|------|------|---------|
+| `markdown.css` | 176 lines | Markdown rendering styles |
+| `unified-panel.css` | +520 lines | Component library CSS (TodoWidget, AgentCard, SkillBadge, MemoryViewer, tabs, etc.) |
+
+### 10.5 CDN Dependencies
+| Library | Purpose |
+|---------|---------|
+| `marked.js` | Markdown → HTML parsing (GFM, tables, task lists) |
+| `highlight.js@11` | Syntax highlighting in code blocks |
+
+### 10.6 Hash Routes (AppShell)
+| Hash | Target | Handler |
+|------|--------|---------|
+| `#brainstorm` | Brainstorm overlay | `openMeetingPanel()` |
+| `#missions` | Active Missions | `openActiveMissions()` |
+| `#settings` | Settings panel | `openSettingsPanel()` |
+| `#agent/:id` | Agent Detail Page | `openAgentDetailPage(id)` |
+| `#skills` | Skill Manager | `openSkillManager()` |
+| `#autoevolve` | AutoEvolve Dashboard | `openAutoEvolveDashboard()` |
+| `#schedule` | Scheduled Tasks | `openCronPanel()` |

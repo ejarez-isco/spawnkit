@@ -1,5 +1,85 @@
 # SpawnKit Changelog
 
+## v1.82.3 — 2026-03-24 23:55
+### Added — Model Config in Settings (Phase 3, Feature 14)
+- **Modified:** `server/office-executive/modules/settings.js` — AI Models section with config display + Test Connection button
+- Shows current model config from `GET /api/setup/models`
+- Test connection button validates model API connectivity
+
+## v1.82.2 — 2026-03-24 23:53
+### Changed — HTML Cleanup (Phase 3, Feature 13)
+- **Modified:** `server/office-executive/index.html`
+  - Added CDN tags: marked.js, highlight.js, highlight.js github-dark CSS
+  - Added `markdown.css` stylesheet
+  - Added all Phase 3 script tags: lib/*.js, components/*.js, pages/*.js
+  - Removed `mc-layout.css` link (unused since v1.77.3)
+  - Removed all `<!-- REMOVED -->` comments
+  - Added `AppShell.init()` call on page load
+  - Updated version badge to v1.82.2
+  - Proper script load order: CDN → libs → components → pages → app-shell
+
+## v1.82.1 — 2026-03-24 23:52
+### Changed — CSS Consolidation (Phase 3, Feature 12)
+- Removed `mc-layout.css` from HTML (1,052 lines of dead CSS)
+- Result: 3 CSS files — `styles.css` (main) + `unified-panel.css` (design system) + `markdown.css` (renderer)
+
+## v1.82.0 — 2026-03-24 23:50
+### Added — Auto-Skill Suggestion UI (Phase 3, Feature 11)
+- **New file:** `server/office-executive/components/skill-suggestions.js` (~100 LOC)
+  - "💡 Suggested Skills" card for Mission Desk
+  - Shows pending proposals with confidence scores
+  - Accept/Dismiss actions via `GET /api/skill-proposals`
+
+## v1.81.9 — 2026-03-24 23:48
+### Added — AutoEvolve Dashboard (Phase 3, Feature 10)
+- **New file:** `server/office-executive/pages/autoevolve-dashboard.js` (~200 LOC)
+  - Morning banner: "N skills improved overnight"
+  - Target list with score bars and history charts (CSS bar chart)
+  - Actions: Run Now, Register New Target, Remove
+  - Uses autoevolve REST API
+
+## v1.81.8 — 2026-03-24 23:46
+### Added — Skill Manager Page (Phase 3, Feature 9)
+- **New file:** `server/office-executive/pages/skill-manager.js` (~170 LOC)
+  - 3 tabs: Installed (with per-agent assignment matrix), Marketplace, Create
+  - Per-skill expand with assigned agents, add/remove buttons
+  - Uses `GET /api/skills` and `POST/DELETE /api/skills/assign`
+
+## v1.81.7 — 2026-03-24 23:44
+### Added — Agent Detail Page (Phase 3, Feature 8)
+- **New file:** `server/office-executive/pages/agent-detail.js` (~280 LOC)
+  - Full-screen agent detail view with 5 tabs: Chat | Skills | Memory | TODO | Activity
+  - Per-agent chat using existing chat API
+  - Skills tab with SkillBadge component, add/remove
+  - Memory tab with MemoryViewer component
+  - TODO tab with TodoWidget component
+  - Activity tab showing recent sessions
+
+## v1.81.6 — 2026-03-24 23:42
+### Added — Component Library (Phase 3, Feature 7)
+- **New file:** `server/office-executive/components/agent-card.js` (~80 LOC) — Agent card with avatar, name, role, status, skill count
+- **New file:** `server/office-executive/components/skill-badge.js` (~60 LOC) — Skill pill with name, install/remove action
+- **New file:** `server/office-executive/components/memory-viewer.js` (~120 LOC) — File tree sidebar + markdown content pane
+- **Modified:** `server/office-executive/unified-panel.css` — Added component CSS: AgentCard, SkillBadge, MemoryViewer
+
+## v1.81.5 — 2026-03-24 23:41
+### Added — App Shell (Phase 3, Feature 6)
+- **New file:** `server/office-executive/lib/app-shell.js` (~180 LOC)
+  - Unified app initialization: `AppShell.init()`
+  - Hash-based routing: `#brainstorm`, `#missions`, `#agent/:id`, `#skills`, `#autoevolve`, `#settings`, `#schedule`
+  - Navigation with back/forward support
+  - Default route registration for all panels
+
+## v1.81.4 — 2026-03-24 23:40
+### Added — State Manager (Phase 3, Feature 5)
+- **New file:** `server/office-executive/lib/state-manager.js` (~160 LOC)
+  - `window.AppState` — single source of truth for app data
+  - Methods: `load(key)`, `refresh(key)`, `subscribe(key, callback)`, `get(key)`, `set(key, value)`
+  - Reactive: subscribers notified on data change
+  - API-backed keys: agents, skills, missions, autoevolve, memory, models
+  - localStorage fallback for brainstorms and offline missions
+
+
 ## v1.80.6 — 2026-03-24 23:36
 ### Added — Skill Proposals API + Chat Integration (Phase 2, Feature 7) 🟢 Medium
 - **New file:** `server/routes/skill-proposals.js` (~137 LOC)

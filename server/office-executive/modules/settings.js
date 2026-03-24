@@ -32,6 +32,91 @@
     async function renderSettings() {
         var html = '';
 
+        // v1.82.3: AI Models section
+        html += '<div class="cron-group"><div class="cron-group-title">🧠 AI Models</div>';
+        html += '<div style="margin-bottom:8px;">';
+        html += '<div id="settingsModelConfig" style="padding:12px;background:var(--bg-tertiary);border-radius:10px;">';
+        html += '<div style="text-align:center;color:var(--text-tertiary);font-size:12px;">Loading model config...</div>';
+        html += '</div></div>';
+        html += '<button id="testModelConnection" style="width:100%;padding:10px;border:1px solid var(--exec-blue);background:transparent;color:var(--exec-blue);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">🔌 Test Connection</button>';
+        html += '</div>';
+
+        // Load model config async
+        (function() {
+            var mcEl = document.getElementById('settingsModelConfig');
+            if (!mcEl) return;
+            var apiBase = window.OC_API_URL || window.location.origin;
+            (window.skFetch || fetch)(apiBase + '/api/setup/models')
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    var models = data.models || data.config || data;
+                    if (!models || (Array.isArray(models) && models.length === 0)) {
+                        mcEl.innerHTML = '<div style="color:var(--text-tertiary);font-size:12px;">No models configured</div>';
+                        return;
+                    }
+                    var mhtml = '';
+                    if (Array.isArray(models)) {
+                        models.forEach(function(m) {
+                            var status = m.status || 'unknown';
+                            var statusIcon = status === 'active' || status === 'ok' ? '🟢' : status === 'error' ? '🔴' : '🟡';
+                            mhtml += '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-subtle);">';
+                            mhtml += '<span>' + statusIcon + '</span>';
+                            mhtml += '<div style="flex:1;"><div style="font-size:13px;font-weight:600;">' + (window.Exec && window.Exec.esc ? window.Exec.esc(m.model || m.name || 'Unknown') : (m.model || m.name || 'Unknown')) + '</div>';
+                            mhtml += '<div style="font-size:11px;color:var(--text-tertiary);">' + (window.Exec && window.Exec.esc ? window.Exec.esc(m.provider || '') : (m.provider || '')) + '</div></div>';
+                            mhtml += '</div>';
+                        });
+                    } else if (typeof models === 'object') {
+                        Object.keys(models).forEach(function(key) {
+                            var val = models[key];
+                            mhtml += '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border-subtle);">';
+                            mhtml += '<span style="font-size:12px;font-weight:600;color:var(--text-primary);">' + key + '</span>';
+                            mhtml += '<span style="font-size:12px;color:var(--text-secondary);">' + String(val) + '</span>';
+                            mhtml += '</div>';
+                        });
+                    }
+                    mcEl.innerHTML = mhtml || '<div style="color:var(--text-tertiary);font-size:12px;">Model data available</div>';
+                })
+                .catch(function() {
+                    mcEl.innerHTML = '<div style="color:var(--text-tertiary);font-size:12px;">Connect to view model config</div>';
+                });
+        })();
+
+        // Wire test connection button
+        setTimeout(function() {
+            var testBtn = document.getElementById('testModelConnection');
+            if (testBtn) {
+                testBtn.addEventListener('click', async function() {
+                    testBtn.disabled = true;
+                    testBtn.textContent = '🔄 Testing...';
+                    try {
+                        var apiBase = window.OC_API_URL || window.location.origin;
+                        var resp = await (window.skFetch || fetch)(apiBase + '/api/setup/models', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'test' }) });
+                        var data = await resp.json();
+                        if (data.ok || data.success) {
+                            testBtn.textContent = '✅ Connection OK';
+                            testBtn.style.borderColor = 'var(--exec-green)';
+                            testBtn.style.color = 'var(--exec-green)';
+                            if (showToast) showToast('✅ Model connection verified');
+                        } else {
+                            testBtn.textContent = '❌ Failed: ' + (data.error || 'Unknown');
+                            testBtn.style.borderColor = 'var(--status-error)';
+                            testBtn.style.color = 'var(--status-error)';
+                        }
+                    } catch(e) {
+                        testBtn.textContent = '❌ Error: ' + e.message;
+                        testBtn.style.borderColor = 'var(--status-error)';
+                        testBtn.style.color = 'var(--status-error)';
+                    }
+                    setTimeout(function() {
+                        testBtn.disabled = false;
+                        testBtn.textContent = '🔌 Test Connection';
+                        testBtn.style.borderColor = 'var(--exec-blue)';
+                        testBtn.style.color = 'var(--exec-blue)';
+                    }, 3000);
+                });
+            }
+        }, 100);
+
         // AI Provider section
         html += '<div class="cron-group"><div class="cron-group-title">🤖 AI Provider</div>';
         html += '<div class="cron-item" style="background:rgba(10,132,255,0.08);border:1px solid rgba(10,132,255,0.2);border-radius:10px;padding:12px;">';
