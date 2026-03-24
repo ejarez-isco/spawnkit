@@ -1,3 +1,20 @@
+## v1.77.2 — 2026-03-24 15:00 — Phase 5-6: Full Panel Harmonization
+### Changed
+- Settings overlay: slide-right (440px) → full-screen brainstorm-style
+- Agent Detail overlay: slide-right → full-screen brainstorm-style
+- Memory View: fixed conversion (was missed in v1.77.1)
+- Orchestration: fixed class conversion
+- Skills section remains inside Settings (canonical location since v1.76.0)
+- CSS z-index rule updated for meeting-overlay class
+- Total: 8 overlays now use meeting-overlay pattern
+
+### Panel Inventory (post-cleanup)
+- **meeting-overlay (full-screen):** Brainstorm, Active Missions, Cron, Memory, Remote, Orchestration, Settings, Agent Detail
+- **todo-overlay (slide-right):** Agent TODO — keeps agent avatar/name header
+- **chat-history-overlay (center modal):** Chat History, Add Agent Wizard
+- **theme-picker-overlay (center modal):** Theme Picker
+- **dialog (native):** Onboarding Wizard
+
 ## v1.77.1 — 2026-03-24 14:50 — Phase 5: Panel Consistency
 ### Changed
 - ALL overlays now use brainstorm-style full-screen (meeting-overlay class)

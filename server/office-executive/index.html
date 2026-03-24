@@ -11,7 +11,7 @@
       body.sk-auth-pending .sk-ob-overlay,
       body.sk-auth-pending #sk-version { visibility: visible; }
       /* Legacy Office Grid decommissioned — elements removed from DOM */
-    .cron-overlay.open { z-index: 10001 !important; }
+    .meeting-overlay.open { z-index: 10001 !important; }
     
     /* ── Typing dots animation ── */
     .typing-dots {
@@ -38,7 +38,7 @@
     }
 
 
-    /* v1.77.1: Agent bar active state */
+    /* v1.77.2: Agent bar active state */
     .md-agent-icon--active {
       background: var(--exec-blue, #007AFF) !important;
       border-radius: 50% !important;
@@ -430,19 +430,19 @@
         <!-- View Toggle removed: Mission Desk is the primary view -->
 
         <!-- Office Grid decommissioned: Mission Desk is the primary view -->
-                <!-- REMOVED v1.77.1: gridView (legacy office grid) -->
+                <!-- REMOVED v1.77.2: gridView (legacy office grid) -->
 
         <!-- Org Chart decommissioned -->
-        <!-- REMOVED v1.77.1: hierarchyView -->
+        <!-- REMOVED v1.77.2: hierarchyView -->
 
         <!-- ═══ Status Bar (Bottom) ═══ -->
-                <!-- REMOVED v1.77.1: legacy status bar stubs -->
+                <!-- REMOVED v1.77.2: legacy status bar stubs -->
 
     </div>
     <!-- /exec-container -->
 
     <!-- ═══ CEO Communications Hub (was Mailbox) ═══ -->
-        <!-- REMOVED v1.77.1: mailboxOverlay (CEO Communications) -->
+        <!-- REMOVED v1.77.2: mailboxOverlay (CEO Communications) -->
 
     <!-- ═══ Agent TODO Panel ═══ -->
     <div class="todo-overlay" id="todoOverlay" role="dialog" aria-modal="true" aria-labelledby="todoTitle" aria-hidden="true">
@@ -484,9 +484,9 @@
     </div>
 
     <!-- ═══ Agent Detail Panel (Feature 1) ═══ -->
-    <div class="detail-overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-label="Agent Details" aria-hidden="true">
-        <div class="detail-backdrop" id="detailBackdrop"></div>
-        <div class="detail-panel">
+    <div class="meeting-overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-label="Agent Details" aria-hidden="true">
+        <div class="meeting-backdrop" id="detailBackdrop"></div>
+        <div class="meeting-panel">
             <div class="detail-hero">
                 <div class="detail-hero-avatar" id="detailAvatar">
                     <div class="detail-hero-status" id="detailStatusDot"></div>
@@ -503,7 +503,7 @@
     </div>
 
     <!-- ═══ CEO Chat Panel (HIDDEN - moved to Communications Hub) ═══ -->
-        <!-- REMOVED v1.77.1: chatOverlay (legacy CEO Chat, replaced by chat view) -->
+        <!-- REMOVED v1.77.2: chatOverlay (legacy CEO Chat, replaced by chat view) -->
 
     <!-- ═══ Cron / Calendar Overlay (Feature 4) ═══ -->
     <div class="meeting-overlay" id="cronOverlay" role="dialog" aria-modal="true" aria-label="Scheduled Tasks" aria-hidden="true">
@@ -522,38 +522,35 @@
     </div>
 
     <!-- ═══ Memory View Overlay (Feature 5) ═══ -->
-    <div class="memory-overlay" id="memoryOverlay" role="dialog" aria-modal="true" aria-label="Memory View" aria-hidden="true">
-        <div class="memory-backdrop" id="memoryBackdrop"></div>
-        <div class="memory-panel">
-            <div class="memory-header">
-                <div class="memory-title">
-                    <span aria-hidden="true">🧠</span>
-                    Fleet Memory
+    <div class="meeting-overlay" id="memoryOverlay" role="dialog" aria-modal="true" aria-label="Memory View" aria-hidden="true">
+        <div class="meeting-backdrop" id="memoryBackdrop"></div>
+        <div class="meeting-panel">
+            <div class="meeting-header" style="padding:16px 24px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;gap:12px;">
+                <button id="memoryClose" aria-label="Close" style="background:var(--bg-tertiary);border:1px solid var(--border-subtle);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:var(--text-secondary);">←</button>
+                <div style="flex:1;font-size:18px;font-weight:700;color:var(--text-primary);">
+                    <span aria-hidden="true">🧠</span> Fleet Memory
                 </div>
-                <button class="memory-close" id="memoryClose" aria-label="Close">×</button>
             </div>
-            <div class="memory-body" id="memoryBody">
+            <div id="memoryBody" style="flex:1;overflow-y:auto;padding:24px;max-width:900px;margin:0 auto;width:100%;">
                 <div class="cron-empty">Loading memory…</div>
             </div>
         </div>
     </div>
 
     <!-- ═══ Missions Panel (NEW #2) ═══ -->
-        <!-- REMOVED v1.77.1: missionsOverlay (replaced by Active Missions) -->
+        <!-- REMOVED v1.77.2: missionsOverlay (replaced by Active Missions) -->
 
     <!-- ═══ Settings Panel (NEW #3 + NEW #5) ═══ -->
-    <div class="detail-overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="Settings" aria-hidden="true">
-        <div class="detail-backdrop" id="settingsBackdrop"></div>
-        <div class="detail-panel" style="width:440px;">
-            <div class="detail-hero" style="padding:20px 24px 16px;">
-                <div style="width:48px;height:48px;border-radius:50%;background:var(--exec-blue);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">⚙️</div>
-                <div class="detail-hero-info" style="flex:1;">
-                    <div class="detail-hero-name">Settings</div>
-                    <div class="detail-hero-role">Configuration & Preferences</div>
+    <div class="meeting-overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="Settings" aria-hidden="true">
+        <div class="meeting-backdrop" id="settingsBackdrop"></div>
+        <div class="meeting-panel">
+            <div class="meeting-header" style="padding:16px 24px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;gap:12px;">
+                <button id="settingsClose" aria-label="Close" style="background:var(--bg-tertiary);border:1px solid var(--border-subtle);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:var(--text-secondary);">←</button>
+                <div style="flex:1;font-size:18px;font-weight:700;color:var(--text-primary);">
+                    <span aria-hidden="true">⚙️</span> Settings
                 </div>
-                <button class="detail-close" id="settingsClose" aria-label="Close">×</button>
             </div>
-            <div class="detail-body" id="settingsBody" style="padding:16px 24px;overflow-y:auto;flex:1;">
+            <div id="settingsBody" style="flex:1;overflow-y:auto;padding:24px;max-width:900px;margin:0 auto;width:100%;">
                 <div style="color:var(--text-tertiary);font-size:13px;">Loading settings…</div>
             </div>
         </div>
@@ -610,7 +607,7 @@
     </div>
 
     <!-- ═══ Orchestration Panel ═══ -->
-    <div class="cron-overlay" id="orchestrationOverlay" role="dialog" aria-modal="true" aria-label="Orchestration" aria-hidden="true">
+    <div class="meeting-overlay" id="orchestrationOverlay" role="dialog" aria-modal="true" aria-label="Orchestration" aria-hidden="true">
         <div class="cron-backdrop" id="orchestrationBackdrop"></div>
         <div class="cron-panel" style="max-width:680px; max-height:85vh;">
             <div class="cron-header">
@@ -665,9 +662,9 @@
     <script src="overlay-manager.js"></script>
     <script src="panel-controller.js?v=17350"></script>
     <script src="modules/overlays.js?v=17300"></script>
-    <!-- REMOVED v1.77.1: modules/chat.js (CEO Communications mailbox) -->
+    <!-- REMOVED v1.77.2: modules/chat.js (CEO Communications mailbox) -->
     <script src="modules/brainstorm.js"></script>
-    <!-- REMOVED v1.77.1: modules/missions.js (superseded by Active Missions) -->
+    <!-- REMOVED v1.77.2: modules/missions.js (superseded by Active Missions) -->
     <script src="modules/active-missions.js"></script>
     <script src="modules/settings.js"></script>
     <script src="modules/marketplace.js"></script>
@@ -676,8 +673,8 @@
 
     <!-- ═══ Mission Desk — Chat-First UI ═══ -->
     <script src="mission-desk.js"></script>
-    <!-- REMOVED v1.77.1: modules/mission-control.js (superseded by Active Missions) -->
-    <!-- REMOVED v1.77.1: swarm-ui.js (cosmetic swarm animation, no refs) -->
+    <!-- REMOVED v1.77.2: modules/mission-control.js (superseded by Active Missions) -->
+    <!-- REMOVED v1.77.2: swarm-ui.js (cosmetic swarm animation, no refs) -->
 
     <!-- Fleet client disabled: relay endpoints not yet deployed. Re-enable when fleet.spawnkit.ai/api/fleet/* is live -->
     <!-- <script src="./src/fleet-client.js"></script> -->
@@ -692,14 +689,14 @@
 
     <!-- Mission Control HTML (Claude Cowork layout) -->
     <link rel="stylesheet" href="mc-layout.css">
-        <!-- REMOVED v1.77.1: missionControlOverlay (replaced by Active Missions) -->
+        <!-- REMOVED v1.77.2: missionControlOverlay (replaced by Active Missions) -->
 
 
     <!-- ═══ CEO Mission Control JS (modular) ═══ -->
-    <!-- REMOVED v1.77.1: mc-sidebar-left.js (old MC 3-column) -->
-    <!-- REMOVED v1.77.1: mc-center.js (old MC 3-column) -->
-    <!-- REMOVED v1.77.1: mc-sidebar-right.js (old MC 3-column) -->
-    <!-- REMOVED v1.77.1: mc-core.js (MC overlay, replaced by Active Missions) -->
+    <!-- REMOVED v1.77.2: mc-sidebar-left.js (old MC 3-column) -->
+    <!-- REMOVED v1.77.2: mc-center.js (old MC 3-column) -->
+    <!-- REMOVED v1.77.2: mc-sidebar-right.js (old MC 3-column) -->
+    <!-- REMOVED v1.77.2: mc-core.js (MC overlay, replaced by Active Missions) -->
     <script src="skill-forge.js"></script>
     <script src="use-case-explorer.js"></script>
     <script src="skill-marketplace.js"></script>
@@ -782,15 +779,15 @@
     
     <!-- Panel Fixes - Enhance Cron and Add Agent panels -->
     <script src="panel-fixes.js?v=17300"></script>
-    <!-- REMOVED v1.77.1: exec-chat-widget.js (floating chat widget) -->
+    <!-- REMOVED v1.77.2: exec-chat-widget.js (floating chat widget) -->
     <script src="exec-agent-pulse.js"></script>
 <script src="enhanced-agent-panel.js"></script>
-<!-- REMOVED v1.77.1: task-queue-manager.js (no external refs) -->
-<!-- REMOVED v1.77.1: smart-notifications.js (auto-open notifications) -->
+<!-- REMOVED v1.77.2: task-queue-manager.js (no external refs) -->
+<!-- REMOVED v1.77.2: smart-notifications.js (auto-open notifications) -->
     
     <!-- Version footer -->
-    <div id="sk-version" style="position:fixed;bottom:4px;right:8px;font-size:10px;color:rgba(142,142,147,0.5);z-index:99999;font-family:-apple-system,sans-serif;pointer-events:auto;cursor:pointer;" title="Click for changelog">v1.77.1</div>
-    <!-- REMOVED v1.77.1: upgrade-integration.js (Upgrade to Pro CTA) -->
+    <div id="sk-version" style="position:fixed;bottom:4px;right:8px;font-size:10px;color:rgba(142,142,147,0.5);z-index:99999;font-family:-apple-system,sans-serif;pointer-events:auto;cursor:pointer;" title="Click for changelog">v1.77.2</div>
+    <!-- REMOVED v1.77.2: upgrade-integration.js (Upgrade to Pro CTA) -->
     <script>
     // Version badge — click to show changelog (Executive style)
     (function() {
