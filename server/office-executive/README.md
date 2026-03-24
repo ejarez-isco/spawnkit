@@ -66,7 +66,7 @@ The primary production theme. 2D vanilla JS dashboard.
 
 ## Version
 
-Current: v1.75.1 — UnifiedPanel v1.0 design system (harmonized overlay panels), demo mode fixes for chat widget and agent templates, unified checkout flow, improved changelog overlay close button
+Current: v1.76.3 — Mission Task List: Drag-to-Reorder + Sequential Execution with enhanced UX, Active Missions overlay with brainstorm-style full-screen UI, multi-agent chat refactor, and navigation redesign (pruned redundant features)
 
 ## Dependencies
 
