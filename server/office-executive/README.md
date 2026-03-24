@@ -12,13 +12,14 @@ The primary production theme. 2D vanilla JS dashboard.
 - `agents.js` — Agent creation wizard
 - `auth.js` — Client-side auth gate (Bearer token check) with 3-second safety timeout + demo mode fallback
 - `config.js` — Theme configuration
-- `mission-desk.js` — Mission desk UI (create, view, manage missions)
+- `mission-desk.js` — Mission desk UI (create, view, manage missions) with demo mode agent naming
 - `mission-control.js` — CEO Mission Control (chat, tasks, fleet, remote tabs)
 - Uses unified SpawnKit SDK (`../lib/spawnkit-sdk.js`) for all data management (replaced legacy `oc-data-store.js` + `src/data-bridge.js`)
 - `orchestration.js` — Orchestration panel
 - `onboarding.js` — First-time user onboarding flow with demo mode detection and returning user handling
 - `overlay-manager.js` — Overlay/modal system
 - `smart-notifications.js` — Notification display
+- `unified-panel.css` — UnifiedPanel v1.0 design system for harmonized overlay styling
 
 **Mission Control layout:**
 - `mc-center.js`, `mc-core.js`, `mc-sidebar-left.js`, `mc-sidebar-right.js` — Mission Control layout
@@ -33,13 +34,13 @@ The primary production theme. 2D vanilla JS dashboard.
 - `use-case-explorer.js` — Use case explorer
 - `feature-toolbar.js` — Feature toolbar
 - `exec-agent-pulse.js` — Agent pulse animation
-- `exec-chat-widget.js` — Chat widget
+- `exec-chat-widget.js` — Chat widget with demo mode agent naming
 - `log-stream-ui.js` — Log stream display (F002)
 - `enhanced-agent-panel.js` — Enhanced agent panel
 - `panel-controller.js` — v1.0 overlay management system (opens/closes panels, single-panel rule, escape/backdrop handlers)
 - `panel-fixes.js` — Panel bug fixes (cron/missions demo mode + unified demo flag detection)
 - `task-queue-manager.js` — Task queue management
-- `upgrade-integration.js` — Upgrade integration
+- `upgrade-integration.js` — Upgrade integration with unified /deploy checkout
 - `demo-mode-patch.js` — Demo mode patches
 
 ## Modules subdirectory (modules/)
@@ -65,7 +66,7 @@ The primary production theme. 2D vanilla JS dashboard.
 
 ## Version
 
-Current: v1.73.7 — Fixed Add Task replaces demo tasks bug (BUG-016), onboarding beat transition flicker (ONB-003), and multiple overlays opening simultaneously (BUG-007)
+Current: v1.74.0 — UnifiedPanel v1.0 design system (harmonized overlay panels), demo mode fixes for chat widget and agent templates, unified checkout flow
 
 ## Dependencies
 
