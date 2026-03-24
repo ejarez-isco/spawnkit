@@ -1,4 +1,12 @@
 # SpawnKit Changelog
+
+## v1.80.1 — 2026-03-24 23:25
+### Added — AutoEvolve Scorers (Phase 2, Feature 2) 🔴 Critical
+- **New file:** `server/lib/autoevolve-scorers.js` (~210 LOC)
+  - `skillCompletenessScorer()`: 30 binary criteria across 6 categories (Structure, Clarity, Actionability, Completeness, Best Practices, Agent-Native)
+  - `soulClarityScorer()`: 20 binary criteria for SOUL.md persona files
+  - `genericFileScorer()`: 10 basic quality criteria for any file
+  - All return float 0.0-1.0 with `[AutoEvolveScorers]` prefixed logging
 ## v1.80.0 — 2026-03-24 23:20
 ### Added — AutoEvolve Engine (Phase 2, Feature 1) 🔴 Critical
 - **New file:** `server/lib/autoevolve-engine.js` (~280 LOC)
