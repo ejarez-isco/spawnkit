@@ -13,7 +13,6 @@ The primary production theme. 2D vanilla JS dashboard.
 - `auth.js` — Client-side auth gate (Bearer token check) with 3-second safety timeout + demo mode fallback
 - `config.js` — Theme configuration
 - `mission-desk.js` — Mission desk UI (create, view, manage missions) with demo mode agent naming
-- `mission-control.js` — CEO Mission Control (chat, tasks, fleet, remote tabs)
 - Uses unified SpawnKit SDK (`../lib/spawnkit-sdk.js`) for all data management (replaced legacy `oc-data-store.js` + `src/data-bridge.js`)
 - `orchestration.js` — Orchestration panel
 - `onboarding.js` — First-time user onboarding flow with demo mode detection and returning user handling
@@ -30,12 +29,10 @@ The primary production theme. 2D vanilla JS dashboard.
 - `skill-forge.js` — Skill creation UI
 - `skill-marketplace.js` — Skill marketplace
 - `swarm-ui.js` — Swarm visualization
-- `usage-metrics-ui.js` — Usage metrics display
 - `use-case-explorer.js` — Use case explorer
 - `feature-toolbar.js` — Feature toolbar
 - `exec-agent-pulse.js` — Agent pulse animation
 - `exec-chat-widget.js` — Chat widget with demo mode agent naming
-- `log-stream-ui.js` — Log stream display (F002)
 - `enhanced-agent-panel.js` — Enhanced agent panel
 - `panel-controller.js` — v1.0 overlay management system (opens/closes panels, single-panel rule, escape/backdrop handlers)
 - `panel-fixes.js` — Panel bug fixes (cron/missions demo mode + unified demo flag detection)
@@ -66,7 +63,7 @@ The primary production theme. 2D vanilla JS dashboard.
 
 ## Version
 
-Current: v1.76.3 — Mission Task List: Drag-to-Reorder + Sequential Execution with enhanced UX, Active Missions overlay with brainstorm-style full-screen UI, multi-agent chat refactor, and navigation redesign (pruned redundant features)
+Current: v1.77.0 — Clean architecture update: removed deprecated components (log-stream-ui.js, usage-metrics-ui.js, mission-control.js, oc-data-store.js), updated communications panel handler, theme version updated to v1.77.0
 
 ## Dependencies
 
