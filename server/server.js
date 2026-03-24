@@ -65,6 +65,8 @@ const notificationRoutes = require('./routes/notifications');                 //
 const villageRoutes = require('./routes/village');                            // U4: Village persistence
 const themesRoutes = require('./routes/themes');                              // Theme auto-discovery
 const skillsRoutes = require('./routes/skills');                              // V2 Phase 1: Skill Assignment
+const autoevolveRoutes = require('./routes/autoevolve');                        // V2 Phase 2: AutoEvolve
+const skillProposalRoutes = require('./routes/skill-proposals');                // V2 Phase 2: Skill Proposals
 
 // ── Version Management ──────────────────────────────────────────────────
 function performUpdate() {
@@ -178,6 +180,8 @@ const server = http.createServer(async (req, res) => {
     // U4 Phase 2: Village persistence
     if (req.url.startsWith('/api/oc/village'))  { if (await villageRoutes(req, res, ctx) !== false) return; }
     if (req.url.startsWith('/api/themes'))      { if (await themesRoutes(req, res, ctx) !== false) return; }
+    if (req.url.startsWith('/api/autoevolve'))    { if (await autoevolveRoutes(req, res, ctx) !== false) return; } // V2: AutoEvolve
+    if (req.url.startsWith('/api/skill-proposals')) { if (await skillProposalRoutes(req, res, ctx) !== false) return; } // V2: Skill Proposals
     if (req.url.startsWith('/api/skills'))      { if (await skillsRoutes(req, res, ctx) !== false) return; } // V2: Skills
         if (req.url.startsWith('/api/oc/'))        { if (await ocDataRoutes(req, res, ctx) !== false) return; }
 

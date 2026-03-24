@@ -1,5 +1,17 @@
 # SpawnKit Changelog
 
+## v1.80.3 — 2026-03-24 23:30
+### Added — AutoEvolve REST API (Phase 2, Feature 4) 🟡 High
+- **New file:** `server/routes/autoevolve.js` (~220 LOC)
+  - `GET /api/autoevolve/targets` — list registered targets with stats
+  - `POST /api/autoevolve/register` — register target with type and iterations
+  - `DELETE /api/autoevolve/:targetId` — unregister target
+  - `POST /api/autoevolve/run` — trigger nightly run for all targets
+  - `POST /api/autoevolve/run/:targetId` — run single target now
+  - `GET /api/autoevolve/history/:targetId` — parsed results.tsv history
+  - `GET /api/autoevolve/report` — latest nightly report
+- **Modified:** `server/server.js` — registered autoevolve routes
+
 ## v1.80.2 — 2026-03-24 23:28
 ### Added — AutoEvolve Scheduler (Phase 2, Feature 3) 🟡 High
 - **New file:** `server/lib/autoevolve-scheduler.js` (~260 LOC)
