@@ -275,7 +275,7 @@
             var name = agent ? agent.name : msg.agent;
             return '<div style="margin-bottom:12px;">' +
                 '<div style="font-size:11px;color:var(--text-tertiary);margin-bottom:2px;">' + esc(name) + ' • ' + msg.time + '</div>' +
-                '<div style="font-size:13px;color:var(--text-primary);line-height:1.5;padding:8px 12px;background:var(--bg-secondary,#F9F9F9);border-radius:10px;">' + esc(msg.text) + '</div>' +
+                '<div class="markdown-body" style="font-size:13px;color:var(--text-primary);line-height:1.5;padding:8px 12px;background:var(--bg-secondary,#F9F9F9);border-radius:10px;">' + (window.MarkdownRenderer ? window.MarkdownRenderer.render(msg.text) : esc(msg.text)) + '</div>' +
             '</div>';
         }).join('');
 

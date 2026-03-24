@@ -24,8 +24,31 @@ class AutoEvolveScheduler {
     this.workspace = workspace;
     this.engine = engine;
     this.targetsPath = path.join(workspace, TARGETS_FILENAME);
+    /** @private Per-target lock map to prevent concurrent runs */
+    this._runningTargets = new Map();
     console.log('[AutoEvolveScheduler] Initialized, targets at:', this.targetsPath);
   }
+
+  /**
+   * Check if a target is currently running. Returns true if locked.
+   * @param {string} targetPath
+   * @returns {boolean}
+   */
+  isRunning(targetPath) { return this._runningTargets.has(targetPath); }
+
+  /**
+   * Acquire lock for a target. Returns false if already running.
+   * @param {string} targetPath
+   * @returns {boolean}
+   */
+  _acquireLock(targetPath) {
+    if (this._runningTargets.has(targetPath)) return false;
+    this._runningTargets.set(targetPath, Date.now());
+    return true;
+  }
+
+  /** Release lock for a target */
+  _releaseLock(targetPath) { this._runningTargets.delete(targetPath); }
 
   /**
    * Register a target for nightly evolution.
@@ -40,6 +63,12 @@ class AutoEvolveScheduler {
    */
   async register(config) {
     const { targetPath, type = 'custom', evalScript, programMd, maxIterations = 20, schedule } = config;
+
+    // Security: validate targetPath is within workspace
+    const resolved = path.resolve(targetPath);
+    if (!resolved.startsWith(path.resolve(this.workspace))) {
+      throw new Error('targetPath must be within workspace');
+    }
 
     if (!fs.existsSync(targetPath)) {
       throw new Error('Target file not found: ' + targetPath);
@@ -119,6 +148,12 @@ class AutoEvolveScheduler {
     const results = [];
 
     for (const target of targets) {
+      // Acquire per-target lock to prevent concurrent runs
+      if (!this._acquireLock(target.targetPath)) {
+        console.warn(`[AutoEvolveScheduler] Skipping ${target.targetPath} — already running`);
+        results.push({ id: target.id, targetPath: target.targetPath, skipped: true, reason: 'already running' });
+        continue;
+      }
       console.log(`[AutoEvolveScheduler] Running: ${target.targetPath} (type: ${target.type})`);
 
       try {
@@ -173,6 +208,8 @@ class AutoEvolveScheduler {
           type: target.type,
           error: e.message,
         });
+      } finally {
+        this._releaseLock(target.targetPath);
       }
     }
 

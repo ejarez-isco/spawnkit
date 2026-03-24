@@ -317,3 +317,132 @@
         box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
     }
 }
+
+/* ═══════════════════════════════════════════════
+   TodoWidget Styles — v1.81.1
+   ═══════════════════════════════════════════════ */
+
+.tw-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tw-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--bg-tertiary, rgba(0,0,0,0.03));
+  border: 1px solid var(--border-subtle, rgba(0,0,0,0.06));
+  border-radius: 10px;
+  transition: all 0.2s ease;
+  cursor: default;
+}
+.tw-item:hover {
+  border-color: var(--border-medium, rgba(0,0,0,0.12));
+}
+.tw-item--done .tw-text {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+.tw-item--high {
+  border-left: 3px solid var(--status-error, #FF453A);
+}
+.tw-item--low {
+  border-left: 3px solid var(--text-tertiary, #AEAEB2);
+}
+.tw-item--dragging {
+  opacity: 0.4;
+}
+.tw-item--dragover {
+  border-color: var(--exec-blue, #007AFF);
+  background: rgba(0,122,255,0.06);
+}
+
+/* Checkbox */
+.tw-check {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.tw-check input {
+  accent-color: var(--exec-blue, #007AFF);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+.tw-checkmark { display: none; }
+
+/* Text */
+.tw-text {
+  flex: 1;
+  font-size: 13px;
+  color: var(--text-primary, #1D1D1F);
+  line-height: 1.4;
+}
+
+/* Delete */
+.tw-delete {
+  background: none;
+  border: none;
+  color: var(--text-tertiary, #AEAEB2);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  opacity: 0;
+  transition: all 0.15s;
+}
+.tw-item:hover .tw-delete {
+  opacity: 1;
+}
+.tw-delete:hover {
+  color: var(--status-error, #FF453A);
+  background: rgba(255,69,58,0.08);
+}
+
+/* Add input */
+.tw-add {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.tw-add-input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid var(--border-medium, rgba(0,0,0,0.12));
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: inherit;
+  background: var(--bg-primary, #fff);
+  color: var(--text-primary, #1D1D1F);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.tw-add-input:focus {
+  border-color: var(--exec-blue, #007AFF);
+}
+.tw-add-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: var(--exec-blue, #007AFF);
+  color: #fff;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.tw-add-btn:hover {
+  opacity: 0.85;
+}
+
+/* Empty state */
+.tw-empty {
+  text-align: center;
+  padding: 24px;
+  color: var(--text-tertiary, #AEAEB2);
+  font-size: 13px;
+}

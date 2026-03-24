@@ -71,12 +71,25 @@
   }
 
   function fmt(text) {
+    // Use MarkdownRenderer if available (v1.81.2+)
+    if (window.MarkdownRenderer && window.MarkdownRenderer.render) {
+      return window.MarkdownRenderer.render(text);
+    }
+    // Fallback: basic formatting
     var s = esc(text);
     s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
     s = s.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
     return s.replace(/\n/g, '<br>');
   }
+
+
+
+
+
+
+
+
 
   function timeNow() {
     var d = new Date();
@@ -184,7 +197,7 @@
         : fmt(m.text);
       return '<div class="md-msg md-msg--ai' + (m.typing ? ' md-msg--typing' : '') + '">' +
         '<div class="md-msg-avatar"><svg viewBox="0 0 48 48"><use href="' + (getAgentInfo(_currentChatAgent).avatar || '#avatar-ceo') + '"/></svg></div>' +
-        '<div class="md-msg-content">' + body + '</div></div>';
+        '<div class="md-msg-content markdown-body">' + body + '</div></div>';
     }).join('');
     thread.scrollTop = thread.scrollHeight;
   }

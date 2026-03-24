@@ -13,7 +13,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
+const { execSync, execFileSync } = require('child_process');
 
 // LLM call helper — uses CLIProxyAPI
 const LLM_URL = process.env.LLM_PROXY_URL || 'http://127.0.0.1:8317';
@@ -81,8 +81,15 @@ function parseScore(stdout) {
  * @returns {{ stdout: string, exitCode: number }}
  */
 function runCommand(cmd, cwd, timeoutMs = 300000) {
+  // Security: use execFileSync to avoid shell injection.
+  // cmd must be a path to an executable script.
+  const resolved = path.resolve(cwd, cmd);
+  if (!fs.existsSync(resolved)) {
+    console.error('[AutoEvolve] Eval script not found:', resolved);
+    return { stdout: 'ERROR: eval script not found: ' + resolved, exitCode: 127 };
+  }
   try {
-    const stdout = execSync(cmd, {
+    const stdout = execFileSync(resolved, [], {
       cwd,
       encoding: 'utf8',
       timeout: timeoutMs,
@@ -105,7 +112,9 @@ function runCommand(cmd, cwd, timeoutMs = 300000) {
  * @returns {string} stdout
  */
 function git(args, cwd) {
-  return execSync(`git ${args}`, { cwd, encoding: 'utf8', timeout: 15000 }).trim();
+  // Use execFileSync to avoid shell injection in git args
+  const gitArgs = args.split(/\s+/).filter(Boolean);
+  return execFileSync('git', gitArgs, { cwd, encoding: 'utf8', timeout: 15000 }).trim();
 }
 
 class AutoEvolveEngine {

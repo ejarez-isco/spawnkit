@@ -67,8 +67,14 @@ module.exports = async function autoevolveRoutes(req, res, ctx) {
   if (!req.url.startsWith('/api/autoevolve')) return false;
 
   const { segments, query } = parseUrl(req.url);
-  const { readBody } = ctx;
+  const { readBody, OC_TOKEN } = ctx;
   res.setHeader('Content-Type', 'application/json');
+
+  /** @private Auth guard for mutating endpoints */
+  function requireAuth(req) {
+    const authHeader = (req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
+    return authHeader === (process.env.SPAWNKIT_API_TOKEN || '') || authHeader === OC_TOKEN;
+  }
 
   try {
     // GET /api/autoevolve/targets — list all targets
@@ -80,8 +86,9 @@ module.exports = async function autoevolveRoutes(req, res, ctx) {
       return true;
     }
 
-    // POST /api/autoevolve/register — register a new target
+    // POST /api/autoevolve/register — register a new target (auth required)
     if (req.method === 'POST' && segments[0] === 'register' && segments.length === 1) {
+      if (!requireAuth(req)) { res.writeHead(401); res.end(JSON.stringify({ error: 'unauthorized' })); return true; }
       const body = await readBody(req);
       if (!body?.targetPath) {
         res.writeHead(400);
@@ -102,8 +109,9 @@ module.exports = async function autoevolveRoutes(req, res, ctx) {
       return true;
     }
 
-    // DELETE /api/autoevolve/:targetId — unregister
+    // DELETE /api/autoevolve/:targetId — unregister (auth required)
     if (req.method === 'DELETE' && segments.length === 1 && segments[0] !== 'targets') {
+      if (!requireAuth(req)) { res.writeHead(401); res.end(JSON.stringify({ error: 'unauthorized' })); return true; }
       const targetId = segments[0];
       const sched = getScheduler(ctx);
       const removed = await sched.unregister(targetId);
@@ -112,8 +120,9 @@ module.exports = async function autoevolveRoutes(req, res, ctx) {
       return true;
     }
 
-    // POST /api/autoevolve/run — trigger all targets
+    // POST /api/autoevolve/run — trigger all targets (auth required)
     if (req.method === 'POST' && segments[0] === 'run' && segments.length === 1) {
+      if (!requireAuth(req)) { res.writeHead(401); res.end(JSON.stringify({ error: 'unauthorized' })); return true; }
       const sched = getScheduler(ctx);
       // Run async, return immediately
       res.writeHead(202);
@@ -123,8 +132,9 @@ module.exports = async function autoevolveRoutes(req, res, ctx) {
       return true;
     }
 
-    // POST /api/autoevolve/run/:targetId — run single target
+    // POST /api/autoevolve/run/:targetId — run single target (auth required)
     if (req.method === 'POST' && segments[0] === 'run' && segments.length === 2) {
+      if (!requireAuth(req)) { res.writeHead(401); res.end(JSON.stringify({ error: 'unauthorized' })); return true; }
       const targetId = segments[1];
       const sched = getScheduler(ctx);
       const targets = await sched.listTargets();

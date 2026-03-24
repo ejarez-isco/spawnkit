@@ -61,12 +61,19 @@ async function skillProposalRoutes(req, res, ctx) {
   if (!req.url.startsWith('/api/skill-proposals')) return false;
 
   const segments = parseSegments(req.url);
+  const { OC_TOKEN } = ctx;
   res.setHeader('Content-Type', 'application/json');
+
+  /** @private Auth guard */
+  function requireAuth(req) {
+    const authHeader = (req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
+    return authHeader === (process.env.SPAWNKIT_API_TOKEN || '') || authHeader === OC_TOKEN;
+  }
 
   try {
     const { tracker: t, proposer: p } = getInstances(ctx);
 
-    // GET /api/skill-proposals — list pending proposals
+    // GET /api/skill-proposals — list pending proposals (read-only, no auth)
     if (req.method === 'GET' && segments.length === 0) {
       const proposals = await p.listProposals();
       res.writeHead(200);
@@ -74,8 +81,9 @@ async function skillProposalRoutes(req, res, ctx) {
       return true;
     }
 
-    // POST /api/skill-proposals/analyze — trigger pattern analysis
+    // POST /api/skill-proposals/analyze — trigger pattern analysis (auth required)
     if (req.method === 'POST' && segments[0] === 'analyze' && segments.length === 1) {
+      if (!requireAuth(req)) { res.writeHead(401); res.end(JSON.stringify({ error: 'unauthorized' })); return true; }
       console.log('[SkillProposalsAPI] Triggering pattern analysis');
       const patterns = await t.analyze();
 
@@ -95,8 +103,9 @@ async function skillProposalRoutes(req, res, ctx) {
       return true;
     }
 
-    // POST /api/skill-proposals/:id/accept
+    // POST /api/skill-proposals/:id/accept (auth required)
     if (req.method === 'POST' && segments.length === 2 && segments[1] === 'accept') {
+      if (!requireAuth(req)) { res.writeHead(401); res.end(JSON.stringify({ error: 'unauthorized' })); return true; }
       const proposalId = segments[0];
       const result = await p.accept(proposalId);
       res.writeHead(200);
@@ -104,8 +113,9 @@ async function skillProposalRoutes(req, res, ctx) {
       return true;
     }
 
-    // POST /api/skill-proposals/:id/dismiss
+    // POST /api/skill-proposals/:id/dismiss (auth required)
     if (req.method === 'POST' && segments.length === 2 && segments[1] === 'dismiss') {
+      if (!requireAuth(req)) { res.writeHead(401); res.end(JSON.stringify({ error: 'unauthorized' })); return true; }
       const proposalId = segments[0];
       const dismissed = await p.dismiss(proposalId);
       res.writeHead(dismissed ? 200 : 404);

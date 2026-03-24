@@ -1014,6 +1014,11 @@
 
     function renderMarkdown(mdStr) {
         if (!mdStr) return '<em>No content</em>';
+        // v1.81.2: Use global MarkdownRenderer if available
+        if (window.MarkdownRenderer && window.MarkdownRenderer.render) {
+            return window.MarkdownRenderer.render(mdStr);
+        }
+        // Fallback
         return mdStr
             .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
             .replace(/^### (.+)$/gm, '<h3>$1</h3>')
@@ -1107,7 +1112,7 @@
                 memHtml += '<div class="memory-section-title">\ud83d\udd34 Golden Rules</div>';
                 goldenMatch.forEach(function(rule) {
                     memHtml += '<div class="memory-golden-rules" style="background:rgba(255,69,58,0.06);border:1px solid rgba(255,69,58,0.15);border-radius:10px;padding:12px;margin-bottom:8px;">';
-                    memHtml += '<div class="memory-content-md">' + renderMarkdown(rule.trim()) + '</div>';
+                    memHtml += '<div class="memory-content-md markdown-body">' + renderMarkdown(rule.trim()) + '</div>';
                     memHtml += '</div>';
                 });
                 memHtml += '</div>';
@@ -1116,7 +1121,7 @@
             // Full MEMORY.md
             memHtml += '<div class="memory-section">';
             memHtml += '<div class="memory-section-title">\ud83d\udcdd MEMORY.md <span style="font-weight:400;color:var(--text-tertiary);text-transform:none;letter-spacing:0">(' + (mem.longTerm.size ? (mem.longTerm.size / 1024).toFixed(1) + ' KB' : '\u2014') + ')</span></div>';
-            memHtml += '<div class="memory-content-md" style="background:var(--bg-tertiary);border-radius:10px;padding:14px;font-size:12px;line-height:1.6;max-height:300px;overflow-y:auto;">' + renderMarkdown(content.substring(0, 3000)) + '</div>';
+            memHtml += '<div class="memory-content-md markdown-body" style="background:var(--bg-tertiary);border-radius:10px;padding:14px;font-size:12px;line-height:1.6;max-height:300px;overflow-y:auto;">' + renderMarkdown(content.substring(0, 3000)) + '</div>';
             if (content.length > 3000) {
                 memHtml += '<div style="color:var(--text-tertiary);font-size:11px;margin-top:8px">\u2026truncated (' + content.length + ' chars total)</div>';
             }
@@ -1145,7 +1150,7 @@
         if (mem.heartbeat) {
             memHtml += '<div class="memory-section">';
             memHtml += '<div class="memory-section-title">\ud83d\udc93 Heartbeat State</div>';
-            memHtml += '<div class="memory-content-md"><pre style="font-size:11px;background:var(--bg-tertiary);padding:10px;border-radius:8px;overflow-x:auto">' + JSON.stringify(mem.heartbeat, null, 2).replace(/</g,'&lt;') + '</pre></div>';
+            memHtml += '<div class="memory-content-md markdown-body"><pre style="font-size:11px;background:var(--bg-tertiary);padding:10px;border-radius:8px;overflow-x:auto">' + JSON.stringify(mem.heartbeat, null, 2).replace(/</g,'&lt;') + '</pre></div>';
             memHtml += '</div>';
         }
 

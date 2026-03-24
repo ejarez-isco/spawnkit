@@ -117,11 +117,12 @@
             html += '</div>';
         }
         if (result.answer) {
-            html += '<div style="background:white;border:1px solid var(--exec-gray-200,#e5e7eb);border-radius:10px;padding:16px;margin-bottom:16px;font-size:13px;line-height:1.6;max-height:400px;overflow-y:auto;">';
+            html += '<div class="markdown-body" style="background:white;border:1px solid var(--exec-gray-200,#e5e7eb);border-radius:10px;padding:16px;margin-bottom:16px;font-size:13px;line-height:1.6;max-height:400px;overflow-y:auto;">';
             html += typeof window.renderMarkdown === 'function' ? window.renderMarkdown(result.answer) : '<pre style="white-space:pre-wrap;font-family:inherit;margin:0;">' + esc(result.answer) + '</pre>';
             html += '</div>';
         }
         html += '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">';
+        html += '<button class="brainstorm-btn-secondary" id="btnBrainstormToMission" style="background:linear-gradient(135deg,#30D158,#34C759);color:white;border:none;font-weight:600;">🚀 Launch as Mission</button>';
         html += '<button class="brainstorm-btn-secondary" id="btnBrainstormFollowUp" style="background:var(--exec-blue);color:white;border:none;font-weight:600;">💬 Follow Up</button>';
         html += '<button class="brainstorm-btn-secondary" id="btnBrainstormSave" style="border-color:var(--exec-blue);color:var(--exec-blue);font-weight:600;">📌 Save</button>';
         html += '<button class="brainstorm-btn-primary" id="btnNewTopic">New Topic</button>';
@@ -344,6 +345,80 @@
         });
 
         // Follow Up — pre-fill chat with brainstorm context
+        // v1.81.3: Brainstorm → Mission flow
+        var toMissionBtn = document.getElementById('btnBrainstormToMission');
+        if (toMissionBtn) {
+            toMissionBtn.addEventListener('click', function() {
+                if (!_brainstormCompleted) return;
+                toMissionBtn.disabled = true;
+                toMissionBtn.textContent = '🔄 Creating...';
+
+                // Extract task breakdown from brainstorm answer
+                var answer = _brainstormCompleted.answer || '';
+                var tasks = [];
+                var taskMatches = answer.match(/^[-*]\s+(.+)$/gm);
+                if (taskMatches) {
+                    tasks = taskMatches.slice(0, 8).map(function(t) {
+                        return { text: t.replace(/^[-*]\s+/, '').trim(), done: false };
+                    });
+                }
+
+                // Try backend API first
+                var apiUrl = window.OC_API_URL || window.location.origin;
+                (window.skFetch || fetch)(apiUrl + '/api/brainstorm/latest/to-mission', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        question: _brainstormCompleted.question,
+                        answer: _brainstormCompleted.answer,
+                        complexity: _brainstormCompleted.complexity
+                    })
+                })
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (data.ok && data.mission) {
+                        showToast('🚀 Mission created: ' + (data.mission.title || 'New Mission'));
+                        // Close brainstorm and open active missions
+                        var meetingOverlayEl = document.getElementById('meetingOverlay');
+                        if (meetingOverlayEl) meetingOverlayEl.classList.remove('open');
+                        if (typeof window.openActiveMissions === 'function') {
+                            setTimeout(function() { window.openActiveMissions(); }, 300);
+                        }
+                    } else {
+                        // Fallback: create mission locally
+                        createLocalMission(_brainstormCompleted, tasks);
+                    }
+                })
+                .catch(function() {
+                    // Fallback: create mission locally
+                    createLocalMission(_brainstormCompleted, tasks);
+                });
+            });
+        }
+
+        function createLocalMission(bs, tasks) {
+            var missions = JSON.parse(localStorage.getItem('spawnkit-missions') || '[]');
+            var newMission = {
+                id: 'mis-' + Date.now(),
+                title: (bs.question || 'Brainstorm Mission').substring(0, 80),
+                status: 'queued',
+                progress: 0,
+                agents: ['ceo'],
+                startedAt: null,
+                todos: tasks.length > 0 ? tasks : [{ text: 'Review brainstorm results', done: false }],
+                chat: [{ agent: 'ceo', text: 'Mission created from brainstorm: ' + (bs.question || ''), time: 'just now' }],
+                files: []
+            };
+            missions.unshift(newMission);
+            localStorage.setItem('spawnkit-missions', JSON.stringify(missions));
+            showToast('🚀 Mission created locally!');
+            var meetingOverlayEl = document.getElementById('meetingOverlay');
+            if (meetingOverlayEl) meetingOverlayEl.classList.remove('open');
+            if (typeof window.openActiveMissions === 'function') {
+                setTimeout(function() { window.openActiveMissions(); }, 300);
+            }
+        }
+
         var followUpBtn = document.getElementById('btnBrainstormFollowUp');
         if (followUpBtn) followUpBtn.addEventListener('click', function() {
             if (!_brainstormCompleted) return;
