@@ -1,4 +1,16 @@
 # SpawnKit Changelog
+## v1.80.0 — 2026-03-24 23:20
+### Added — AutoEvolve Engine (Phase 2, Feature 1) 🔴 Critical
+- **New file:** `server/lib/autoevolve-engine.js` (~280 LOC)
+  - `AutoEvolveEngine` class: core ratchet loop for iterative file improvement
+  - `runIteration()`: single evolution cycle (LLM → modify → eval → keep/discard)
+  - `evolve()`: full loop with stop conditions (consecutive discards, plateau, eval crash)
+  - `generateEval()`: LLM-powered eval script generation for skills
+  - `generateProgram()`: LLM-powered program.md generation
+  - `parseScore()`: robust last-line float parsing from eval stdout
+  - Git operations: branch creation, keep (commit), discard (checkout)
+  - Error handling: eval timeouts, non-numeric output, git failures
+
 
 ## v1.78.3 — 2026-03-24 22:45
 ### Added — V2 Progress Tracker (Phase 0, Feature 4)

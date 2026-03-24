@@ -19,11 +19,17 @@ const SkillDistributor = require('../lib/skill-distributor');
 const { ROLE_SKILL_MAP, BASE_SKILLS } = require('../agent-templates');
 
 module.exports = async function skillsRoutes(req, res, ctx) {
-  const { readBody, WORKSPACE } = ctx;
+  const { readBody, WORKSPACE, OC_TOKEN } = ctx;
   const distributor = new SkillDistributor(WORKSPACE);
   const AGENTS_DIR = path.join(WORKSPACE, 'fleet', 'agents');
 
-  // GET /api/skills — List all available skills with per-agent assignment info
+  /** @private Auth guard for mutating endpoints */
+  function requireAuth(req) {
+    const authHeader = (req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
+    return authHeader === (process.env.SPAWNKIT_API_TOKEN || '') || authHeader === OC_TOKEN;
+  }
+
+  // GET /api/skills — List all available skills with per-agent assignment info (read-only, no auth)
   if (req.url === '/api/skills' && req.method === 'GET') {
     res.setHeader('Content-Type', 'application/json');
     try {
@@ -83,6 +89,7 @@ module.exports = async function skillsRoutes(req, res, ctx) {
   // POST /api/skills/assign — Assign skill to agent
   if (req.url === '/api/skills/assign' && req.method === 'POST') {
     res.setHeader('Content-Type', 'application/json');
+    if (!requireAuth(req)) { res.writeHead(401); res.end(JSON.stringify({ error: 'unauthorized' })); return true; }
     try {
       var body = await readBody(req);
       var agentId = body?.agentId;
@@ -115,6 +122,7 @@ module.exports = async function skillsRoutes(req, res, ctx) {
   // DELETE /api/skills/assign — Remove skill from agent
   if (req.url === '/api/skills/assign' && req.method === 'DELETE') {
     res.setHeader('Content-Type', 'application/json');
+    if (!requireAuth(req)) { res.writeHead(401); res.end(JSON.stringify({ error: 'unauthorized' })); return true; }
     try {
       var body = await readBody(req);
       var agentId = body?.agentId;
@@ -147,6 +155,7 @@ module.exports = async function skillsRoutes(req, res, ctx) {
   // POST /api/skills/sync — Resync all agents' skill symlinks
   if (req.url === '/api/skills/sync' && req.method === 'POST') {
     res.setHeader('Content-Type', 'application/json');
+    if (!requireAuth(req)) { res.writeHead(401); res.end(JSON.stringify({ error: 'unauthorized' })); return true; }
     try {
       var results = distributor.syncAllAgents(WORKSPACE);
       res.writeHead(200);

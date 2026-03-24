@@ -2,7 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
-const { proxyFetch } = require('../lib/proxy-client');
+const { proxyFetch, cors } = require('../lib/proxy-client');
 const { ModelConfig, PROVIDERS } = require('../lib/model-config');
 
 module.exports = async function setupRoutes(req, res, ctx) {

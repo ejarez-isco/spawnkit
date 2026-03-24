@@ -31,7 +31,7 @@ module.exports = async function memoryRoutes(req, res, ctx) {
 
   function requireAuth(req) {
     const authHeader = (req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
-    return authHeader === 'sk-oc-proxy-spawnkit-2026' || authHeader === OC_TOKEN;
+    return authHeader === (process.env.SPAWNKIT_API_TOKEN || '') || authHeader === OC_TOKEN;
   }
 
   // GET /api/memory — List all memory pools
