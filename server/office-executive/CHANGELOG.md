@@ -1,3 +1,19 @@
+## v1.76.2 — 2026-03-24 13:50 — Active Missions: Brainstorm-style Full-Screen Overlay
+### Added
+- New Active Missions overlay (modules/active-missions.js) — full-screen brainstorm-style UI
+- Mission list view: Active / Queued / Completed with progress bars
+- Mission detail view: TODO list, agents, chat, files in unified interface
+- Demo mode: 3 sample missions with realistic data
+- Interactive TODOs: click ✅/⬜ to toggle, auto-recalculates progress
+- File context panel showing md files, reports, logs per mission
+- Click mission card → expands to detail view in same overlay
+- ESC or back button → returns to mission list
+
+### Changed
+- Quick Action 🎯 Missions → routes to new Active Missions overlay (not old Mission Control)
+- Mission routing in mission-desk.js updated to prioritize new module
+- Replaces complex Mission Control 3-column layout with simple single-page flow
+
 ## v1.76.1 — 2026-03-24 13:35 — Chat Refactor: Multi-Agent Chat
 ### Changed
 - Agent click on landing page → opens chat WITH that agent (not Mission Control)
