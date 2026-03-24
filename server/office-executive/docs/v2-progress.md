@@ -1,8 +1,8 @@
 # SpawnKit V2 — Progress Tracker
 
-**Last updated:** 2026-03-24 23:30
-**Branch:** `feature/v2-phase1` → merged to `main`
-**Current version:** v1.79.7
+**Last updated:** 2026-03-24 23:40
+**Branch:** `feature/v2-phase2`
+**Current version:** v1.80.6
 
 ---
 
@@ -54,15 +54,28 @@
 
 ## Phase 2: Self-Improvement Engine
 
-| # | Feature | Status | Priority | Est. LOC |
-|---|---------|--------|----------|----------|
-| 1 | AutoEvolve engine (backend) | ⬜ Not started | 🔴 | 250 |
-| 2 | AutoEvolve scorers | ⬜ Not started | 🔴 | 100 |
-| 3 | AutoEvolve scheduler | ⬜ Not started | 🟡 | 100 |
-| 4 | AutoEvolve REST API | ⬜ Not started | 🟡 | 150 |
-| 5 | Task pattern tracker | ⬜ Not started | 🟡 | 200 |
-| 6 | Skill proposer | ⬜ Not started | 🟡 | 150 |
-| 7 | Skill proposals API | ⬜ Not started | 🟢 | 100 |
+| # | Feature | Status | Version | Commit | Notes |
+|---|---------|--------|---------|--------|-------|
+| 1 | AutoEvolve engine | ✅ Done | v1.80.0 | `41544ce` | Core ratchet loop ~528 LOC |
+| 2 | AutoEvolve scorers | ✅ Done | v1.80.1 | `9b50698` | Skill/SOUL/generic scorers ~211 LOC |
+| 3 | AutoEvolve scheduler | ✅ Done | v1.80.2 | `3bf0b85` | Nightly cron + target management ~258 LOC |
+| 4 | AutoEvolve REST API | ✅ Done | v1.80.3 | `bfee1c1` | 7 endpoints, server.js integrated ~220 LOC |
+| 5 | Task pattern tracker | ✅ Done | v1.80.4 | `b68717e` | Lightweight JSONL tracking ~275 LOC |
+| 6 | Skill proposer | ✅ Done | v1.80.5 | `29675a6` | LLM-powered proposal gen ~296 LOC |
+| 7 | Skill proposals API | ✅ Done | v1.80.6 | `5e95d31` | REST + chat.js integration ~137 LOC |
+
+
+### Phase 2 Deliverables Summary
+- **`server/lib/autoevolve-engine.js`** — NEW: AutoEvolveEngine class (ratchet loop, LLM iteration, git ops) ~528 LOC
+- **`server/lib/autoevolve-scorers.js`** — NEW: Skill/SOUL/generic file scoring functions ~211 LOC
+- **`server/lib/autoevolve-scheduler.js`** — NEW: AutoEvolveScheduler class (nightly cron, target management) ~258 LOC
+- **`server/routes/autoevolve.js`** — NEW: AutoEvolve REST API (7 endpoints) ~220 LOC
+- **`server/lib/task-pattern-tracker.js`** — NEW: TaskPatternTracker class (JSONL tracking, pattern analysis) ~275 LOC
+- **`server/lib/skill-proposer.js`** — NEW: SkillProposer class (LLM proposal generation) ~296 LOC
+- **`server/routes/skill-proposals.js`** — NEW: Skill Proposals REST API (4 endpoints) ~137 LOC
+- **`server/server.js`** — Modified: registered autoevolve + skill-proposals routes
+- **`server/routes/chat.js`** — Modified: fire-and-forget task tracking integration
+- **Total Phase 2**: ~1,925 LOC across 9 files
 
 ---
 
@@ -93,6 +106,6 @@
 |-------|----------|------|-----------|----------|-----------|
 | Phase 0 | 4 | 4 | 0 | ~690 | ~900 |
 | Phase 1 | 8 | 8 | 0 | ~1,050 | ~1,050 |
-| Phase 2 | 7 | 0 | 7 | 0 | ~1,050 |
+| Phase 2 | 7 | 7 | 0 | ~1,925 | ~1,925 |
 | Phase 3 | 14 | 0 | 14 | 0 | ~1,930 |
-| **Total** | **33** | **12** | **21** | **~1,740** | **~4,930** |
+| **Total** | **33** | **19** | **14** | **~3,665** | **~4,930** |
