@@ -183,7 +183,7 @@
         ? '<span class="md-typing-dots"><span></span><span></span><span></span></span>'
         : fmt(m.text);
       return '<div class="md-msg md-msg--ai' + (m.typing ? ' md-msg--typing' : '') + '">' +
-        '<div class="md-msg-avatar"><svg viewBox="0 0 48 48"><use href="#avatar-ceo"/></svg></div>' +
+        '<div class="md-msg-avatar"><svg viewBox="0 0 48 48"><use href="' + (getAgentInfo(_currentChatAgent).avatar || '#avatar-ceo') + '"/></svg></div>' +
         '<div class="md-msg-content">' + body + '</div></div>';
     }).join('');
     thread.scrollTop = thread.scrollHeight;
@@ -195,35 +195,45 @@
     if (!text || !text.trim()) return;
     text = text.trim();
     var t = timeNow();
-    var history = JSON.parse(localStorage.getItem('spawnkit-chat-history') || '[]');
+    var histKey = getChatHistoryKey(_currentChatAgent);
+    var history = JSON.parse(localStorage.getItem(histKey) || '[]');
     history.push({ role: 'user', text: text, time: t });
-    localStorage.setItem('spawnkit-chat-history', JSON.stringify(history.slice(-50)));
+    localStorage.setItem(histKey, JSON.stringify(history.slice(-50)));
     renderChat(history.concat([{ role: 'ai', text: '', time: t, typing: true }]));
 
     try {
-      var base = window.OC_API_URL || window.location.origin;
-      var token = localStorage.getItem('spawnkit-api-token') || '';
-      var headers = { 'Content-Type': 'application/json' };
-      if (token) headers['Authorization'] = 'Bearer ' + token;
-
-      var resp = await fetch(base + '/api/oc/chat', {
-        method: 'POST', headers: headers,
-        body: JSON.stringify({ message: text })
-      });
-
+      var isDemo = localStorage.getItem('spawnkit-demo-mode') === 'true' || new URLSearchParams(location.search).has('demo');
       var reply;
-      if (resp.ok) {
-        var data = await resp.json();
-        reply = data.reply || (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || JSON.stringify(data);
+      if (isDemo) {
+        // v1.76.0: Role-specific demo responses with typing delay
+        await new Promise(function(r) { setTimeout(r, 800 + Math.random() * 1200); });
+        reply = getDemoResponse(_currentChatAgent);
+        console.log('[MissionDesk] Demo response from', _currentChatAgent, ':', reply.substring(0, 40) + '...');
       } else {
-        reply = '⚠️ Error: ' + resp.status;
+        var base = window.OC_API_URL || window.location.origin;
+        var token = localStorage.getItem('spawnkit-api-token') || '';
+        var headers = { 'Content-Type': 'application/json' };
+        if (token) headers['Authorization'] = 'Bearer ' + token;
+
+        var resp = await fetch(base + '/api/oc/chat', {
+          method: 'POST', headers: headers,
+          body: JSON.stringify({ message: text, agent: _currentChatAgent })
+        });
+
+        if (resp.ok) {
+          var data = await resp.json();
+          reply = data.reply || (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || JSON.stringify(data);
+        } else {
+          reply = '⚠️ Error: ' + resp.status;
+        }
       }
       history.push({ role: 'ai', text: reply, time: t });
     } catch(e) {
+      console.error('[MissionDesk] Chat error:', e);
       history.push({ role: 'ai', text: '⚠️ ' + e.message, time: t });
     }
 
-    localStorage.setItem('spawnkit-chat-history', JSON.stringify(history.slice(-50)));
+    localStorage.setItem(histKey, JSON.stringify(history.slice(-50)));
     renderChat(history);
   }
 
@@ -241,8 +251,10 @@
       if (input) input.focus();
     }, 310);
 
-    var history = JSON.parse(localStorage.getItem('spawnkit-chat-history') || '[]');
+    var history = JSON.parse(localStorage.getItem(getChatHistoryKey(_currentChatAgent)) || '[]');
     renderChat(history);
+    updateChatHeader();
+    updateAgentBar();
     if (initialMessage && initialMessage.trim()) sendMessage(initialMessage);
   }
 
@@ -304,28 +316,12 @@
   /* ── Agent click ────────────────────────────────────────────────── */
 
   function handleAgentClick(agentId) {
-    // BUG-005 FIX: Agent clicks open 1:1 chat, not dashboard
-    // Open Mission Control with agent pre-selected for chat
-    if (window.MissionControl && typeof window.MissionControl.open === 'function') {
-      window.MissionControl.open();
-      // Select the agent in Mission Control chat after it opens
-      setTimeout(function() {
-        if (typeof window.McSelectAgent === 'function') {
-          window.McSelectAgent(agentId);
-        } else {
-          // Fallback: dispatch event for mc-center.js to pick up
-          var evt;
-          try { evt = new CustomEvent('mc:select-agent', { detail: { id: agentId } }); }
-          catch(e) { evt = document.createEvent('CustomEvent'); evt.initCustomEvent('mc:select-agent', true, true, { id: agentId }); }
-          document.dispatchEvent(evt);
-        }
-      }, 200);
-      return;
-    }
-    // Fallback: open detail panel if Mission Control not available
-    if (typeof window.openDetailPanel === 'function') { window.openDetailPanel(agentId); return; }
-    var el = document.querySelector('[data-agent="' + agentId + '"]');
-    if (el) el.click();
+    // v1.76.0: Agent clicks open chat WITH that agent
+    console.log('[MissionDesk] Opening chat with agent:', agentId);
+    _currentChatAgent = agentId;
+    updateChatHeader();
+    updateAgentBar();
+    activate();
   }
 
   function bindTeamClicks(container) {

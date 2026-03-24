@@ -1,3 +1,13 @@
+## v1.76.1 — 2026-03-24 13:35 — Chat Refactor: Multi-Agent Chat
+### Changed
+- Agent click on landing page → opens chat WITH that agent (not Mission Control)
+- Chat title dynamically shows "Chat with [Agent] ([Role])"
+- Agent bar at top of chat view with active indicator (blue glow)
+- Click any agent in bar → switch conversation thread
+- Per-agent chat history stored separately in localStorage
+- Demo mode: role-specific simulated responses per agent (Forge=code, Echo=marketing, etc.)
+- Chat avatars match the selected agent (not hardcoded CEO)
+
 ## v1.76.0 — 2026-03-24 13:20 — Navigation Redesign Phase 1: Prune & Clean
 ### Removed
 - exec-chat-widget.js — floating chat widget (redundant with main input)

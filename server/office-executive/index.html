@@ -37,6 +37,29 @@
         40% { transform: scale(1); opacity: 1; }
     }
 
+
+    /* v1.76.1: Agent bar active state */
+    .md-agent-icon--active {
+      background: var(--exec-blue, #007AFF) !important;
+      border-radius: 50% !important;
+      box-shadow: 0 0 0 2px var(--exec-blue, #007AFF), 0 0 12px rgba(0,122,255,0.3);
+      transform: scale(1.1);
+      transition: all 0.2s ease;
+    }
+    .md-agent-icon {
+      transition: all 0.2s ease;
+    }
+    .md-agent-icon:hover {
+      transform: scale(1.05);
+    }
+    /* Agent bar layout */
+    #chatAgentBar {
+      display: flex;
+      gap: 8px;
+      padding: 8px 16px;
+      justify-content: center;
+      border-bottom: 1px solid var(--border-subtle, #F2F2F7);
+    }
     </style>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -372,7 +395,7 @@
           <div id="chatExpanded">
             <div class="md-chat-header">
               <button class="md-back-btn" id="chatBackBtn" aria-label="Back to Mission Desk">←</button>
-              <div class="md-chat-title">Mission Chat</div>
+              <div class="md-chat-title" id="mdChatTitle">Chat with CEO</div>
               <div class="md-chat-header-spacer"></div>
               <div class="md-chat-status" id="chatStatusDot">
                 <span class="md-agent-status md-agent-status--active md-status-dot"></span>
@@ -1025,9 +1048,9 @@
 
 
     <!-- ═══ CEO Mission Control JS (modular) ═══ -->
-    <!-- REMOVED v1.76.0: mc-sidebar-left.js (old MC 3-column) -->
-    <!-- REMOVED v1.76.0: mc-center.js (old MC 3-column) -->
-    <!-- REMOVED v1.76.0: mc-sidebar-right.js (old MC 3-column) -->
+    <!-- REMOVED v1.76.1: mc-sidebar-left.js (old MC 3-column) -->
+    <!-- REMOVED v1.76.1: mc-center.js (old MC 3-column) -->
+    <!-- REMOVED v1.76.1: mc-sidebar-right.js (old MC 3-column) -->
     <script src="mc-core.js?v=17350"></script>
     <script src="skill-forge.js"></script>
     <script src="use-case-explorer.js"></script>
@@ -1111,15 +1134,15 @@
     
     <!-- Panel Fixes - Enhance Cron and Add Agent panels -->
     <script src="panel-fixes.js?v=17300"></script>
-    <!-- REMOVED v1.76.0: exec-chat-widget.js (floating chat widget) -->
+    <!-- REMOVED v1.76.1: exec-chat-widget.js (floating chat widget) -->
     <script src="exec-agent-pulse.js"></script>
 <script src="enhanced-agent-panel.js"></script>
 <script src="task-queue-manager.js"></script>
-<!-- REMOVED v1.76.0: smart-notifications.js (auto-open notifications) -->
+<!-- REMOVED v1.76.1: smart-notifications.js (auto-open notifications) -->
     
     <!-- Version footer -->
-    <div id="sk-version" style="position:fixed;bottom:4px;right:8px;font-size:10px;color:rgba(142,142,147,0.5);z-index:99999;font-family:-apple-system,sans-serif;pointer-events:auto;cursor:pointer;" title="Click for changelog">v1.76.0</div>
-    <!-- REMOVED v1.76.0: upgrade-integration.js (Upgrade to Pro CTA) -->
+    <div id="sk-version" style="position:fixed;bottom:4px;right:8px;font-size:10px;color:rgba(142,142,147,0.5);z-index:99999;font-family:-apple-system,sans-serif;pointer-events:auto;cursor:pointer;" title="Click for changelog">v1.76.1</div>
+    <!-- REMOVED v1.76.1: upgrade-integration.js (Upgrade to Pro CTA) -->
     <script>
     // Version badge — click to show changelog (Executive style)
     (function() {
