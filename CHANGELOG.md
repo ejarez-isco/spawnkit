@@ -1,5 +1,14 @@
 # SpawnKit Changelog
 
+## v1.79.1 — 2026-03-24
+### Added — Phase 1 Feature 2: Shared Context Manager
+- **`server/lib/shared-context-manager.js`**: NEW — SharedContextManager class (~200 LOC)
+- `initialize(workspace)`: Creates fleet/shared/ directory with SHARED-CONTEXT.md, memory/lessons.md, memory/patterns.md
+- `linkAgent(agentDir)`: Symlinks agent workspace to shared dirs (fallback to file copy)
+- `unlinkAgent(agentDir)`: Removes symlinks from agent workspace
+- `getTopology()`: Returns visualization-ready map of agent→shared links
+- Idempotent operations, graceful error handling, backup of existing files
+
 ## v1.79.0 — 2026-03-24
 ### Added — Phase 1 Feature 1: Enhanced SOUL Templates
 - **`generateSOUL(config)`**: Fleet context section (shared memory awareness, inbox/outbox protocol), communication style based on role personality, bias monitor, quality standards, memory protocol
