@@ -1,5 +1,15 @@
 # SpawnKit Changelog
 
+## v1.80.4 — 2026-03-24 23:32
+### Added — Task Pattern Tracker (Phase 2, Feature 5) 🟡 High
+- **New file:** `server/lib/task-pattern-tracker.js` (~275 LOC)
+  - `TaskPatternTracker` class: lightweight interaction pattern tracking
+  - `track()`: fire-and-forget interaction logging to rolling JSONL (30 days)
+  - `analyze()`: detect repetitive patterns with frequency threshold (5/7days)
+  - `categorize()`: keyword-based message classification (8 categories: code, research, writing, data, scheduling, communication, admin, creative)
+  - No LLM calls during tracking — only during analysis
+  - Rolling window cleanup of old entries
+
 ## v1.80.3 — 2026-03-24 23:30
 ### Added — AutoEvolve REST API (Phase 2, Feature 4) 🟡 High
 - **New file:** `server/routes/autoevolve.js` (~220 LOC)
