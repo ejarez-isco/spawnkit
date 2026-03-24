@@ -13,6 +13,7 @@
     var MAX_HISTORY = 50;
 
     var _isDemo = !localStorage.getItem('spawnkit-connected-once');
+    console.log('[ChatWidget] Demo mode:', _isDemo, '— agent name:', _isDemo ? 'Your AI' : 'Sycopa');
     var AGENTS = [
         { id: 'assistant', name: (_isDemo ? 'Your AI' : 'Sycopa'), role: 'Commander', emoji: (_isDemo ? '🤖' : '🎭'), color: '#007AFF' },
         { id: 'forge',    name: 'Forge',     role: 'CTO',      emoji: '⚒️', color: '#FF9F0A' },
