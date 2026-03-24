@@ -1,5 +1,13 @@
 # SpawnKit Changelog
 
+## v1.79.4 — 2026-03-24
+### Changed — Phase 1 Feature 5: Updated Agent Creation Route
+- **`server/routes/agents.js`**: Integrates AgentBootstrapper into POST /api/oc/agents/create
+- Uses `generateMEMORY()`, `generateTOOLS()`, `generateSKILLS()` templates instead of static strings
+- Enhanced response: `{ ok, agent: { id, name, role, skills, sharedMemory } }`
+- Bootstrap failures are non-fatal (agent still created, warning logged)
+- Version bumped agent creation to v2.2.0
+
 ## v1.79.3 — 2026-03-24
 ### Added — Phase 1 Feature 4: Agent Bootstrapper
 - **`server/lib/agent-bootstrapper.js`**: NEW — AgentBootstrapper class (~100 LOC)

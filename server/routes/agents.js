@@ -2,7 +2,8 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
-const { generateSOUL, generateIDENTITY, generateAGENTS } = require('../agent-templates');
+const { generateSOUL, generateIDENTITY, generateAGENTS, generateMEMORY, generateTOOLS, generateSKILLS } = require('../agent-templates');
+const AgentBootstrapper = require('../lib/agent-bootstrapper');
 
 module.exports = async function agentsRoutes(req, res, ctx) {
   const { readBody, getAgents, WORKSPACE, OC_GATEWAY, OC_TOKEN } = ctx;
@@ -61,9 +62,9 @@ module.exports = async function agentsRoutes(req, res, ctx) {
       fs.writeFileSync(path.join(agentDir, 'SOUL.md'), generateSOUL(config));
       fs.writeFileSync(path.join(agentDir, 'IDENTITY.md'), generateIDENTITY(config));
       fs.writeFileSync(path.join(agentDir, 'AGENTS.md'), generateAGENTS(config));
-      fs.writeFileSync(path.join(agentDir, 'MEMORY.md'), '# MEMORY.md\n\nFresh agent — no memories yet.\n');
+      fs.writeFileSync(path.join(agentDir, 'MEMORY.md'), generateMEMORY(config));
       fs.writeFileSync(path.join(agentDir, 'TODO.md'), '# TODO.md\n\nNo tasks yet.\n');
-      fs.writeFileSync(path.join(agentDir, 'TOOLS.md'), '# TOOLS.md\n\nStandard tooling.\n');
+      fs.writeFileSync(path.join(agentDir, 'TOOLS.md'), generateTOOLS(config));
       fs.writeFileSync(path.join(agentDir, 'USER.md'), '# USER.md\n\nUser context provided by SpawnKit.\n');
 
       // Copy skills if requested
@@ -72,7 +73,7 @@ module.exports = async function agentsRoutes(req, res, ctx) {
         fs.mkdirSync(skillsDir, { recursive: true });
         // Note: actual skill installation would use clawhub or symlinks
         // For now, create a SKILLS.md reference
-        fs.writeFileSync(path.join(agentDir, 'SKILLS.md'), '# Skills\n\n' + config.skills.map(s => '- ' + s).join('\n') + '\n');
+        fs.writeFileSync(path.join(agentDir, 'SKILLS.md'), generateSKILLS(config));
       }
 
       // Register with OpenClaw
@@ -109,10 +110,32 @@ module.exports = async function agentsRoutes(req, res, ctx) {
         '--workspace', agentDir
       ], { encoding: 'utf8', timeout: 10000, env: spawnEnv });
 
-      console.log('[SpawnKit] Agent Creation v2.1.0-medieval-agents — created agent:', agentId, 'workspace:', agentDir);
+      // V2 Phase 1: Bootstrap agent with shared context + skills
+      let bootstrapResult = {};
+      try {
+        const bootstrapper = new AgentBootstrapper(WORKSPACE);
+        bootstrapResult = bootstrapper.bootstrap(agentDir, config);
+      } catch (bootstrapErr) {
+        console.warn('[agents] Bootstrap warning (non-fatal):', bootstrapErr.message);
+        bootstrapResult = { ok: false, error: bootstrapErr.message };
+      }
 
+      console.log('[SpawnKit] Agent Creation v2.2.0 — created agent:', agentId, 'workspace:', agentDir, 'bootstrapped:', !!bootstrapResult.ok);
+
+      const assignedSkills = [].concat(bootstrapResult.skills?.linked || [], bootstrapResult.skills?.skipped || []);
       res.writeHead(201);
-      res.end(JSON.stringify({ ok: true, agentId, displayName, workspace: agentDir, model: modelId }));
+      res.end(JSON.stringify({
+        ok: true,
+        agent: {
+          id: agentId,
+          name: displayName,
+          role: config.role,
+          workspace: agentDir,
+          model: modelId,
+          skills: assignedSkills,
+          sharedMemory: ((bootstrapResult.sharedContext?.linked?.length || 0) + (bootstrapResult.sharedContext?.skipped?.length || 0)) > 0
+        }
+      }));
     } catch (e) {
       console.error('[agents] Creation error:', e);
       res.writeHead(500);
