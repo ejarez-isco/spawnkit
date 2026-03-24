@@ -710,6 +710,12 @@ window.openChannelStatusPanel = function(channelId, displayName) {
       ch.dataset.clickBound = '1';
       ch.style.cursor = 'pointer';
       ch.addEventListener('click', function() {
+        // v1.76.0: In demo mode, channels are display-only
+        var isDemo = localStorage.getItem('spawnkit-demo-mode') === 'true' || new URLSearchParams(location.search).has('demo');
+        if (isDemo) {
+          console.log('[MissionDesk] Channel click ignored (demo mode)');
+          return;
+        }
         var name = ch.getAttribute('title');
         if (!name) return;
         var channelId = name.toLowerCase();

@@ -292,7 +292,7 @@
                 <div class="md-badge">Beta</div>
               </div>
               <div class="md-header-right">
-                <button class="md-chat-resume-btn" id="mdChatResumeBtn" style="display:none" aria-label="Resume chat">
+                <button class="md-chat-resume-btn" id="mdChatResumeBtn" style="display:none!important" aria-label="Resume chat">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                   <span class="md-chat-resume-preview" id="mdChatResumePreview">Continue chat</span>
                 </button>
@@ -351,16 +351,13 @@
             <!-- Quick Actions -->
             <div class="md-section-label">Quick Actions</div>
             <div class="md-actions" id="missionDeskActions">
-              <button class="md-action" data-action="missions"><span class="md-action-icon">🎯</span><span class="md-action-label">Missions</span><span class="md-action-hint">Give a task to your AI</span></button>
-              <button class="md-action" data-action="briefing"><span class="md-action-icon">📋</span><span class="md-action-label">Daily Briefing</span><span class="md-action-hint">Weather, news & tasks</span></button>
+              <button class="md-action" data-action="missions"><span class="md-action-icon">🎯</span><span class="md-action-label">Active Missions</span><span class="md-action-hint">Track your AI team's work</span></button>
               <button class="md-action" data-action="boardroom"><span class="md-action-icon">🧠</span><span class="md-action-label">Brainstorm</span><span class="md-action-hint">Think through ideas together</span></button>
-              <button class="md-action" data-action="skills"><span class="md-action-icon">⚡</span><span class="md-action-label">Skills</span><span class="md-action-hint">Add new abilities</span></button>
               <button class="md-action" data-action="schedule"><span class="md-action-icon">📅</span><span class="md-action-label">Scheduled Tasks</span><span class="md-action-hint">Recurring automations</span></button>
-              <button class="md-action" data-action="communications"><span class="md-action-icon">📬</span><span class="md-action-label">Communications</span><span class="md-action-hint">Connect Telegram, WhatsApp…</span></button>
             </div>
 
             <!-- Channels -->
-            <div class="md-section-label">Connect Anywhere</div>
+            <div class="md-section-label">Connected Channels</div>
             <div class="md-channels" id="missionDeskChannels">
               <button class="md-channel" title="Telegram" data-connected="1"><span class="md-channel-icon">✈️</span><span class="md-channel-name">Telegram</span><span class="md-channel-status md-channel-on">Connected</span></button>
               <button class="md-channel" title="WhatsApp" data-connected="1"><span class="md-channel-icon">💬</span><span class="md-channel-name">WhatsApp</span><span class="md-channel-status md-channel-on">Connected</span></button>
@@ -1028,9 +1025,9 @@
 
 
     <!-- ═══ CEO Mission Control JS (modular) ═══ -->
-    <script src="mc-sidebar-left.js"></script>
-    <script src="mc-center.js"></script>
-    <script src="mc-sidebar-right.js"></script>
+    <!-- REMOVED v1.76.0: mc-sidebar-left.js (old MC 3-column) -->
+    <!-- REMOVED v1.76.0: mc-center.js (old MC 3-column) -->
+    <!-- REMOVED v1.76.0: mc-sidebar-right.js (old MC 3-column) -->
     <script src="mc-core.js?v=17350"></script>
     <script src="skill-forge.js"></script>
     <script src="use-case-explorer.js"></script>
@@ -1114,15 +1111,15 @@
     
     <!-- Panel Fixes - Enhance Cron and Add Agent panels -->
     <script src="panel-fixes.js?v=17300"></script>
-    <script src="exec-chat-widget.js"></script>
+    <!-- REMOVED v1.76.0: exec-chat-widget.js (floating chat widget) -->
     <script src="exec-agent-pulse.js"></script>
 <script src="enhanced-agent-panel.js"></script>
 <script src="task-queue-manager.js"></script>
-<script src="smart-notifications.js"></script>
+<!-- REMOVED v1.76.0: smart-notifications.js (auto-open notifications) -->
     
     <!-- Version footer -->
-    <div id="sk-version" style="position:fixed;bottom:4px;right:8px;font-size:10px;color:rgba(142,142,147,0.5);z-index:99999;font-family:-apple-system,sans-serif;pointer-events:auto;cursor:pointer;" title="Click for changelog">v1.75.1</div>
-    <script src="upgrade-integration.js"></script>
+    <div id="sk-version" style="position:fixed;bottom:4px;right:8px;font-size:10px;color:rgba(142,142,147,0.5);z-index:99999;font-family:-apple-system,sans-serif;pointer-events:auto;cursor:pointer;" title="Click for changelog">v1.76.0</div>
+    <!-- REMOVED v1.76.0: upgrade-integration.js (Upgrade to Pro CTA) -->
     <script>
     // Version badge — click to show changelog (Executive style)
     (function() {

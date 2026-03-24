@@ -1,3 +1,21 @@
+## v1.76.0 — 2026-03-24 13:20 — Navigation Redesign Phase 1: Prune & Clean
+### Removed
+- exec-chat-widget.js — floating chat widget (redundant with main input)
+- upgrade-integration.js — "Upgrade to Pro" CTA everywhere
+- smart-notifications.js — auto-open notifications that fight other panels
+- mc-sidebar-left.js, mc-sidebar-right.js, mc-center.js — old Mission Control 3-column layout
+- "Communications" quick action (CEO Communications page has no value)
+- "Skills" quick action (moved to Settings)
+- "Daily Briefing" quick action (accessible via chat)
+- Chat resume button (next to user avatar)
+
+### Changed
+- Quick Actions: 6 → 3 (Active Missions, Brainstorm, Scheduled Tasks)
+- "Missions" label → "Active Missions" with updated hint text
+- "Connect Anywhere" → "Connected Channels" (display-only in demo mode)
+- Channel clicks disabled in demo mode (display features, no action)
+- ~100KB JS no longer loaded on page
+
 ## v1.75.0 — 2026-03-24 09:25
 ### Added
 - Version badge click opens changelog popup (Executive style, same pattern as Medieval)
