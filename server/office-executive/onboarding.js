@@ -246,6 +246,135 @@ window.__skOnboardingV2 = true;
     }
     .sk-ob-btn-skip:hover, .sk-ob-btn-skip:active { color: rgba(255,255,255,0.75); }
 
+    /* Beat 1.5: Model Configuration */
+    .sk-ob-model-providers {
+      display: flex; flex-direction: column; gap: 12px;
+      margin-bottom: 20px;
+    }
+    .sk-ob-model-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; padding: 16px 18px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .sk-ob-model-card:hover {
+      background: rgba(255,255,255,0.07);
+      border-color: rgba(255,255,255,0.15);
+    }
+    .sk-ob-model-card.sk-ob-model-selected {
+      border-color: rgba(0, 122, 255, 0.5);
+      background: rgba(0, 122, 255, 0.08);
+    }
+    .sk-ob-model-card.sk-ob-model-connected {
+      border-color: rgba(52, 199, 89, 0.5);
+      background: rgba(52, 199, 89, 0.06);
+    }
+    .sk-ob-model-icon {
+      font-size: 28px; flex-shrink: 0;
+      width: 44px; height: 44px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.06);
+      border-radius: 12px;
+    }
+    .sk-ob-model-info {
+      flex: 1; min-width: 0;
+    }
+    .sk-ob-model-name {
+      font-size: 15px; font-weight: 600; color: #fff;
+      margin: 0 0 2px;
+    }
+    .sk-ob-model-desc {
+      font-size: 12px; color: rgba(255,255,255,0.4);
+      margin: 0;
+    }
+    .sk-ob-model-status {
+      font-size: 13px; font-weight: 500;
+      color: rgba(255,255,255,0.3);
+      flex-shrink: 0;
+    }
+    .sk-ob-model-status.sk-ob-valid { color: #34C759; }
+    .sk-ob-model-status.sk-ob-invalid { color: #FF3B30; }
+    .sk-ob-model-status.sk-ob-testing { color: #FF9500; }
+    .sk-ob-model-key-input {
+      display: none; margin-top: 12px;
+      animation: sk-ob-mini-wizard-slide 0.25s ease forwards;
+    }
+    .sk-ob-model-card.sk-ob-model-selected .sk-ob-model-key-input {
+      display: block;
+    }
+    .sk-ob-model-key-row {
+      display: flex; gap: 8px; align-items: center;
+    }
+    .sk-ob-model-key-field {
+      flex: 1;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: #fff; border-radius: 10px;
+      padding: 10px 14px; font-size: 14px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+    .sk-ob-model-key-field:focus {
+      border-color: rgba(0, 122, 255, 0.5);
+    }
+    .sk-ob-model-key-field::placeholder {
+      color: rgba(255,255,255,0.2);
+      font-family: inherit;
+    }
+    .sk-ob-model-test-btn {
+      background: rgba(0, 122, 255, 0.15);
+      color: #007AFF; border: 1px solid rgba(0, 122, 255, 0.3);
+      border-radius: 10px; padding: 10px 16px;
+      font-size: 13px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+    .sk-ob-model-test-btn:hover:not(:disabled) {
+      background: rgba(0, 122, 255, 0.25);
+    }
+    .sk-ob-model-test-btn:disabled {
+      opacity: 0.4; cursor: not-allowed;
+    }
+    .sk-ob-model-key-link {
+      display: inline-block; margin-top: 8px;
+      font-size: 12px; color: rgba(0, 122, 255, 0.8);
+      text-decoration: none;
+    }
+    .sk-ob-model-key-link:hover { color: #007AFF; }
+    .sk-ob-fallback-section {
+      margin-top: 20px; padding-top: 16px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .sk-ob-fallback-label {
+      font-size: 11px; font-weight: 600; letter-spacing: 1px;
+      color: rgba(255,255,255,0.3); text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+    .sk-ob-fallback-chain {
+      display: flex; gap: 6px; align-items: center;
+      flex-wrap: wrap;
+    }
+    .sk-ob-fallback-item {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px; padding: 6px 12px;
+      font-size: 13px; color: rgba(255,255,255,0.6);
+      cursor: grab; user-select: none;
+      transition: all 0.15s ease;
+    }
+    .sk-ob-fallback-item:hover { background: rgba(255,255,255,0.1); }
+    .sk-ob-fallback-item.sk-ob-fallback-active {
+      border-color: rgba(0, 122, 255, 0.4);
+      color: #fff;
+    }
+    .sk-ob-fallback-arrow {
+      color: rgba(255,255,255,0.2); font-size: 14px;
+    }
+
     /* Beat 2.5: Channel Cards */
     #skObBeat25 .sk-ob-card {
       max-height: calc(100vh - 80px);
@@ -519,7 +648,7 @@ window.__skOnboardingV2 = true;
   var confettiTimer = null;
   var connectedChannels = {};
   // Map beat number → array index (since we use non-sequential beat numbers)
-  var beatMap = { 1: 0, 2: 1, 25: 2, 3: 3, 4: 4 };
+  var beatMap = { 1: 0, 2: 1, 15: 2, 25: 3, 3: 4, 4: 5 };
 
   // ── Build DOM ──────────────────────────────────────────────────────────────
   function buildOverlay() {
@@ -573,6 +702,91 @@ window.__skOnboardingV2 = true;
         <div class="sk-ob-actions">
           <button class="sk-ob-btn-skip" id="skObSkipSetup">Skip setup →</button>
           <button class="sk-ob-btn-primary" id="skObContinueSetup" disabled>Continue →</button>
+        </div>
+      </div>
+    `);
+
+
+    // Beat 1.5: Configure AI Models
+    var b15 = makeBeat(15, `
+      <div class="sk-ob-card" style="max-height:calc(100vh - 80px);overflow-y:auto;-webkit-overflow-scrolling:touch;">
+        <div class="sk-ob-stepdots">
+          <div class="sk-ob-stepdot"></div>
+          <div class="sk-ob-stepdot sk-ob-stepdot-active"></div>
+          <div class="sk-ob-stepdot"></div>
+          <div class="sk-ob-stepdot"></div>
+          <div class="sk-ob-stepdot"></div>
+        </div>
+        <div class="sk-ob-section-label" style="margin-top:8px;">Step 2 of 5</div>
+        <h3 class="sk-ob-card-title">Configure Your AI</h3>
+        <p class="sk-ob-card-sub">Add an API key to power your AI assistant. Pick one provider — you can add more later.</p>
+
+        <div class="sk-ob-model-providers" id="skObModelProviders">
+          <div class="sk-ob-model-card" data-provider="anthropic">
+            <div class="sk-ob-model-icon">🟣</div>
+            <div class="sk-ob-model-info">
+              <p class="sk-ob-model-name">Anthropic (Claude)</p>
+              <p class="sk-ob-model-desc">Best overall quality — recommended</p>
+            </div>
+            <div class="sk-ob-model-status" id="skObStatusAnthropic"></div>
+            <div class="sk-ob-model-key-input">
+              <div class="sk-ob-model-key-row">
+                <input type="password" class="sk-ob-model-key-field" placeholder="sk-ant-..." data-provider="anthropic" autocomplete="off" />
+                <button class="sk-ob-model-test-btn" data-provider="anthropic">Test</button>
+              </div>
+              <a class="sk-ob-model-key-link" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Get your API key →</a>
+            </div>
+          </div>
+
+          <div class="sk-ob-model-card" data-provider="openai">
+            <div class="sk-ob-model-icon">🟢</div>
+            <div class="sk-ob-model-info">
+              <p class="sk-ob-model-name">OpenAI (GPT)</p>
+              <p class="sk-ob-model-desc">GPT-4o and newer models</p>
+            </div>
+            <div class="sk-ob-model-status" id="skObStatusOpenai"></div>
+            <div class="sk-ob-model-key-input">
+              <div class="sk-ob-model-key-row">
+                <input type="password" class="sk-ob-model-key-field" placeholder="sk-..." data-provider="openai" autocomplete="off" />
+                <button class="sk-ob-model-test-btn" data-provider="openai">Test</button>
+              </div>
+              <a class="sk-ob-model-key-link" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">Get your API key →</a>
+            </div>
+          </div>
+
+          <div class="sk-ob-model-card" data-provider="google">
+            <div class="sk-ob-model-icon">🔵</div>
+            <div class="sk-ob-model-info">
+              <p class="sk-ob-model-name">Google AI (Gemini)</p>
+              <p class="sk-ob-model-desc">Gemini Pro and Flash models</p>
+            </div>
+            <div class="sk-ob-model-status" id="skObStatusGoogle"></div>
+            <div class="sk-ob-model-key-input">
+              <div class="sk-ob-model-key-row">
+                <input type="password" class="sk-ob-model-key-field" placeholder="AIza..." data-provider="google" autocomplete="off" />
+                <button class="sk-ob-model-test-btn" data-provider="google">Test</button>
+              </div>
+              <a class="sk-ob-model-key-link" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Get your API key →</a>
+            </div>
+          </div>
+
+          <div class="sk-ob-model-card" data-provider="ollama">
+            <div class="sk-ob-model-icon">🦙</div>
+            <div class="sk-ob-model-info">
+              <p class="sk-ob-model-name">Ollama (Local)</p>
+              <p class="sk-ob-model-desc">Free, private — runs on your machine</p>
+            </div>
+            <div class="sk-ob-model-status" id="skObStatusOllama"></div>
+            <div class="sk-ob-model-key-input">
+              <p style="font-size:13px;color:rgba(255,255,255,0.4);margin:4px 0 0;">No API key needed. Make sure Ollama is running locally.</p>
+              <button class="sk-ob-model-test-btn" data-provider="ollama" style="margin-top:8px;">Check Connection</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sk-ob-actions">
+          <button class="sk-ob-btn-skip" id="skObSkipModels">Skip for now →</button>
+          <button class="sk-ob-btn-primary" id="skObContinueModels" disabled>Continue →</button>
         </div>
       </div>
     `);
@@ -808,12 +1022,13 @@ window.__skOnboardingV2 = true;
 
     overlay.appendChild(b1);
     overlay.appendChild(b2);
+    overlay.appendChild(b15);
     overlay.appendChild(b25);
     overlay.appendChild(b3);
     overlay.appendChild(b4);
 
     document.body.appendChild(overlay);
-    beatEls = [b1, b2, b25, b3, b4];
+    beatEls = [b1, b2, b15, b25, b3, b4];
   }
 
   function makeBeat(num, html) {
@@ -930,19 +1145,19 @@ window.__skOnboardingV2 = true;
     if (continueBtn) {
       continueBtn.addEventListener('click', function() {
         saveConfig(nameInput.value.trim(), ceoInput.value.trim());
-        goToBeat(25); // Go to channels step
+        goToBeat(15); // Go to model config step
       });
     }
     if (skipBtn) {
       console.log('[OB-DEBUG] skipBtn found, id:', skipBtn.id);
       skipBtn.addEventListener('click', function(e) { 
         console.log('[OB-DEBUG] SKIP SETUP CLICKED!', e.type, e.isTrusted);
-        goToBeat(25); 
+        goToBeat(15); 
       });
       skipBtn.addEventListener('touchend', function(e) {
         console.log('[OB-DEBUG] SKIP SETUP TOUCHEND!');
         e.preventDefault();
-        goToBeat(25);
+        goToBeat(15);
       });
     } else {
       console.error('[OB-DEBUG] skipBtn #skObSkipSetup NOT FOUND!');
@@ -961,6 +1176,156 @@ window.__skOnboardingV2 = true;
       var ceoEls = document.querySelectorAll('[data-agent="ceo"] .agent-name, .agent-ceo .agent-name');
       ceoEls.forEach(function(el) { el.textContent = ceoName; });
     }
+  }
+
+
+  // ── Beat 1.5: Model Configuration logic ────────────────────────────────────
+  var modelValidated = {};  // Track which providers have been validated
+
+  function initBeat15() {
+    var providers = document.querySelectorAll('#skObModelProviders .sk-ob-model-card');
+    var continueBtn = document.getElementById('skObContinueModels');
+    var skipBtn = document.getElementById('skObSkipModels');
+
+    // Click to select/expand provider card
+    providers.forEach(function(card) {
+      card.addEventListener('click', function(e) {
+        // Don't toggle if clicking input, button, or link
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' || e.target.tagName === 'A') return;
+        var wasSelected = card.classList.contains('sk-ob-model-selected');
+        // Deselect all
+        providers.forEach(function(c) { c.classList.remove('sk-ob-model-selected'); });
+        if (!wasSelected) {
+          card.classList.add('sk-ob-model-selected');
+          var input = card.querySelector('.sk-ob-model-key-field');
+          if (input) setTimeout(function() { input.focus(); }, 200);
+        }
+      });
+    });
+
+    // Test button handlers
+    var testBtns = document.querySelectorAll('.sk-ob-model-test-btn');
+    testBtns.forEach(function(btn) {
+      btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        var providerId = btn.getAttribute('data-provider');
+        var card = btn.closest('.sk-ob-model-card');
+        var input = card ? card.querySelector('.sk-ob-model-key-field') : null;
+        var apiKey = input ? input.value.trim() : '';
+        var statusEl = document.getElementById('skObStatus' + providerId.charAt(0).toUpperCase() + providerId.slice(1));
+
+        // Validate
+        btn.disabled = true;
+        btn.textContent = 'Testing...';
+        if (statusEl) { statusEl.textContent = '⏳'; statusEl.className = 'sk-ob-model-status sk-ob-testing'; }
+
+        fetch('/api/setup/models/validate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider: providerId, apiKey: apiKey })
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(result) {
+          btn.disabled = false;
+          if (result.valid) {
+            btn.textContent = '✓ Connected';
+            if (statusEl) { statusEl.textContent = '✅'; statusEl.className = 'sk-ob-model-status sk-ob-valid'; }
+            if (card) { card.classList.add('sk-ob-model-connected'); }
+            modelValidated[providerId] = true;
+
+            // Save the key
+            var saveBody = { providers: {} };
+            saveBody.providers[providerId] = { apiKey: apiKey, enabled: true };
+            fetch('/api/setup/models', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(saveBody)
+            }).catch(function(e) { console.error('[Onboarding] Failed to save model config:', e); });
+
+            // Enable continue button
+            if (continueBtn) continueBtn.disabled = false;
+          } else {
+            btn.textContent = 'Test';
+            if (statusEl) { statusEl.textContent = '❌'; statusEl.className = 'sk-ob-model-status sk-ob-invalid'; }
+            if (card) { card.classList.remove('sk-ob-model-connected'); }
+            modelValidated[providerId] = false;
+            // Show error briefly
+            var oldDesc = card.querySelector('.sk-ob-model-desc');
+            if (oldDesc) {
+              var origText = oldDesc.textContent;
+              oldDesc.textContent = result.error || 'Invalid key';
+              oldDesc.style.color = '#FF3B30';
+              setTimeout(function() {
+                oldDesc.textContent = origText;
+                oldDesc.style.color = '';
+              }, 3000);
+            }
+          }
+        })
+        .catch(function(err) {
+          btn.disabled = false;
+          btn.textContent = 'Test';
+          if (statusEl) { statusEl.textContent = '❌'; statusEl.className = 'sk-ob-model-status sk-ob-invalid'; }
+          console.error('[Onboarding] Model validation error:', err);
+        });
+      });
+    });
+
+    // Enter key in input triggers test
+    var keyInputs = document.querySelectorAll('.sk-ob-model-key-field');
+    keyInputs.forEach(function(input) {
+      input.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+          var card = input.closest('.sk-ob-model-card');
+          var testBtn = card ? card.querySelector('.sk-ob-model-test-btn') : null;
+          if (testBtn && !testBtn.disabled) testBtn.click();
+        }
+      });
+      // Prevent overlay click from propagating
+      input.addEventListener('click', function(e) { e.stopPropagation(); });
+    });
+
+    // Continue → go to channels
+    if (continueBtn) {
+      continueBtn.addEventListener('click', function() {
+        goToBeat(25);
+      });
+    }
+
+    // Skip → go to channels
+    if (skipBtn) {
+      skipBtn.addEventListener('click', function(e) {
+        console.log('[OB-DEBUG] Skip models clicked');
+        goToBeat(25);
+      });
+      skipBtn.addEventListener('touchend', function(e) {
+        e.preventDefault();
+        goToBeat(25);
+      });
+    }
+
+    // Pre-check if any models are already configured
+    fetch('/api/setup/models')
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data.isConfigured) {
+          if (continueBtn) continueBtn.disabled = false;
+          // Mark configured providers
+          if (data.config && data.config.providers) {
+            Object.entries(data.config.providers).forEach(function(entry) {
+              var id = entry[0], prov = entry[1];
+              if (prov.hasKey || id === 'ollama') {
+                var statusEl = document.getElementById('skObStatus' + id.charAt(0).toUpperCase() + id.slice(1));
+                if (statusEl) { statusEl.textContent = '✅'; statusEl.className = 'sk-ob-model-status sk-ob-valid'; }
+                var card = document.querySelector('.sk-ob-model-card[data-provider="' + id + '"]');
+                if (card) card.classList.add('sk-ob-model-connected');
+                modelValidated[id] = true;
+              }
+            });
+          }
+        }
+      })
+      .catch(function() { /* silent — server might not be running */ });
   }
 
   // ── Beat 2.5: Channel Connection logic ─────────────────────────────────────
@@ -1235,6 +1600,7 @@ window.__skOnboardingV2 = true;
     console.log('[OB-DEBUG] init() starting. beatEls:', beatEls.length);
     initBeat1();
     initBeat2();
+    initBeat15(); // Initialize model config step
     initBeat25(); // Initialize channels step
     initBeat3();
     initBeat4();

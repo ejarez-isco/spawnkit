@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 const { proxyFetch } = require('../lib/proxy-client');
+const { ModelConfig, PROVIDERS } = require('../lib/model-config');
 
 module.exports = async function setupRoutes(req, res, ctx) {
   const { readBody, OC_GATEWAY, OC_TOKEN, WORKSPACE, SESSIONS_FILE } = ctx;
@@ -888,6 +889,113 @@ module.exports = async function setupRoutes(req, res, ctx) {
     return true;
   }
 
+
+
+  // ── Model Configuration API ─────────────────────────────────
+
+  // GET /api/setup/models — get current model config (keys masked)
+  if (req.url === '/api/setup/models' && req.method === 'GET') {
+    try {
+      const mc = new ModelConfig(WORKSPACE);
+      const config = mc.getMasked();
+      const providers = Object.entries(PROVIDERS).map(([id, p]) => ({
+        id, name: p.name, icon: p.icon,
+        keyPlaceholder: p.keyPlaceholder,
+        keyUrl: p.keyUrl,
+        local: !!p.local,
+      }));
+      res.setHeader('Content-Type', 'application/json');
+      res.writeHead(200);
+      res.end(JSON.stringify({
+        ok: true,
+        config,
+        providers,
+        isConfigured: mc.isConfigured(),
+      }));
+    } catch (e) {
+      console.error('[Setup] GET /api/setup/models error:', e.message);
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    }
+    return true;
+  }
+
+  // POST /api/setup/models — save model configuration
+  if (req.url === '/api/setup/models' && req.method === 'POST') {
+    try {
+      const body = await readBody(req);
+      if (!body) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: 'Missing request body' }));
+        return true;
+      }
+      const mc = new ModelConfig(WORKSPACE);
+
+      // Set provider keys
+      if (body.providers && typeof body.providers === 'object') {
+        for (const [providerId, providerData] of Object.entries(body.providers)) {
+          if (providerData.apiKey) {
+            mc.setProviderKey(providerId, providerData.apiKey, providerData.defaultModel);
+          } else if (providerData.enabled !== undefined) {
+            // Enable/disable without changing key
+            const config = mc.load();
+            if (!config.providers) config.providers = {};
+            if (!config.providers[providerId]) config.providers[providerId] = {};
+            config.providers[providerId].enabled = providerData.enabled;
+            if (providerData.defaultModel) {
+              config.providers[providerId].defaultModel = providerData.defaultModel;
+            }
+            mc.save(config);
+          }
+        }
+      }
+
+      // Set fallback chain
+      if (body.fallbackChain && Array.isArray(body.fallbackChain)) {
+        mc.setFallbackChain(body.fallbackChain);
+      }
+
+      const masked = mc.getMasked();
+      res.setHeader('Content-Type', 'application/json');
+      res.writeHead(200);
+      res.end(JSON.stringify({
+        ok: true,
+        config: masked,
+        isConfigured: mc.isConfigured(),
+        activeModel: mc.getActiveModel() ? {
+          providerId: mc.getActiveModel().providerId,
+          modelId: mc.getActiveModel().modelId,
+        } : null,
+      }));
+    } catch (e) {
+      console.error('[Setup] POST /api/setup/models error:', e.message);
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    }
+    return true;
+  }
+
+  // POST /api/setup/models/validate — validate an API key
+  if (req.url === '/api/setup/models/validate' && req.method === 'POST') {
+    try {
+      const body = await readBody(req);
+      if (!body || !body.provider) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ valid: false, error: 'provider is required' }));
+        return true;
+      }
+      const mc = new ModelConfig(WORKSPACE);
+      const result = await mc.validateKey(body.provider, body.apiKey || '');
+      res.setHeader('Content-Type', 'application/json');
+      res.writeHead(200);
+      res.end(JSON.stringify(result));
+    } catch (e) {
+      console.error('[Setup] POST /api/setup/models/validate error:', e.message);
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ valid: false, error: e.message }));
+    }
+    return true;
+  }
 
 
   return false; // no route matched
