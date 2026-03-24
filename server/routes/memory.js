@@ -6,6 +6,7 @@ console.log("[DEBUG] Memory routes module loaded");
 'use strict';
 
 const MemoryManager = require('../lib/memory-manager');
+const SharedContextManager = require('../lib/shared-context-manager');
 
 module.exports = async function memoryRoutes(req, res, ctx) {
   const { readBody, OC_GATEWAY, OC_TOKEN } = ctx;
@@ -134,6 +135,33 @@ module.exports = async function memoryRoutes(req, res, ctx) {
       res.end(JSON.stringify({ ok: true, pool, merged: true, data: result }));
     } catch (error) {
       res.writeHead(400);
+      res.end(JSON.stringify({error: error.message}));
+    }
+    return true;
+  }
+
+  // GET /api/memory/topology — Memory topology visualization map (V2 Phase 1)
+  if (req.url === '/api/memory/topology' && req.method === 'GET') {
+    if (cors(req, res)) return true;
+    if (!requireAuth(req)) {
+      res.writeHead(401);
+      res.end(JSON.stringify({error: 'unauthorized'}));
+      return true;
+    }
+
+    try {
+      const { WORKSPACE } = ctx;
+      const scm = new SharedContextManager(WORKSPACE);
+      const topology = scm.getTopology();
+
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        ok: true,
+        topology: topology
+      }));
+    } catch (error) {
+      console.error('[memory] Topology error:', error.message);
+      res.writeHead(500);
       res.end(JSON.stringify({error: error.message}));
     }
     return true;

@@ -1,6 +1,6 @@
 {
   "name": "spawnkit",
-  "version": "1.79.6",
+  "version": "1.79.7",
   "description": "SpawnKit AI agent orchestration platform",
   "main": "server/server.js",
   "scripts": {

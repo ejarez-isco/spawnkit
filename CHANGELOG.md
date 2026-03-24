@@ -1,5 +1,12 @@
 # SpawnKit Changelog
 
+## v1.79.7 — 2026-03-24
+### Added — Phase 1 Feature 8: Memory Topology API + Integration
+- **`server/routes/memory.js`**: Added `GET /api/memory/topology` endpoint
+- Returns visualization-ready map of shared files and per-agent link status
+- **`server/server.js`**: Registered `/api/skills` route module
+- All Phase 1 features integrated and mountable
+
 ## v1.79.6 — 2026-03-24
 ### Added — Phase 1 Feature 7: Skill Assignment API
 - **`server/routes/skills.js`**: NEW — Skill management REST endpoints (~150 LOC)

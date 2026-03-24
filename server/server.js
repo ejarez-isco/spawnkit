@@ -64,6 +64,7 @@ const { handleAgentCommunication } = require('./routes/agent-communication'); //
 const notificationRoutes = require('./routes/notifications');                 // F005: Notifications
 const villageRoutes = require('./routes/village');                            // U4: Village persistence
 const themesRoutes = require('./routes/themes');                              // Theme auto-discovery
+const skillsRoutes = require('./routes/skills');                              // V2 Phase 1: Skill Assignment
 
 // ── Version Management ──────────────────────────────────────────────────
 function performUpdate() {
@@ -177,7 +178,8 @@ const server = http.createServer(async (req, res) => {
     // U4 Phase 2: Village persistence
     if (req.url.startsWith('/api/oc/village'))  { if (await villageRoutes(req, res, ctx) !== false) return; }
     if (req.url.startsWith('/api/themes'))      { if (await themesRoutes(req, res, ctx) !== false) return; }
-    if (req.url.startsWith('/api/oc/'))        { if (await ocDataRoutes(req, res, ctx) !== false) return; }
+    if (req.url.startsWith('/api/skills'))      { if (await skillsRoutes(req, res, ctx) !== false) return; } // V2: Skills
+        if (req.url.startsWith('/api/oc/'))        { if (await ocDataRoutes(req, res, ctx) !== false) return; }
 
   } catch (error) {
     console.error('[server] Route handler error:', error);
@@ -235,7 +237,7 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log(`   Static: ${STATIC_DIR}`);
   console.log(`   API: /api/oc/*`);
   console.log(`   Workspace: ${WORKSPACE}`);
-  console.log(`   Routes: ${['auth','fleet','deploy','channels','agents','chat','missions','setup','oc-data','memory','persistent-agents','f011','agent-comms','subagent'].join(', ')}`);
+  console.log(`   Routes: ${['auth','fleet','deploy','channels','agents','chat','missions','setup','oc-data','memory','persistent-agents','f011','agent-comms','subagent','skills'].join(', ')}`);
 });
 
 // F002: Initialize WebSocket log streaming
