@@ -1,5 +1,16 @@
 # SpawnKit Changelog
 
+## v1.80.2 — 2026-03-24 23:28
+### Added — AutoEvolve Scheduler (Phase 2, Feature 3) 🟡 High
+- **New file:** `server/lib/autoevolve-scheduler.js` (~260 LOC)
+  - `AutoEvolveScheduler` class: manages nightly evolution targets and cron
+  - `register()`: add targets with type, eval script, max iterations
+  - `unregister()`: remove by path or ID
+  - `listTargets()`: list with last run stats
+  - `runNightly()`: execute all targets with auto-generated eval/program.md
+  - `setupCron()`: configure cron schedule and timezone
+  - Persistent storage in `.autoevolve-targets.json`
+
 ## v1.80.1 — 2026-03-24 23:25
 ### Added — AutoEvolve Scorers (Phase 2, Feature 2) 🔴 Critical
 - **New file:** `server/lib/autoevolve-scorers.js` (~210 LOC)
