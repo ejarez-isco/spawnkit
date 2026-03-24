@@ -1,16 +1,16 @@
 {
-  "version": "1.74.0",
+  "version": "1.75.0",
   "buildDate": "2026-03-24T07:00:00Z",
   "channel": "main",
   "tag": "unified-panel-v1",
   "changes": [
     "v1.74.0 UNIFIED PANEL: Brainstorm-first design system, all overlays harmonized, demo mode fixes",
-    "v1.73.7 QA SPRINT: 8 critical bugs fixed — cron panel, missions, onboarding, task management",
+    "v1.73.7 QA SPRINT: 8 critical bugs fixed \u2014 cron panel, missions, onboarding, task management",
     "v1.73.2-TP4 POLISH: Updated all docs to reference SDK, minimal theme example, deprecated old files",
     "v1.73.1-TP3 QUALITY GATE: 83 theme tests, manifest validation, SDK contract tests, CI integration",
     "v1.73.0-TP2 THEME DX: Template scaffold, generator script, dev guide, auto-discovery, /api/themes endpoint",
     "v1.72.8-TP1 THEME SDK: Unified spawnkit-sdk.js, theme manifests, Executive+Medieval migration",
-    "v1.72.7-U4P2 UI SPRINT: U1-U9 complete — terrain fix, quest tracker, hotbar, village editor, roleplay, notifications, debug, decommission, docs",
+    "v1.72.7-U4P2 UI SPRINT: U1-U9 complete \u2014 terrain fix, quest tracker, hotbar, village editor, roleplay, notifications, debug, decommission, docs",
     "v1.71.6-F005 NOTIFICATIONS: Unified notification API with WebSocket real-time push + F012/F013 hooks",
     "v1.71.5-F012 MISSION DASHBOARDS: Real-time WebSocket mission streaming + dashboard UI + demo data",
     "v1.71.4-F013 AGENT COMMS: Inter-agent messaging, registration, and broadcast channels",
@@ -33,9 +33,9 @@
     {
       "version": "1.74.0",
       "date": "2026-03-24",
-      "title": "UnifiedPanel v1.0 — UI Harmonization",
+      "title": "UnifiedPanel v1.0 \u2014 UI Harmonization",
       "items": [
-        "UnifiedPanel CSS design system — all overlays follow brainstorm-style pattern",
+        "UnifiedPanel CSS design system \u2014 all overlays follow brainstorm-style pattern",
         "Missions & Orchestration panels: full-screen slide-up (matching brainstorm)",
         "All panel headers, close buttons, titles harmonized",
         "Responsive: all panels go full-width on mobile",
@@ -47,7 +47,7 @@
     {
       "version": "1.73.7",
       "date": "2026-03-23",
-      "title": "QA Sprint — 8 Critical Bugs Fixed",
+      "title": "QA Sprint \u2014 8 Critical Bugs Fixed",
       "items": [
         "BUG-016: Add Task no longer replaces demo tasks",
         "ONB-003: Onboarding beat transition flicker fixed",
@@ -62,51 +62,51 @@
     {
       "version": "1.73.2-TP4",
       "date": "2026-03-21",
-      "title": "Theme Pluggability Phase 4 — Polish (Complete)",
+      "title": "Theme Pluggability Phase 4 \u2014 Polish (Complete)",
       "items": [
-        "📄 T17-T18: Updated README.md, ARCHITECTURE.md, theme READMEs — all reference spawnkit-sdk.js",
-        "📖 T19: \"Build a Minimal Theme\" appendix in THEME-DEV-GUIDE.md (3 files, 20 lines, working)",
-        "⚠️ T20: @deprecated warnings on data-bridge.js (exec + medieval) and oc-data-store.js"
+        "\ud83d\udcc4 T17-T18: Updated README.md, ARCHITECTURE.md, theme READMEs \u2014 all reference spawnkit-sdk.js",
+        "\ud83d\udcd6 T19: \"Build a Minimal Theme\" appendix in THEME-DEV-GUIDE.md (3 files, 20 lines, working)",
+        "\u26a0\ufe0f T20: @deprecated warnings on data-bridge.js (exec + medieval) and oc-data-store.js"
       ]
     },
     {
       "version": "1.73.1-TP3",
       "date": "2026-03-21",
-      "title": "Theme Pluggability Phase 3 — Quality Gate",
+      "title": "Theme Pluggability Phase 3 \u2014 Quality Gate",
       "items": [
-        "✅ T12: theme.json manifest validation tests (8 checks per theme)",
-        "✅ T13: Script tag order validation (SDK after auth, demo-data before SDK)",
-        "✅ T14: SDK integration tests (API surface, backward compat, events, data fields)",
-        "✅ T14: Theme discovery route unit tests (8 tests)",
-        "✅ T15: npm run test:themes command (83 tests, 0 failures)",
-        "✅ T16: CI workflow — test-themes job added to .github/workflows/ci.yml"
+        "\u2705 T12: theme.json manifest validation tests (8 checks per theme)",
+        "\u2705 T13: Script tag order validation (SDK after auth, demo-data before SDK)",
+        "\u2705 T14: SDK integration tests (API surface, backward compat, events, data fields)",
+        "\u2705 T14: Theme discovery route unit tests (8 tests)",
+        "\u2705 T15: npm run test:themes command (83 tests, 0 failures)",
+        "\u2705 T16: CI workflow \u2014 test-themes job added to .github/workflows/ci.yml"
       ]
     },
     {
       "version": "1.73.0-TP2",
       "date": "2026-03-21",
-      "title": "Theme Pluggability Phase 2 — Developer Experience",
+      "title": "Theme Pluggability Phase 2 \u2014 Developer Experience",
       "items": [
-        "🎨 Theme template scaffold (server/theme-template/) — minimal working theme",
-        "🛠️ scripts/new-theme.sh — generate new theme in seconds",
-        "📖 docs/THEME-DEV-GUIDE.md — step-by-step theme creation guide",
-        "🔍 Theme auto-discovery — scans office-*/theme.json at runtime",
-        "🌐 GET /api/themes — theme selector API endpoint",
-        "🌐 GET /api/themes/:id — individual theme manifest endpoint",
-        "📦 routes/themes.js — new route module with 30s caching"
+        "\ud83c\udfa8 Theme template scaffold (server/theme-template/) \u2014 minimal working theme",
+        "\ud83d\udee0\ufe0f scripts/new-theme.sh \u2014 generate new theme in seconds",
+        "\ud83d\udcd6 docs/THEME-DEV-GUIDE.md \u2014 step-by-step theme creation guide",
+        "\ud83d\udd0d Theme auto-discovery \u2014 scans office-*/theme.json at runtime",
+        "\ud83c\udf10 GET /api/themes \u2014 theme selector API endpoint",
+        "\ud83c\udf10 GET /api/themes/:id \u2014 individual theme manifest endpoint",
+        "\ud83d\udce6 routes/themes.js \u2014 new route module with 30s caching"
       ]
     },
     {
       "version": "1.72.8-TP1",
       "date": "2026-03-21",
-      "title": "Theme Pluggability Phase 1 — Unified SDK",
+      "title": "Theme Pluggability Phase 1 \u2014 Unified SDK",
       "items": [
-        "📦 spawnkit-sdk.js (2035 LOC) — unified data layer replacing data-bridge.js + OcStore",
-        "📋 theme.json manifests for Executive, Medieval, Medieval v2",
-        "🔄 Executive migrated to SDK",
-        "🔄 Medieval migrated to SDK (with demo data hooks)",
-        "🔑 theme-auth.js refactored — universal auth (skipOverlay for Executive)",
-        "🎭 demo-data.js — centralized demo data with theme extensions"
+        "\ud83d\udce6 spawnkit-sdk.js (2035 LOC) \u2014 unified data layer replacing data-bridge.js + OcStore",
+        "\ud83d\udccb theme.json manifests for Executive, Medieval, Medieval v2",
+        "\ud83d\udd04 Executive migrated to SDK",
+        "\ud83d\udd04 Medieval migrated to SDK (with demo data hooks)",
+        "\ud83d\udd11 theme-auth.js refactored \u2014 universal auth (skipOverlay for Executive)",
+        "\ud83c\udfad demo-data.js \u2014 centralized demo data with theme extensions"
       ]
     },
     {
@@ -114,15 +114,15 @@
       "date": "2026-03-20",
       "title": "UI Sprint Complete (U1-U9)",
       "items": [
-        "🏔️ U1: White section fix — extended terrain, sky dome, fog matching (4 iterations)",
-        "📋 U2: Quest Tracker — MMO-style top-left tracker with progress bars",
-        "🎮 U3: Hotbar Consolidation — primary/secondary grouping",
-        "🏘️ U4: Village Editor — Phase 1 unified edit mode + Phase 2 server persistence",
-        "💬 U5: Agent Roleplay — ambient speech bubbles + proximity interactions",
-        "🔔 U6: Notification Content Preview — bell icon + notification log",
-        "🐛 U7: Debug Tooltip — expandable debug panel from header status bar",
-        "💣 U8: Decommission All — Raze All button in Mission Control + Mission Hall",
-        "📄 U9: Documentation — CHANGELOG + sprint doc finalized"
+        "\ud83c\udfd4\ufe0f U1: White section fix \u2014 extended terrain, sky dome, fog matching (4 iterations)",
+        "\ud83d\udccb U2: Quest Tracker \u2014 MMO-style top-left tracker with progress bars",
+        "\ud83c\udfae U3: Hotbar Consolidation \u2014 primary/secondary grouping",
+        "\ud83c\udfd8\ufe0f U4: Village Editor \u2014 Phase 1 unified edit mode + Phase 2 server persistence",
+        "\ud83d\udcac U5: Agent Roleplay \u2014 ambient speech bubbles + proximity interactions",
+        "\ud83d\udd14 U6: Notification Content Preview \u2014 bell icon + notification log",
+        "\ud83d\udc1b U7: Debug Tooltip \u2014 expandable debug panel from header status bar",
+        "\ud83d\udca3 U8: Decommission All \u2014 Raze All button in Mission Control + Mission Hall",
+        "\ud83d\udcc4 U9: Documentation \u2014 CHANGELOG + sprint doc finalized"
       ]
     },
     {
@@ -130,13 +130,13 @@
       "date": "2026-03-20",
       "title": "Notifications",
       "items": [
-        "🔔 Notification API: GET/POST /api/notifications with type, priority, and time filters",
-        "📊 Unread counts: GET /api/notifications/unread — counts by type (mission/agent/system/error)",
-        "✅ Mark read: POST /api/notifications/mark-read — single, batch, or all",
-        "📡 WebSocket push: WS /api/notifications/stream — real-time notification delivery",
-        "🎯 F012 hooks: Auto-generates notifications on mission create/complete/status change",
-        "🤝 F013 hooks: Auto-generates notifications on agent alert messages",
-        "🧹 Auto-prune: Read notifications expire after 24h, max 500 in store"
+        "\ud83d\udd14 Notification API: GET/POST /api/notifications with type, priority, and time filters",
+        "\ud83d\udcca Unread counts: GET /api/notifications/unread \u2014 counts by type (mission/agent/system/error)",
+        "\u2705 Mark read: POST /api/notifications/mark-read \u2014 single, batch, or all",
+        "\ud83d\udce1 WebSocket push: WS /api/notifications/stream \u2014 real-time notification delivery",
+        "\ud83c\udfaf F012 hooks: Auto-generates notifications on mission create/complete/status change",
+        "\ud83e\udd1d F013 hooks: Auto-generates notifications on agent alert messages",
+        "\ud83e\uddf9 Auto-prune: Read notifications expire after 24h, max 500 in store"
       ]
     },
     {
@@ -144,13 +144,13 @@
       "date": "2026-03-20",
       "title": "Mission Dashboards",
       "items": [
-        "🎯 Mission WebSocket: Real-time mission updates via /api/missions/stream",
-        "📡 Subscribe/unsubscribe: Per-mission or wildcard (*) subscription support",
-        "🔄 Lifecycle events: created, updated, progress, status, completed, deleted",
-        "📊 Dashboard UI: Existing panels (agents, metrics, missions) + dashboard-api already wired",
-        "🧹 Auto-cleanup: Inactive client pruning, mission state cache",
-        "👥 Demo data: Auto-seeds 4 agents + demo messages on startup",
-        "📡 Log streaming: WebSocket log init (F002 companion) now active"
+        "\ud83c\udfaf Mission WebSocket: Real-time mission updates via /api/missions/stream",
+        "\ud83d\udce1 Subscribe/unsubscribe: Per-mission or wildcard (*) subscription support",
+        "\ud83d\udd04 Lifecycle events: created, updated, progress, status, completed, deleted",
+        "\ud83d\udcca Dashboard UI: Existing panels (agents, metrics, missions) + dashboard-api already wired",
+        "\ud83e\uddf9 Auto-cleanup: Inactive client pruning, mission state cache",
+        "\ud83d\udc65 Demo data: Auto-seeds 4 agents + demo messages on startup",
+        "\ud83d\udce1 Log streaming: WebSocket log init (F002 companion) now active"
       ]
     },
     {
@@ -158,12 +158,12 @@
       "date": "2026-03-20",
       "title": "Agent Communication",
       "items": [
-        "💬 Agent messaging: POST /api/oc/agents/message for direct agent-to-agent communication",
-        "📡 Agent registration: POST /api/oc/agents/register with capability tracking",
-        "👥 Active agents: GET /api/oc/agents/active with online status detection",
-        "📢 Broadcast: POST /api/oc/agents/broadcast to named channels (all-agents, department-heads)",
-        "📬 Message history: GET /api/oc/agents/:id/messages with inbox + outbox tracking",
-        "🧹 Auto-cleanup: Removes inactive agents after 1 hour, prunes messages after 7 days"
+        "\ud83d\udcac Agent messaging: POST /api/oc/agents/message for direct agent-to-agent communication",
+        "\ud83d\udce1 Agent registration: POST /api/oc/agents/register with capability tracking",
+        "\ud83d\udc65 Active agents: GET /api/oc/agents/active with online status detection",
+        "\ud83d\udce2 Broadcast: POST /api/oc/agents/broadcast to named channels (all-agents, department-heads)",
+        "\ud83d\udcec Message history: GET /api/oc/agents/:id/messages with inbox + outbox tracking",
+        "\ud83e\uddf9 Auto-cleanup: Removes inactive agents after 1 hour, prunes messages after 7 days"
       ]
     },
     {
@@ -171,11 +171,11 @@
       "date": "2026-03-20",
       "title": "Request Routing",
       "items": [
-        "🧠 Intent Classifier: Keyword + pattern-based routing to specialized agents",
-        "🔀 Request Router: Routes chat messages to CFO, QA, or Chief of Staff agents",
-        "📊 Routing Analytics: Per-agent request counts and average response times",
-        "🧪 Test endpoints: /api/f011/chat (POST) and /api/f011/stats (GET)",
-        "⚡ Pluggable design: updateRoutingRule() for dynamic agent registration"
+        "\ud83e\udde0 Intent Classifier: Keyword + pattern-based routing to specialized agents",
+        "\ud83d\udd00 Request Router: Routes chat messages to CFO, QA, or Chief of Staff agents",
+        "\ud83d\udcca Routing Analytics: Per-agent request counts and average response times",
+        "\ud83e\uddea Test endpoints: /api/f011/chat (POST) and /api/f011/stats (GET)",
+        "\u26a1 Pluggable design: updateRoutingRule() for dynamic agent registration"
       ]
     },
     {
@@ -183,11 +183,11 @@
       "date": "2026-03-20",
       "title": "Persistent Agent Roles",
       "items": [
-        "👥 Agent roster: Persistent agent definitions via shared memory pools",
-        "🔄 Agent lifecycle: Managed agent spawning and state tracking",
-        "📋 /api/agents endpoint: Read roster with roles and capabilities",
-        "🔗 Memory integration: Reads from F009 shared memory roster pool",
-        "⚡ Non-destructive: Original /api/oc/agents preserved alongside"
+        "\ud83d\udc65 Agent roster: Persistent agent definitions via shared memory pools",
+        "\ud83d\udd04 Agent lifecycle: Managed agent spawning and state tracking",
+        "\ud83d\udccb /api/agents endpoint: Read roster with roles and capabilities",
+        "\ud83d\udd17 Memory integration: Reads from F009 shared memory roster pool",
+        "\u26a1 Non-destructive: Original /api/oc/agents preserved alongside"
       ]
     },
     {
@@ -195,11 +195,11 @@
       "date": "2026-03-20",
       "title": "Live Logs + Metrics UI",
       "items": [
-        "📡 WebSocket log streaming: Real-time agent log delivery via /api/logs/stream",
-        "📊 Usage metrics API: /api/metrics/usage endpoint for analytics",
-        "📜 Log history: Per-agent log retrieval with /api/logs/agent/:id/history",
-        "📈 Log statistics: Aggregate stats via /api/logs/stats",
-        "🖥️ Executive UI: log-stream-ui.js and usage-metrics-ui.js dashboards"
+        "\ud83d\udce1 WebSocket log streaming: Real-time agent log delivery via /api/logs/stream",
+        "\ud83d\udcca Usage metrics API: /api/metrics/usage endpoint for analytics",
+        "\ud83d\udcdc Log history: Per-agent log retrieval with /api/logs/agent/:id/history",
+        "\ud83d\udcc8 Log statistics: Aggregate stats via /api/logs/stats",
+        "\ud83d\udda5\ufe0f Executive UI: log-stream-ui.js and usage-metrics-ui.js dashboards"
       ]
     },
     {
@@ -207,11 +207,11 @@
       "date": "2026-03-20",
       "title": "Shared Memory System",
       "items": [
-        "🧠 Cross-agent memory pools: communications, missions, preferences, roster",
-        "📦 Memory Manager: Read/write/merge operations on shared pools",
-        "🔗 API endpoints: /api/memory/* for CRUD operations",
-        "🔒 Authorization layer on memory routes",
-        "📋 Foundation for F010 Persistent Agent Roles"
+        "\ud83e\udde0 Cross-agent memory pools: communications, missions, preferences, roster",
+        "\ud83d\udce6 Memory Manager: Read/write/merge operations on shared pools",
+        "\ud83d\udd17 API endpoints: /api/memory/* for CRUD operations",
+        "\ud83d\udd12 Authorization layer on memory routes",
+        "\ud83d\udccb Foundation for F010 Persistent Agent Roles"
       ]
     },
     {
@@ -219,12 +219,12 @@
       "date": "2026-03-18",
       "title": "Village Customizer Added",
       "items": [
-        "🏘️ Village Customizer: Interactive building placement system",
-        "🎨 Custom village layouts: Save/load village configurations",
-        "🏗️ Thematic variations: Multiple building styles and colors",
-        "⚡ WebGL Stability: Bulletproof validation framework added",
-        "🔧 Error handling: Context loss recovery and graceful fallbacks",
-        "📊 Version bumping: Per-feature versioning implemented"
+        "\ud83c\udfd8\ufe0f Village Customizer: Interactive building placement system",
+        "\ud83c\udfa8 Custom village layouts: Save/load village configurations",
+        "\ud83c\udfd7\ufe0f Thematic variations: Multiple building styles and colors",
+        "\u26a1 WebGL Stability: Bulletproof validation framework added",
+        "\ud83d\udd27 Error handling: Context loss recovery and graceful fallbacks",
+        "\ud83d\udcca Version bumping: Per-feature versioning implemented"
       ]
     },
     {
@@ -232,10 +232,10 @@
       "date": "2026-03-18",
       "title": "Arena Battles Live",
       "items": [
-        "🏟️ Arena Battle System: AI agent battle colosseum",
-        "⚔️ Combat mechanics: Real agent vs agent battles",
-        "🎮 3D Arena: Physical colosseum with gates and scoreboards",
-        "✨ Battle effects: Visual combat animations and scoring"
+        "\ud83c\udfdf\ufe0f Arena Battle System: AI agent battle colosseum",
+        "\u2694\ufe0f Combat mechanics: Real agent vs agent battles",
+        "\ud83c\udfae 3D Arena: Physical colosseum with gates and scoreboards",
+        "\u2728 Battle effects: Visual combat animations and scoring"
       ]
     },
     {
@@ -243,10 +243,10 @@
       "date": "2026-03-18",
       "title": "Cinematic Tour Active",
       "items": [
-        "🎬 Cinematic Camera Tour: 6-waypoint guided tour",
-        "📹 Letterbox bars: Cinematic feel with proper framing",
-        "✨ RPG-style captions: Beautiful fonts and progress dots",
-        "🎯 easeInOutCubic transitions: Smooth camera movements"
+        "\ud83c\udfac Cinematic Camera Tour: 6-waypoint guided tour",
+        "\ud83d\udcf9 Letterbox bars: Cinematic feel with proper framing",
+        "\u2728 RPG-style captions: Beautiful fonts and progress dots",
+        "\ud83c\udfaf easeInOutCubic transitions: Smooth camera movements"
       ]
     },
     {
@@ -254,10 +254,10 @@
       "date": "2026-03-18",
       "title": "Foundation Features",
       "items": [
-        "✨ Smart Notifications: Real-time alerts and status updates",
-        "📋 Task Queue Management: Prioritized execution pipeline",
-        "👥 Enhanced Agent Panel: Comprehensive agent controls",
-        "🎨 UI Polish: Dark screen fixes and improved interactions"
+        "\u2728 Smart Notifications: Real-time alerts and status updates",
+        "\ud83d\udccb Task Queue Management: Prioritized execution pipeline",
+        "\ud83d\udc65 Enhanced Agent Panel: Comprehensive agent controls",
+        "\ud83c\udfa8 UI Polish: Dark screen fixes and improved interactions"
       ]
     },
     {
@@ -265,11 +265,11 @@
       "date": "2026-03-10",
       "title": "Mission Orchestrator (Legacy)",
       "items": [
-        "🏰 Real missions: agents receive briefs, chat is scoped, status is live",
-        "🔧 6 overlay systems unified — no more stacking popups",
-        "🎮 THREE.js GLTF crash eliminated (sanitize cloned materials)",
-        "🔒 CSRF + body size limits on API",
-        "⚒️ Forge-reviewed with 9/13 issues fixed"
+        "\ud83c\udff0 Real missions: agents receive briefs, chat is scoped, status is live",
+        "\ud83d\udd27 6 overlay systems unified \u2014 no more stacking popups",
+        "\ud83c\udfae THREE.js GLTF crash eliminated (sanitize cloned materials)",
+        "\ud83d\udd12 CSRF + body size limits on API",
+        "\u2692\ufe0f Forge-reviewed with 9/13 issues fixed"
       ]
     }
   ]

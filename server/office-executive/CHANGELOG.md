@@ -1,3 +1,14 @@
+## v1.75.0 — 2026-03-24 09:25
+### Added
+- Version badge click opens changelog popup (Executive style, same pattern as Medieval)
+- Popup styled with Apple design language: blur backdrop, rounded panel, close button
+- Fetches changelog from /api/oc/version API, renders all entries
+
+### Changed
+- version.json updated to v1.74.0 -> v1.75.0 with v1.74.0 + v1.73.7 changelog entries
+- Version badge no longer opens theme picker (changelog popup instead)
+- Tested: Browser — click version badge, popup shows 19 changelog entries
+
 ## v1.74.0 — 2026-03-24 07:00
 ### Added
 - **UnifiedPanel v1.0 Design System** (Approach B — UI Harmonization)
