@@ -1,5 +1,11 @@
 # SpawnKit Changelog
 
+## v1.79.5 — 2026-03-24
+### Added — Phase 1 Feature 6: Role→Skill Mapping in Templates
+- `generateSKILLS(config)` already added in v1.79.0 (Feature 1) — generates SKILLS.md with base + role skills
+- `ROLE_SKILL_MAP` already exported in v1.79.0 for use by SkillDistributor
+- Version bump to mark feature complete in progress tracker
+
 ## v1.79.4 — 2026-03-24
 ### Changed — Phase 1 Feature 5: Updated Agent Creation Route
 - **`server/routes/agents.js`**: Integrates AgentBootstrapper into POST /api/oc/agents/create
