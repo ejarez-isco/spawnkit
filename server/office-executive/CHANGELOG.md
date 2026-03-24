@@ -1,3 +1,20 @@
+## v1.77.3 — 2026-03-24 15:10 — Phase 7: Final Cleanup — Navigation Redesign Complete
+### Removed
+- Deleted 12 orphan JS files from disk (mc-sidebar-left/center/right, exec-chat-widget, upgrade-integration, smart-notifications, swarm-ui, task-queue-manager, modules/chat.js, mc-core.js, modules/missions.js, modules/mission-control.js, mission-control.js.dead)
+- JS files on disk now matches exactly what's loaded (25 files)
+
+### Updated
+- ARCHITECTURE.md updated to reflect final v1.77.3 state
+- Navigation Redesign phases 1-7 all marked complete
+
+### Stats (v1.75.1 → v1.77.3)
+- HTML: 1,185 → 837 lines (-29%)
+- JS files: 43 loaded → 25 loaded (-42%)
+- JS on disk: 43 → 25 (zero orphans)
+- Overlays: 18 → 12 (8 full-screen + 1 slide-right + 3 center modals)
+- Quick Actions: 6 → 3
+- Dead code removed: ~6,600 lines
+
 ## v1.77.2 — 2026-03-24 15:00 — Phase 5-6: Full Panel Harmonization
 ### Changed
 - Settings overlay: slide-right (440px) → full-screen brainstorm-style
