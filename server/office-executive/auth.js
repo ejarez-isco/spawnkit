@@ -243,4 +243,35 @@
     }
   };
 
+  // ── Onboarding status check (post-auth) ───────────────────────────────────
+  // After successful auth, check if models are configured.
+  // If not, ensure onboarding wizard shows the model config step.
+  window.skCheckOnboardingStatus = function() {
+    fetch('/api/auth/onboarding-status')
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        console.log('[Auth] Onboarding status:', data);
+        if (data.ok && !data.modelsConfigured) {
+          // Models not configured — make sure onboarding hasn't been skipped
+          // Reset onboarded flag so the wizard shows
+          if (localStorage.getItem('spawnkit-onboarded') === 'true') {
+            console.log('[Auth] Models not configured but onboarded=true. User can configure from settings.');
+            // Don't force re-onboard, but dispatch event for settings panel
+            window.dispatchEvent(new CustomEvent('skModelsNotConfigured'));
+          }
+        }
+        // Store status for other components
+        window.__skOnboardingStatus = data;
+      })
+      .catch(function(err) {
+        console.warn('[Auth] Failed to check onboarding status:', err.message || err);
+      });
+  };
+
+  // Run onboarding check after auth resolves
+  window.addEventListener('skAuthResolved', function() {
+    setTimeout(window.skCheckOnboardingStatus, 500);
+  }, { once: true });
+
+
 })();
