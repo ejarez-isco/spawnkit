@@ -1,5 +1,12 @@
 # SpawnKit Changelog
 
+## v1.79.3 — 2026-03-24
+### Added — Phase 1 Feature 4: Agent Bootstrapper
+- **`server/lib/agent-bootstrapper.js`**: NEW — AgentBootstrapper class (~100 LOC)
+- `bootstrap(agentDir, config)`: Creates dir structure, links shared context, distributes skills, writes initial memory
+- Idempotent — safe to run multiple times on the same agent
+- Orchestrates SharedContextManager + SkillDistributor in correct order
+
 ## v1.79.2 — 2026-03-24
 ### Added — Phase 1 Feature 3: Skill Distributor
 - **`server/lib/skill-distributor.js`**: NEW — SkillDistributor class (~200 LOC)
