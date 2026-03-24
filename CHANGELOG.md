@@ -1,5 +1,15 @@
 # SpawnKit Changelog
 
+## v1.79.2 — 2026-03-24
+### Added — Phase 1 Feature 3: Skill Distributor
+- **`server/lib/skill-distributor.js`**: NEW — SkillDistributor class (~200 LOC)
+- `distributeSkills(agentDir, role)`: Symlinks base + role skills from global pool
+- `syncAllAgents(workspace)`: Resync all agents skill symlinks
+- `getAgentSkills(agentDir)`: List skills assigned to an agent
+- `addSkillToAgent(agentDir, skillName)` / `removeSkillFromAgent(agentDir, skillName)`: Individual skill management
+- Multi-source skill search (shared/skills, reference agent, openclaw installation)
+- Refuses to delete non-symlink skill dirs (protects user customizations)
+
 ## v1.79.1 — 2026-03-24
 ### Added — Phase 1 Feature 2: Shared Context Manager
 - **`server/lib/shared-context-manager.js`**: NEW — SharedContextManager class (~200 LOC)
