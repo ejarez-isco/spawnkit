@@ -12,6 +12,11 @@
       body.sk-auth-pending #sk-version { visibility: visible; }
       /* Legacy Office Grid decommissioned — elements removed from DOM */
     .meeting-overlay.open { z-index: 10001 !important; }
+      .orch-tab { flex:1; padding:10px 12px; border:none; background:transparent; cursor:pointer; font-size:12px; font-weight:600; color:var(--text-secondary); border-bottom:2px solid transparent; font-family:inherit; }
+      .meeting-header-std { padding:16px 24px; border-bottom:1px solid var(--border-subtle); display:flex; align-items:center; gap:12px; }
+      .meeting-close-std { background:var(--bg-tertiary); border:1px solid var(--border-subtle); border-radius:8px; width:32px; height:32px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:14px; color:var(--text-secondary); }
+      .meeting-title-std { flex:1; font-size:18px; font-weight:700; color:var(--text-primary); }
+      .meeting-body-std { flex:1; overflow-y:auto; padding:24px; max-width:900px; margin:0 auto; width:100%; }
     
     /* ── Typing dots animation ── */
     .typing-dots {
@@ -306,16 +311,16 @@
     </svg>
 
     <!-- ═══ Main Container ═══ -->
-    <div class="exec-container">
+    <main class="exec-container" role="main">
         <!-- ═══ Mission Desk (static HTML) ═══ -->
-        <div class="md-root">
+        <section class="md-root" aria-label="Mission Desk">
           <div id="missionDesk" class="md-landing">
             <!-- Header -->
-            <div class="md-page-header">
-              <div class="md-header-left">
+            <header class="md-page-header" role="banner">
+              <nav class="md-header-left" aria-label="Main navigation">
                 <div class="md-logo">SpawnKit</div>
                 <div class="md-badge">Beta</div>
-              </div>
+              </nav>
               <div class="md-header-right">
                 <button class="md-chat-resume-btn" id="mdChatResumeBtn" style="display:none!important" aria-label="Resume chat">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
@@ -325,13 +330,13 @@
                   <div class="md-user-avatar" id="mdUserAvatar"></div>
                 </button>
               </div>
-            </div>
+            </header>
 
             <!-- Hero -->
-            <div class="md-hero">
+            <section class="md-hero" aria-label="Welcome">
               <h1 id="heroTitle">Hello! Your assistant is ready ✨</h1>
               <p id="heroSubtitle">Ask me anything, or pick a quick action below.</p>
-            </div>
+            </section>
 
             <!-- Connect Banner (hidden by default) -->
             <div id="mdConnectBanner" class="md-connect-banner" style="display:none">
@@ -365,7 +370,7 @@
             <!-- Today's Tasks -->
             <div class="md-section-label" style="display:flex;align-items:center;justify-content:space-between;">
               <span>Today's Missions</span>
-              <button id="mdAddTaskBtn" style="background:none;border:none;color:var(--exec-blue);font-size:12px;font-weight:600;cursor:pointer;">+ Add Task</button>
+              <button id="mdAddTaskBtn" aria-label="Add a new task" style="background:none;border:none;color:var(--exec-blue);font-size:12px;font-weight:600;cursor:pointer;">+ Add Task</button>
             </div>
             <div class="md-tasks" id="missionDeskTasks" style="margin-bottom:24px;">
               <div style="padding:16px;text-align:center;color:var(--text-secondary);font-size:13px;background:var(--bg-secondary);border:1px solid var(--border-subtle);border-radius:12px;">
@@ -374,16 +379,16 @@
             </div>
 
             <!-- Quick Actions -->
-            <div class="md-section-label">Quick Actions</div>
-            <div class="md-actions" id="missionDeskActions">
+            <nav class="md-section-label" aria-label="Quick Actions">Quick Actions</nav>
+            <div class="md-actions" id="missionDeskActions" role="group" aria-label="Quick action buttons">
               <button class="md-action" data-action="missions"><span class="md-action-icon">🎯</span><span class="md-action-label">Active Missions</span><span class="md-action-hint">Track your AI team's work</span></button>
               <button class="md-action" data-action="boardroom"><span class="md-action-icon">🧠</span><span class="md-action-label">Brainstorm</span><span class="md-action-hint">Think through ideas together</span></button>
               <button class="md-action" data-action="schedule"><span class="md-action-icon">📅</span><span class="md-action-label">Scheduled Tasks</span><span class="md-action-hint">Recurring automations</span></button>
             </div>
 
             <!-- Channels -->
-            <div class="md-section-label">Connected Channels</div>
-            <div class="md-channels" id="missionDeskChannels">
+            <nav class="md-section-label" aria-label="Connected Channels">Connected Channels</nav>
+            <div class="md-channels" id="missionDeskChannels" role="group" aria-label="Messaging channels">
               <button class="md-channel" title="Telegram" data-connected="1"><span class="md-channel-icon">✈️</span><span class="md-channel-name">Telegram</span><span class="md-channel-status md-channel-on">Connected</span></button>
               <button class="md-channel" title="WhatsApp" data-connected="1"><span class="md-channel-icon">💬</span><span class="md-channel-name">WhatsApp</span><span class="md-channel-status md-channel-on">Connected</span></button>
               <button class="md-channel" title="Signal"><span class="md-channel-icon">🔒</span><span class="md-channel-name">Signal</span><span class="md-channel-status md-channel-off">Available</span></button>
@@ -394,7 +399,7 @@
           </div>
 
           <!-- Chat View -->
-          <div id="chatExpanded">
+          <section id="chatExpanded" aria-label="Chat">
             <div class="md-chat-header">
               <button class="md-back-btn" id="chatBackBtn" aria-label="Back to Mission Desk">←</button>
               <div class="md-chat-title" id="mdChatTitle">Chat with CEO</div>
@@ -412,7 +417,7 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
               </button>
             </div>
-          </div>
+          </section>
 
           <!-- Panel System -->
           <div id="mdPanelContainer">
@@ -421,20 +426,19 @@
               <div class="md-panel-handle"></div>
               <div class="md-panel-header">
                 <h3 id="mdPanelTitle"></h3>
-                <button class="md-panel-close" id="mdPanelClose">×</button>
+                <button class="md-panel-close" id="mdPanelClose" aria-label="Close panel">×</button>
               </div>
               <div class="md-panel-body" id="mdPanelBody"></div>
             </div>
           </div>
-        </div>
-
 
         <!-- View Toggle removed: Mission Desk is the primary view -->
 
         <!-- Office Grid decommissioned: Mission Desk is the primary view -->
         <!-- Org Chart decommissioned -->
         <!-- ═══ Status Bar (Bottom) ═══ -->
-    </div>
+    </section>
+    </main>
     <!-- /exec-container -->
 
     <!-- ═══ CEO Communications Hub (was Mailbox) ═══ -->
@@ -464,14 +468,14 @@
     <div class="meeting-overlay" id="meetingOverlay" role="dialog" aria-modal="true" aria-labelledby="meetingTitle" aria-hidden="true">
         <div class="meeting-backdrop" id="meetingBackdrop"></div>
         <div class="meeting-panel">
-            <div class="meeting-header" style="padding:16px 24px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;gap:12px;">
-                <button class="meeting-close" id="meetingClose" aria-label="Close meeting panel" style="background:var(--bg-tertiary);border:1px solid var(--border-subtle);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:var(--text-secondary);">←</button>
+            <div class="meeting-header meeting-header-std">
+                <button class="meeting-close" id="meetingClose" aria-label="Close meeting panel" class="meeting-close-std">←</button>
                 <div class="meeting-title" id="meetingTitle" style="flex:1;font-size:18px;font-weight:700;">
                     <span aria-hidden="true">🏛️</span>
                     Brainstorm
                 </div>
             </div>
-            <div class="meeting-content" id="meetingContent" style="flex:1;overflow-y:auto;padding:24px;max-width:900px;margin:0 auto;width:100%;">
+            <div class="meeting-content" id="meetingContent" class="meeting-body-std">
                 <!-- Content populated by JS -->
             </div>
         </div>
@@ -501,13 +505,13 @@
     <div class="meeting-overlay" id="cronOverlay" role="dialog" aria-modal="true" aria-label="Scheduled Tasks" aria-hidden="true">
         <div class="meeting-backdrop" id="cronBackdrop"></div>
         <div class="meeting-panel">
-            <div class="meeting-header" style="padding:16px 24px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;gap:12px;">
-                <button id="cronClose" aria-label="Close" style="background:var(--bg-tertiary);border:1px solid var(--border-subtle);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:var(--text-secondary);">←</button>
-                <div style="flex:1;font-size:18px;font-weight:700;color:var(--text-primary);">
+            <div class="meeting-header meeting-header-std">
+                <button id="cronClose" aria-label="Close" class="meeting-close-std">←</button>
+                <div class="meeting-title-std">
                     <span aria-hidden="true">📅</span> Scheduled Tasks
                 </div>
             </div>
-            <div id="cronBody" style="flex:1;overflow-y:auto;padding:24px;max-width:900px;margin:0 auto;width:100%;">
+            <div id="cronBody" class="meeting-body-std">
                 <div class="cron-empty">Loading scheduled tasks…</div>
             </div>
         </div>
@@ -517,13 +521,13 @@
     <div class="meeting-overlay" id="memoryOverlay" role="dialog" aria-modal="true" aria-label="Memory View" aria-hidden="true">
         <div class="meeting-backdrop" id="memoryBackdrop"></div>
         <div class="meeting-panel">
-            <div class="meeting-header" style="padding:16px 24px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;gap:12px;">
-                <button id="memoryClose" aria-label="Close" style="background:var(--bg-tertiary);border:1px solid var(--border-subtle);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:var(--text-secondary);">←</button>
-                <div style="flex:1;font-size:18px;font-weight:700;color:var(--text-primary);">
+            <div class="meeting-header meeting-header-std">
+                <button id="memoryClose" aria-label="Close" class="meeting-close-std">←</button>
+                <div class="meeting-title-std">
                     <span aria-hidden="true">🧠</span> Fleet Memory
                 </div>
             </div>
-            <div id="memoryBody" style="flex:1;overflow-y:auto;padding:24px;max-width:900px;margin:0 auto;width:100%;">
+            <div id="memoryBody" class="meeting-body-std">
                 <div class="cron-empty">Loading memory…</div>
             </div>
         </div>
@@ -534,13 +538,13 @@
     <div class="meeting-overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="Settings" aria-hidden="true">
         <div class="meeting-backdrop" id="settingsBackdrop"></div>
         <div class="meeting-panel">
-            <div class="meeting-header" style="padding:16px 24px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;gap:12px;">
-                <button id="settingsClose" aria-label="Close" style="background:var(--bg-tertiary);border:1px solid var(--border-subtle);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:var(--text-secondary);">←</button>
-                <div style="flex:1;font-size:18px;font-weight:700;color:var(--text-primary);">
+            <div class="meeting-header meeting-header-std">
+                <button id="settingsClose" aria-label="Close" class="meeting-close-std">←</button>
+                <div class="meeting-title-std">
                     <span aria-hidden="true">⚙️</span> Settings
                 </div>
             </div>
-            <div id="settingsBody" style="flex:1;overflow-y:auto;padding:24px;max-width:900px;margin:0 auto;width:100%;">
+            <div id="settingsBody" class="meeting-body-std">
                 <div style="color:var(--text-tertiary);font-size:13px;">Loading settings…</div>
             </div>
         </div>
@@ -550,13 +554,13 @@
     <div class="meeting-overlay" id="remoteOverlay" role="dialog" aria-modal="true" aria-label="Remote Offices" aria-hidden="true">
         <div class="meeting-backdrop" id="remoteBackdrop"></div>
         <div class="meeting-panel">
-            <div class="meeting-header" style="padding:16px 24px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;gap:12px;">
-                <button id="remoteClose" aria-label="Close" style="background:var(--bg-tertiary);border:1px solid var(--border-subtle);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:var(--text-secondary);">←</button>
-                <div style="flex:1;font-size:18px;font-weight:700;color:var(--text-primary);">
+            <div class="meeting-header meeting-header-std">
+                <button id="remoteClose" aria-label="Close" class="meeting-close-std">←</button>
+                <div class="meeting-title-std">
                     <span aria-hidden="true">🏙️</span> Remote Offices
                 </div>
             </div>
-            <div id="remoteBody" style="flex:1;overflow-y:auto;padding:24px;max-width:900px;margin:0 auto;width:100%;">
+            <div id="remoteBody" class="meeting-body-std">
                 <div class="cron-empty">Connecting to fleet relay…</div>
             </div>
         </div>
@@ -610,11 +614,11 @@
             <div class="cron-body" id="orchestrationBody" style="padding:0; overflow:auto; max-height:70vh;">
                 <!-- Tabs -->
                 <div style="display:flex; gap:0; border-bottom:1px solid var(--border-subtle); background:var(--bg-tertiary);">
-                    <button class="orch-tab active" data-tab="agents" style="flex:1; padding:10px 12px; border:none; background:transparent; cursor:pointer; font-size:12px; font-weight:600; color:var(--text-secondary); border-bottom:2px solid transparent; font-family:inherit;" onclick="switchOrchTab(this,'agents')">🤖 Agents</button>
-                    <button class="orch-tab" data-tab="skills" style="flex:1; padding:10px 12px; border:none; background:transparent; cursor:pointer; font-size:12px; font-weight:600; color:var(--text-secondary); border-bottom:2px solid transparent; font-family:inherit;" onclick="switchOrchTab(this,'skills')">⚡ Skills</button>
-                    <button class="orch-tab" data-tab="sessions" style="flex:1; padding:10px 12px; border:none; background:transparent; cursor:pointer; font-size:12px; font-weight:600; color:var(--text-secondary); border-bottom:2px solid transparent; font-family:inherit;" onclick="switchOrchTab(this,'sessions')">📡 Sessions</button>
-                    <button class="orch-tab" data-tab="missions" style="flex:1; padding:10px 12px; border:none; background:transparent; cursor:pointer; font-size:12px; font-weight:600; color:var(--text-secondary); border-bottom:2px solid transparent; font-family:inherit;" onclick="switchOrchTab(this,'missions')">🎯 Missions</button>
-                    <button class="orch-tab" data-tab="setup" style="flex:1; padding:10px 12px; border:none; background:transparent; cursor:pointer; font-size:12px; font-weight:600; color:var(--text-secondary); border-bottom:2px solid transparent; font-family:inherit;" onclick="switchOrchTab(this,'setup')">⚙️ Setup</button>
+                    <button class="orch-tab active" data-tab="agents" onclick="switchOrchTab(this,'agents')">🤖 Agents</button>
+                    <button class="orch-tab" data-tab="skills" onclick="switchOrchTab(this,'skills')">⚡ Skills</button>
+                    <button class="orch-tab" data-tab="sessions" onclick="switchOrchTab(this,'sessions')">📡 Sessions</button>
+                    <button class="orch-tab" data-tab="missions" onclick="switchOrchTab(this,'missions')">🎯 Missions</button>
+                    <button class="orch-tab" data-tab="setup" onclick="switchOrchTab(this,'setup')">⚙️ Setup</button>
                 </div>
                 <!-- Tab Content -->
                 <div id="orchTabAgents" class="orch-tab-content" style="padding:16px;"></div>
@@ -627,7 +631,7 @@
     </div>
 
     <!-- ═══ Toast ═══ -->
-    <div class="exec-toast" id="execToast"></div>
+    <aside class="exec-toast" id="execToast" role="status" aria-live="polite"></aside>
 
     <!-- ═══════════════════════════════════════════════════
          JavaScript — Interactions & State Bridge
@@ -691,8 +695,8 @@
 
 
     <!-- ═══ Theme Picker Overlay ═══ -->
-    <div class="theme-picker-overlay" id="themePickerOverlay" onclick="if(event.target===this)this.classList.remove('open')" aria-hidden="true">
-        <div class="theme-picker-panel">
+    <aside class="theme-picker-overlay" id="themePickerOverlay" role="dialog" aria-modal="true" aria-label="Theme Picker" onclick="if(event.target===this)this.classList.remove('open')" aria-hidden="true">
+        <article class="theme-picker-panel">
             <div class="theme-picker-title">🎨 Choose Your Theme</div>
             <div class="theme-picker-subtitle">Switch between different visual experiences for your fleet</div>
             <div class="theme-cards">
@@ -717,8 +721,8 @@
             <div style="text-align:right;margin-top:18px;">
                 <button id="themePickerClose" onclick="document.getElementById('themePickerOverlay').classList.remove('open')" style="padding:8px 20px;border-radius:10px;border:none;background:var(--exec-gray-100,#E5E5EA);color:var(--text-primary,#1C1C1E);font-weight:600;cursor:pointer;font-size:13px;">Close</button>
             </div>
-        </div>
-    </div>
+        </article>
+    </aside>
 
 
 

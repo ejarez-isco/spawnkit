@@ -734,12 +734,41 @@ window.__skOnboardingV2 = true;
         <p class="sk-ob-card-sub">Add an API key to power your AI assistant. Pick one provider — you can add more later.</p>
 
         <div class="sk-ob-model-providers" id="skObModelProviders">
-          <div class="sk-ob-model-card" data-provider="anthropic">
-            <div class="sk-ob-model-icon">🟣</div>
+          ${[
+            { id: 'anthropic', icon: '🟣', name: 'Anthropic (Claude)', desc: 'Best overall quality — recommended', placeholder: 'sk-ant-...', link: 'https://console.anthropic.com/settings/keys' },
+            { id: 'openai', icon: '🟢', name: 'OpenAI (GPT)', desc: 'GPT-4o and newer models', placeholder: 'sk-...', link: 'https://platform.openai.com/api-keys' },
+            { id: 'google', icon: '🔵', name: 'Google AI (Gemini)', desc: 'Gemini Pro and Flash models', placeholder: 'AIza...', link: 'https://aistudio.google.com/app/apikey' }
+          ].map(function(p) {
+            return `<div class="sk-ob-model-card" data-provider="${p.id}">
+            <div class="sk-ob-model-icon">${p.icon}</div>
             <div class="sk-ob-model-info">
-              <p class="sk-ob-model-name">Anthropic (Claude)</p>
-              <p class="sk-ob-model-desc">Best overall quality — recommended</p>
+              <p class="sk-ob-model-name">${p.name}</p>
+              <p class="sk-ob-model-desc">${p.desc}</p>
             </div>
+            <div class="sk-ob-model-status" id="skObStatus${p.id.charAt(0).toUpperCase() + p.id.slice(1)}"></div>
+            <div class="sk-ob-model-key-input">
+              <div class="sk-ob-model-key-row">
+                <input type="password" class="sk-ob-model-key-field" placeholder="${p.placeholder}" data-provider="${p.id}" autocomplete="off" />
+                <button class="sk-ob-model-test-btn" data-provider="${p.id}">Test</button>
+              </div>
+              <a class="sk-ob-model-key-link" href="${p.link}" target="_blank" rel="noopener">Get your API key →</a>
+            </div>
+          </div>`;
+          }).join('')}
+
+          <div class="sk-ob-model-card" data-provider="ollama">
+            <div class="sk-ob-model-icon">🦙</div>
+            <div class="sk-ob-model-info">
+              <p class="sk-ob-model-name">Ollama (Local)</p>
+              <p class="sk-ob-model-desc">Free, private — runs on your machine</p>
+            </div>
+            <div class="sk-ob-model-status" id="skObStatusOllama"></div>
+            <div class="sk-ob-model-key-input">
+              <p style="font-size:13px;color:rgba(255,255,255,0.4);margin:4px 0 0;">No API key needed. Make sure Ollama is running locally.</p>
+              <button class="sk-ob-model-test-btn" data-provider="ollama" style="margin-top:8px;">Check Connection</button>
+            </div>
+          </div>
+        </div>
             <div class="sk-ob-model-status" id="skObStatusAnthropic"></div>
             <div class="sk-ob-model-key-input">
               <div class="sk-ob-model-key-row">
