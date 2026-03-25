@@ -650,6 +650,11 @@ window.__skOnboardingV2 = true;
   // Map beat number → array index (since we use non-sequential beat numbers)
   var beatMap = { 1: 0, 2: 1, 15: 2, 25: 3, 3: 4, 4: 5 };
 
+  function bindClick(id, handler) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('click', handler);
+  }
+
   function bindSkip(btnId, targetBeat) {
     var btn = document.getElementById(btnId);
     if (!btn) return;
@@ -1097,15 +1102,12 @@ window.__skOnboardingV2 = true;
 
   // ── Beat 1: Welcome logic ──────────────────────────────────────────────────
   function initBeat1() {
-    var skipAllBtn = document.getElementById('skObSkipAll');
-    if (skipAllBtn) {
-      skipAllBtn.addEventListener('click', function() {
-        localStorage.setItem('spawnkit-onboarded', 'true');
-        var overlay = document.getElementById('skObOverlay');
-        if (overlay) { overlay.style.opacity = '0'; setTimeout(function() { overlay.remove(); }, 300); }
-        var sb = document.querySelector('.exec-statusbar'); if (sb) sb.style.display = '';
-      });
-    }
+    bindClick('skObSkipAll', function() {
+      localStorage.setItem('spawnkit-onboarded', 'true');
+      var overlay = document.getElementById('skObOverlay');
+      if (overlay) { overlay.style.opacity = '0'; setTimeout(function() { overlay.remove(); }, 300); }
+      var sb = document.querySelector('.exec-statusbar'); if (sb) sb.style.display = '';
+    });
     beatEls[0].classList.add('sk-ob-active');
     currentBeat = 1;
 
@@ -1120,13 +1122,10 @@ window.__skOnboardingV2 = true;
     // Auto-advance after 3s
     var autoTimer = setTimeout(function() { goToBeat(2); }, 3000);
 
-    var skipBtn = document.getElementById('skObSkipWelcome');
-    if (skipBtn) {
-      skipBtn.addEventListener('click', function() {
-        clearTimeout(autoTimer);
-        goToBeat(2);
-      });
-    }
+    bindClick('skObSkipWelcome', function() {
+      clearTimeout(autoTimer);
+      goToBeat(2);
+    });
 
     // Click anywhere on overlay to advance
     overlay.addEventListener('click', function onOverlayClick(e) {
@@ -1266,11 +1265,7 @@ window.__skOnboardingV2 = true;
     });
 
     // Continue → go to channels
-    if (continueBtn) {
-      continueBtn.addEventListener('click', function() {
-        goToBeat(25);
-      });
-    }
+    bindClick('skObContinueModels', function() { goToBeat(25); });
 
     // Skip → go to channels
     bindSkip('skObSkipModels', 25);
@@ -1354,9 +1349,7 @@ window.__skOnboardingV2 = true;
   function initBeat25() {
     var continueBtn = document.getElementById('skObContinueChannels');
 
-    if (continueBtn) {
-      continueBtn.addEventListener('click', function() { goToBeat(3); });
-    }
+    bindClick('skObContinueChannels', function() { goToBeat(3); });
     bindSkip('skObSkipChannels', 3);
 
     // Pre-check already-configured channels
@@ -1459,12 +1452,7 @@ window.__skOnboardingV2 = true;
       });
     }
 
-    if (doneBtn) {
-      doneBtn.addEventListener('click', function() {
-        stopConfetti();
-        goToBeat(4);
-      });
-    }
+    bindClick('skObMissionDone', function() { stopConfetti(); goToBeat(4); });
   }
 
   function trySendToChat(msg) {
@@ -1490,10 +1478,7 @@ window.__skOnboardingV2 = true;
   }
 
   function initBeat4() {
-    var enterBtn = document.getElementById('skObEnterOffice');
-    if (enterBtn) {
-      enterBtn.addEventListener('click', function() { complete(); });
-    }
+    bindClick('skObEnterOffice', complete);
   }
 
   // ── Confetti ───────────────────────────────────────────────────────────────
