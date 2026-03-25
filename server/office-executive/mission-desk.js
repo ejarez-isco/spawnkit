@@ -3,6 +3,10 @@
  * HTML is static in index.html. This file only does:
  * 1. Populate dynamic content (user avatar, team grid, agent bar, chat resume)
  * 2. Bind event listeners
+ */
+// Global DOM helper — used across all IIFEs in this file
+if (typeof window.$ === 'undefined') { window.$ = function(id) { return document.getElementById(id); }; }
+/*
  * 3. Manage state transitions (idle ↔ chat)
  * 4. Handle API calls (chat)
  */
