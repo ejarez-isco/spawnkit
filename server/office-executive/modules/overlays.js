@@ -14,11 +14,20 @@
     var showToast = E.showToast;
     var parseTodoMd = E.parseTodoMd;
     var loadLiveAgentData = E.loadLiveAgentData;
-    // Shared overlay close helper
+    // Shared overlay helpers
     function closeOverlay(overlay) {
         if (!overlay) return;
         overlay.classList.remove('open');
         document.body.style.overflow = '';
+    }
+    
+    function openOverlay(overlay, renderFn, focusEl) {
+        if (!overlay) return;
+        window.closeAllPanels();
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        if (renderFn) renderFn();
+        if (focusEl) focusEl.focus();
     }
 
 
@@ -667,10 +676,7 @@
     var cronBody = document.getElementById('cronBody');
 
     function openCronPanel() {
-        window.closeAllPanels();
-        cronOverlay.classList.add('open');
-        document.body.style.overflow = 'hidden';
-        renderCronJobs();
+        openOverlay(cronOverlay, renderCronJobs);
     }
     function closeCronPanel() {
         closeOverlay(cronOverlay);
@@ -1007,10 +1013,7 @@
     var memoryBody = document.getElementById('memoryBody');
 
     function openMemoryPanel() {
-        window.closeAllPanels();
-        memoryOverlay.classList.add('open');
-        document.body.style.overflow = 'hidden';
-        renderMemory();
+        openOverlay(memoryOverlay, renderMemory);
     }
     function closeMemoryPanel() {
         closeOverlay(memoryOverlay);
@@ -1177,10 +1180,7 @@
     var remoteOverlay = document.getElementById('remoteOverlay');
 
     function openRemoteOverlay() {
-        window.closeAllPanels();
-        remoteOverlay.classList.add('open');
-        document.body.style.overflow = 'hidden';
-        renderRemote();
+        openOverlay(remoteOverlay, renderRemote);
     }
 
     function closeRemotePanel() {

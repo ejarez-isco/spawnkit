@@ -83,14 +83,6 @@
       .replace(/\n/g, '<br>');
   }
 
-
-
-
-
-
-
-
-
   function timeNow() {
     var d = new Date();
     return d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
@@ -558,7 +550,6 @@
 })();
 // ═══ Kira Fixes 2026-02-28 ═══
 
-
 // Channel Status Panel — Awwward-quality Channel Card
 window.openChannelStatusPanel = function(channelId, displayName) {
   var existing = document.getElementById('channelStatusOverlay');
@@ -918,7 +909,7 @@ function _esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;
   function renderTodayTasks(data) {
     var container = document.getElementById('missionDeskTasks');
     if (!container) return;
-    
+
     var todoRaw = data.todo || (data.memory && data.memory.todo) || '';
     if (!todoRaw && !localStorage.getItem('spawnkit-token') && !window.__skDemoMode) {
       container.innerHTML = '<div style="padding:16px;text-align:center;color:var(--text-secondary);font-size:13px;background:var(--bg-secondary);border:1px solid var(--border-subtle);border-radius:12px;">Connect to see your tasks</div>';
@@ -991,28 +982,28 @@ function _esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;
     addTaskBtn.addEventListener('click', function() {
       var container = document.getElementById('missionDeskTasks');
       if (!container) return;
-      
+
       // Check if form already exists
       if (document.getElementById('mdAddTaskForm')) return;
-      
+
       var form = document.createElement('div');
       form.id = 'mdAddTaskForm';
       form.style.cssText = 'display:flex;gap:8px;padding:10px;background:var(--bg-secondary);border:1px solid var(--border-subtle);border-radius:12px;margin-bottom:8px;';
       form.innerHTML = '<input id="mdAddTaskInput" type="text" placeholder="New mission task..." style="flex:1;padding:8px 12px;border:1px solid var(--border-medium);border-radius:8px;font-size:13px;font-family:inherit;background:var(--bg-primary);color:var(--text-primary);" />' +
         '<button id="mdAddTaskConfirm" style="padding:8px 14px;border-radius:8px;border:none;background:var(--exec-blue);color:white;font-size:12px;font-weight:600;cursor:pointer;">Add</button>';
-      
+
       container.insertBefore(form, container.firstChild);
       var input = document.getElementById('mdAddTaskInput');
       input.focus();
-      
-      input.addEventListener('keydown', function(e) { 
-        if (e.key === 'Enter') document.getElementById('mdAddTaskConfirm').click(); 
+
+      input.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') document.getElementById('mdAddTaskConfirm').click();
       });
-      
+
       var _mdConfirm = document.getElementById('mdAddTaskConfirm'); if (_mdConfirm) _mdConfirm.addEventListener('click', function() {
         var text = input.value.trim();
         if (!text) return;
-        
+
         var tasks = getMissionTasks();
         var newTask = {
           id: 'tsk-' + Date.now(),
@@ -1021,12 +1012,12 @@ function _esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;
           started: false,
           order: tasks.length
         };
-        
+
         tasks.push(newTask);
         saveMissionTasks(tasks);
         form.remove();
         renderTodayTasks();
-        
+
         if (window.Exec && window.Exec.showToast) {
           window.Exec.showToast('✅ Task added to mission queue!');
         }
@@ -1104,13 +1095,13 @@ window.openCreatorProfilePanel = function() {
 document.addEventListener('DOMContentLoaded', function() {
   var actionsContainer = document.getElementById('missionDeskActions');
   if (!actionsContainer) return;
-  
+
   actionsContainer.addEventListener('click', function(event) {
     var button = event.target.closest('[data-action]');
     if (!button) return;
-    
+
     var action = button.dataset.action;
-    
+
     switch(action) {
       case 'missions':
         // Open missions overlay
@@ -1125,26 +1116,26 @@ document.addEventListener('DOMContentLoaded', function() {
           }
         }
         break;
-        
+
       case 'briefing':
         if (typeof window.openDailyBriefingPanel === 'function') {
           window.openDailyBriefingPanel();
         }
         break;
-        
+
       case 'boardroom':
         if (typeof window.openBoardroomPanel === 'function') {
           window.openBoardroomPanel();
         }
         break;
-        
+
       case 'skills':
         if (typeof window.openSkillsPanel === 'function') {
           window.openSkillsPanel();
         }
         break;
         break;
-        
+
       case 'schedule':
         // Call the existing panel route function for scheduled tasks
         if (typeof openPanel === 'function') {
@@ -1153,13 +1144,13 @@ document.addEventListener('DOMContentLoaded', function() {
           window.openCronsPanel();
         }
         break;
-        
+
       case 'crons':
         if (typeof window.openCronPanel === 'function') {
           window.openCronPanel();
         }
         break;
-        
+
       case 'communications':
         if (typeof window.openCommunicationsPanel === 'function') {
           window.openCommunicationsPanel();
