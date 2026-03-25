@@ -1009,7 +1009,7 @@ function _esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;
         if (e.key === 'Enter') document.getElementById('mdAddTaskConfirm').click(); 
       });
       
-      document.getElementById('mdAddTaskConfirm').addEventListener('click', function() {
+      var _mdConfirm = document.getElementById('mdAddTaskConfirm'); if (_mdConfirm) _mdConfirm.addEventListener('click', function() {
         var text = input.value.trim();
         if (!text) return;
         

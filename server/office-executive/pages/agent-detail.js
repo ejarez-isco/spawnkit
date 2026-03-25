@@ -44,7 +44,7 @@
       '</div>';
     document.body.appendChild(_overlay);
 
-    document.getElementById('adpBackdrop').addEventListener('click', close);
+    var _adpBackdrop = document.getElementById('adpBackdrop'); if (_adpBackdrop) _adpBackdrop.addEventListener('click', close);
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape' && _overlay && _overlay.classList.contains('open')) close();
     });
@@ -133,7 +133,7 @@
         '</div>' +
       '</div>';
 
-    document.getElementById('adpClose').addEventListener('click', close);
+    var _adpClose = document.getElementById('adpClose'); if (_adpClose) _adpClose.addEventListener('click', close);
   }
 
   /* ── Render: Tabs ───────────────────────────── */

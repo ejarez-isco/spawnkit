@@ -33,8 +33,8 @@
         '<div id="aeBody" style="flex:1;overflow-y:auto;padding:24px;max-width:900px;margin:0 auto;width:100%;"></div>' +
       '</div>';
     document.body.appendChild(_overlay);
-    document.getElementById('aeBackdrop').addEventListener('click', close);
-    document.getElementById('aeClose').addEventListener('click', close);
+    var _aeBackdrop = document.getElementById('aeBackdrop'); if (_aeBackdrop) _aeBackdrop.addEventListener('click', close);
+    var _aeClose = document.getElementById('aeClose'); if (_aeClose) _aeClose.addEventListener('click', close);
   }
 
   function open() {

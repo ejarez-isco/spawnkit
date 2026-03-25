@@ -181,13 +181,13 @@
         });
 
         // Close on backdrop
-        document.getElementById('brainstormModalBackdrop').addEventListener('click', function() { overlay.remove(); });
+        var _bmBackdrop = document.getElementById('brainstormModalBackdrop'); if (_bmBackdrop) _bmBackdrop.addEventListener('click', function() { overlay.remove(); });
 
         // Cancel
-        document.getElementById('btnCancelBrainstorm').addEventListener('click', function() { overlay.remove(); });
+        var _bmCancel = document.getElementById('btnCancelBrainstorm'); if (_bmCancel) _bmCancel.addEventListener('click', function() { overlay.remove(); });
 
         // Start
-        document.getElementById('btnStartBrainstorm').addEventListener('click', function() {
+        var _bmStart = document.getElementById('btnStartBrainstorm'); if (_bmStart) _bmStart.addEventListener('click', function() {
             var question = (document.getElementById('brainstormQuestion') || {}).value || '';
             var activeComplexityBtn = overlay.querySelector('.complexity-option.active');
             var complexity = activeComplexityBtn ? (activeComplexityBtn.dataset.complexity || 'quick') : 'quick';

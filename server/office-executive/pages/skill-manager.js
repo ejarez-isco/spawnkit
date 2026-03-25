@@ -38,8 +38,8 @@
       '</div>';
     document.body.appendChild(_overlay);
 
-    document.getElementById('smBackdrop').addEventListener('click', close);
-    document.getElementById('smClose').addEventListener('click', close);
+    var _smBackdrop = document.getElementById('smBackdrop'); if (_smBackdrop) _smBackdrop.addEventListener('click', close);
+    var _smClose = document.getElementById('smClose'); if (_smClose) _smClose.addEventListener('click', close);
   }
 
   function open() {
@@ -171,7 +171,7 @@
         '<div style="color:var(--text-tertiary);margin-bottom:16px;">Browse and install community skills</div>' +
         '<button id="smOpenMarketplace" style="padding:10px 24px;border:none;background:var(--exec-blue);color:#fff;border-radius:10px;font-weight:600;cursor:pointer;">Open Marketplace</button>' +
         '</div>';
-      document.getElementById('smOpenMarketplace').addEventListener('click', function() {
+      var _smMkt = document.getElementById('smOpenMarketplace'); if (_smMkt) _smMkt.addEventListener('click', function() {
         close();
         window.openMarketplace();
       });

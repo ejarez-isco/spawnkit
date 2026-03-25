@@ -104,8 +104,10 @@
             '</div>';
         document.body.appendChild(overlay);
 
-        document.getElementById('amBackdrop').addEventListener('click', close);
-        document.getElementById('amClose').addEventListener('click', function() {
+        var amBackdropEl = document.getElementById('amBackdrop');
+        var amCloseEl = document.getElementById('amClose');
+        if (amBackdropEl) amBackdropEl.addEventListener('click', close);
+        if (amCloseEl) amCloseEl.addEventListener('click', function() {
             if (_selectedMission) {
                 _selectedMission = null;
                 renderList();

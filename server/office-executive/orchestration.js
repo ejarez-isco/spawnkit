@@ -468,7 +468,7 @@
             el.innerHTML = html;
             
             // New mission button
-            document.getElementById('newMissionBtn').addEventListener('click', function() {
+            var _nmBtn = document.getElementById('newMissionBtn'); if (_nmBtn) _nmBtn.addEventListener('click', function() {
                 showMissionCreator(el, missions);
             });
             
@@ -504,11 +504,11 @@
             
             el.insertAdjacentHTML('afterbegin', html);
             
-            document.getElementById('missionCreateCancel').addEventListener('click', function() {
+            var _mcCancel = document.getElementById('missionCreateCancel'); if (_mcCancel) _mcCancel.addEventListener('click', function() {
                 document.getElementById('missionCreator').remove();
             });
             
-            document.getElementById('missionCreateConfirm').addEventListener('click', function() {
+            var _mcConfirm = document.getElementById('missionCreateConfirm'); if (_mcConfirm) _mcConfirm.addEventListener('click', function() {
                 var name = document.getElementById('missionNameInput').value.trim();
                 if (!name) { showToast('⚠️ Mission name required'); return; }
                 var desc = document.getElementById('missionDescInput').value.trim();
@@ -570,7 +570,7 @@
             }
             
             // Wire todo add
-            document.getElementById('missionTodoAdd').addEventListener('click', function() {
+            var _mtAdd = document.getElementById('missionTodoAdd'); if (_mtAdd) _mtAdd.addEventListener('click', function() {
                 var input = document.getElementById('missionTodoInput');
                 var text = input.value.trim();
                 if (!text) return;
@@ -579,7 +579,7 @@
                 localStorage.setItem('spawnkit-missions', JSON.stringify(missions));
                 expandMission(el, missions, idx);
             });
-            document.getElementById('missionTodoInput').addEventListener('keydown', function(e) {
+            var _mtInput = document.getElementById('missionTodoInput'); if (_mtInput) _mtInput.addEventListener('keydown', function(e) {
                 if (e.key === 'Enter') document.getElementById('missionTodoAdd').click();
             });
             
