@@ -194,6 +194,14 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // ── API 404 catch-all — prevent unmatched /api/* from serving HTML ──
+  if (req.url.startsWith('/api/')) {
+    console.warn('[server] Unmatched API route:', req.method, req.url);
+    res.writeHead(404, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'Not found', path: req.url.split('?')[0] }));
+    return;
+  }
+
   // ── Static Files ────────────────────────────────────────────────────
   let filePath = req.url.split('?')[0];
   if (filePath === '/' || filePath === '') filePath = '/office-executive/index.html';
