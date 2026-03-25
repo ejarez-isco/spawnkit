@@ -63,7 +63,7 @@ The primary production theme. 2D vanilla JS dashboard.
 
 ## Version
 
-Current: v1.77.0 — Clean architecture update: removed deprecated components (log-stream-ui.js, usage-metrics-ui.js, mission-control.js, oc-data-store.js), updated communications panel handler, theme version updated to v1.77.0
+Current: v1.78.0 — Added global DOM helper to mission-desk.js, version bumps for overlays and mission modules (v18360)
 
 ## Dependencies
 
