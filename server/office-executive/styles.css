@@ -2643,6 +2643,68 @@
                 width: 36px;
                 height: 36px;
             }
+
+            .exec-statusbar {
+                flex-wrap: wrap;
+                gap: 8px;
+                padding: 10px 16px;
+            }
+
+            .statusbar-action {
+                padding: 5px 10px;
+                font-size: 11px;
+            }
+
+            .statusbar-action span:not(.statusbar-action-icon) {
+                display: none;
+            }
+
+            .exec-command-input {
+                width: 100%;
+                order: 99;
+            }
+
+            .statusbar-separator {
+                display: none;
+            }
+
+            /* Overlays full-screen on mobile */
+            .cron-panel,
+            .chat-history-modal {
+                max-width: 100vw !important;
+                max-height: 100vh !important;
+                border-radius: 0 !important;
+                width: 100vw;
+            }
+
+            /* Mission Control responsive */
+            .mc-layout {
+                flex-direction: column !important;
+            }
+            .mc-body {
+                display: flex !important;
+                flex-direction: column !important;
+                overflow-y: auto !important;
+                overflow-x: hidden !important;
+            }
+            .mc-col {
+                width: 100% !important;
+                max-height: none !important;
+                overflow-y: visible !important;
+                border-right: none !important;
+                border-bottom: 1px solid var(--border-subtle);
+                flex-shrink: 0 !important;
+            }
+            .mc-raw-transcript {
+                max-height: 50vh !important;
+                overflow-y: auto !important;
+            }
+
+            /* Theme picker responsive */
+            .theme-picker-panel {
+                width: 95vw;
+                padding: 20px;
+            }
         }
 
         @media (max-width: 480px) {
