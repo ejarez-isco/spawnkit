@@ -79,8 +79,14 @@
                 })
                 .catch(function(e) {
                     console.error('Settings: Model config fetch error:', e);
-                    mcEl.innerHTML = '<div style="color:var(--text-tertiary);font-size:12px;">Connect to view model config</div>';
+                    mcEl.innerHTML = '<div style="color:var(--text-tertiary);font-size:12px;">Demo mode — connect OpenClaw to configure models</div>';
                 });
+            // Safety timeout — if fetch takes >5s, show fallback
+            setTimeout(function() {
+                if (mcEl && mcEl.textContent.indexOf('Loading') >= 0) {
+                    mcEl.innerHTML = '<div style="color:var(--text-tertiary);font-size:12px;">Demo mode — connect OpenClaw to configure models</div>';
+                }
+            }, 5000);
         })();
 
         // Wire test connection button

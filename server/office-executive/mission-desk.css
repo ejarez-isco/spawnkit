@@ -167,7 +167,10 @@
   display: flex;
   gap: 16px;
   justify-content: center;
+  flex-wrap: wrap;
   margin-top: 32px;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .md-agent {
@@ -605,8 +608,8 @@
 /* ── 15. Responsive ───────────────────────────────────────── */
 @media (max-width: 768px) {
   .md-hero h1       { font-size: 24px; }
-  .md-team          { gap: 12px; }
-  .md-agent         { width: 60px; }
+  .md-team          { gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .md-agent         { width: 56px; min-width: 0; }
   .md-agent-avatar  { width: 40px; height: 40px; }
   .md-actions       { gap: 8px; }
   .md-action        { padding: 8px 14px; font-size: 12px; }

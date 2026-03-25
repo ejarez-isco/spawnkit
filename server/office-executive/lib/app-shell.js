@@ -157,6 +157,17 @@
       }
     });
 
+    // Agents list (redirects to home — team grid is on the main view)
+    registerRoute('agents', {
+      title: 'Your Team',
+      open: function() {
+        // Scroll to team grid on the main page
+        var teamEl = document.getElementById('missionDeskTeam');
+        if (teamEl) teamEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      },
+      close: function() {}
+    });
+
     // Schedule / Crons
     registerRoute('schedule', {
       title: 'Scheduled Tasks',
