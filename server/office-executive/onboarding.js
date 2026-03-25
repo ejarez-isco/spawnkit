@@ -804,10 +804,18 @@ window.__skOnboardingV2 = true;
     `);
 
     // Beat 2.5: Connect Your Channels
-    var channelsHTML = `
-      <div class="sk-ob-channel-card" data-channel="telegram">
-        <div class="sk-ob-channel-icon telegram">💬</div>
-        <h4 class="sk-ob-channel-name">Telegram</h4>
+    var channelData = [
+      { id: 'telegram', icon: '💬', name: 'Telegram' },
+      { id: 'signal', icon: '🔒', name: 'Signal' },
+      { id: 'discord', icon: '🎮', name: 'Discord' },
+      { id: 'imessage', icon: '💬', name: 'iMessage' },
+      { id: 'slack', icon: '💼', name: 'Slack' },
+      { id: 'whatsapp', icon: '📱', name: 'WhatsApp' }
+    ];
+    var channelsHTML = channelData.map(function(c) {
+      return `<div class="sk-ob-channel-card" data-channel="${c.id}">
+        <div class="sk-ob-channel-icon ${c.id}">${c.icon}</div>
+        <h4 class="sk-ob-channel-name">${c.name}</h4>
         <p class="sk-ob-channel-status">Not connected</p>
         <button class="sk-ob-channel-btn">Connect</button>
         <div class="sk-ob-checkmark">
@@ -815,63 +823,8 @@ window.__skOnboardingV2 = true;
             <path d="M3 8l3 3 7-7"></path>
           </svg>
         </div>
-      </div>
-      <div class="sk-ob-channel-card" data-channel="signal">
-        <div class="sk-ob-channel-icon signal">🔒</div>
-        <h4 class="sk-ob-channel-name">Signal</h4>
-        <p class="sk-ob-channel-status">Not connected</p>
-        <button class="sk-ob-channel-btn">Connect</button>
-        <div class="sk-ob-checkmark">
-          <svg viewBox="0 0 16 16">
-            <path d="M3 8l3 3 7-7"></path>
-          </svg>
-        </div>
-      </div>
-      <div class="sk-ob-channel-card" data-channel="discord">
-        <div class="sk-ob-channel-icon discord">🎮</div>
-        <h4 class="sk-ob-channel-name">Discord</h4>
-        <p class="sk-ob-channel-status">Not connected</p>
-        <button class="sk-ob-channel-btn">Connect</button>
-        <div class="sk-ob-checkmark">
-          <svg viewBox="0 0 16 16">
-            <path d="M3 8l3 3 7-7"></path>
-          </svg>
-        </div>
-      </div>
-      <div class="sk-ob-channel-card" data-channel="imessage">
-        <div class="sk-ob-channel-icon imessage">💬</div>
-        <h4 class="sk-ob-channel-name">iMessage</h4>
-        <p class="sk-ob-channel-status">Not connected</p>
-        <button class="sk-ob-channel-btn">Connect</button>
-        <div class="sk-ob-checkmark">
-          <svg viewBox="0 0 16 16">
-            <path d="M3 8l3 3 7-7"></path>
-          </svg>
-        </div>
-      </div>
-      <div class="sk-ob-channel-card" data-channel="slack">
-        <div class="sk-ob-channel-icon slack">💼</div>
-        <h4 class="sk-ob-channel-name">Slack</h4>
-        <p class="sk-ob-channel-status">Not connected</p>
-        <button class="sk-ob-channel-btn">Connect</button>
-        <div class="sk-ob-checkmark">
-          <svg viewBox="0 0 16 16">
-            <path d="M3 8l3 3 7-7"></path>
-          </svg>
-        </div>
-      </div>
-      <div class="sk-ob-channel-card" data-channel="whatsapp">
-        <div class="sk-ob-channel-icon whatsapp">📱</div>
-        <h4 class="sk-ob-channel-name">WhatsApp</h4>
-        <p class="sk-ob-channel-status">Not connected</p>
-        <button class="sk-ob-channel-btn">Connect</button>
-        <div class="sk-ob-checkmark">
-          <svg viewBox="0 0 16 16">
-            <path d="M3 8l3 3 7-7"></path>
-          </svg>
-        </div>
-      </div>
-    `;
+      </div>`;
+    }).join('');
 
     var b25 = makeBeat(25, `
       <div class="sk-ob-card" style="width: 520px; padding: 36px 32px 28px;">
