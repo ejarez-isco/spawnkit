@@ -627,9 +627,13 @@
                 });
 
                 saveBtn.addEventListener('click', async function() {
-                    var name = document.getElementById('editName').value.trim();
-                    var role = document.getElementById('editRole').value.trim();
-                    var traits = document.getElementById('editTraits').value.trim();
+                    var nameEl = document.getElementById('editName');
+                    var roleEl = document.getElementById('editRole');
+                    var traitsEl = document.getElementById('editTraits');
+                    if (!nameEl || !roleEl || !traitsEl) return;
+                    var name = nameEl.value.trim();
+                    var role = roleEl.value.trim();
+                    var traits = traitsEl.value.trim();
                     var result = await API.saveAgentSoul(agentId, { name: name, role: role, traits: traits });
                     if (result && result.success) {
                         showToast('\u2705 Agent updated');
@@ -979,9 +983,13 @@
     }
 
     async function submitCronCreate() {
-        var name = document.getElementById('cronCreateName').value.trim();
-        var schedule = document.getElementById('cronCreateSchedule').value.trim();
-        var task = document.getElementById('cronCreateTask').value.trim();
+        var nameEl = document.getElementById('cronCreateName');
+        var scheduleEl = document.getElementById('cronCreateSchedule');
+        var taskEl = document.getElementById('cronCreateTask');
+        if (!nameEl || !scheduleEl || !taskEl) return;
+        var name = nameEl.value.trim();
+        var schedule = scheduleEl.value.trim();
+        var task = taskEl.value.trim();
         var result = document.getElementById('cronCreateResult');
         if (!name || !schedule || !task) { result.innerHTML = '<div style="font-size:12px;color:#FF3B30;padding:8px;">Please fill in all fields.</div>'; return; }
         result.innerHTML = '<div style="font-size:12px;color:var(--text-tertiary);padding:8px;">Creating...</div>';
