@@ -1,5 +1,12 @@
 # SpawnKit Changelog
 
+## v1.83.3 — 2026-03-25
+### Fixed — Settings Panel + Overlay Guards + API 404
+- **`mission-desk.js`**: Settings dropdown now calls `window.openSettingsPanel()` directly (was clicking non-existent `settingsBtn`)
+- **`modules/overlays.js`**: Null guards on ALL remaining getElementById calls: memoryBtn, remoteBtn, detailBackdrop, todoBackdrop, cronCreate*
+- **`server.js`**: API 404 catch-all — unmatched `/api/*` routes return `{"error":"Not found"}` instead of HTML
+- **Result**: Zero console errors on fresh page load. Settings panel renders content. All overlays safe.
+
 ## v1.83.0 — 2026-03-25
 ### Fixed — Executive Office Critical JavaScript Bugs
 - **`server/office-executive/modules/active-missions.js`**: Fixed TypeError on .find() by adding Array.isArray guard and fixing operator precedence in agent lookup
