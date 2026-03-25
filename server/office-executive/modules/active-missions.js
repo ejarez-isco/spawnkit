@@ -199,7 +199,8 @@
 
     function renderMissionCard(m) {
         var agentNames = (m.agents || []).map(function(id) {
-            var agent = (window.Exec && window.Exec.AGENTS || []).find(function(a) { return a.id === id; });
+            var agents = (window.Exec && Array.isArray(window.Exec.AGENTS)) ? window.Exec.AGENTS : [];
+            var agent = agents.find(function(a) { return a.id === id; });
             return agent ? agent.name : id;
         }).join(', ');
 
@@ -259,7 +260,8 @@
         }).join('');
 
         var agentsHtml = (m.agents || []).map(function(id) {
-            var agent = (window.Exec && window.Exec.AGENTS || []).find(function(a) { return a.id === id; });
+            var agents = (window.Exec && Array.isArray(window.Exec.AGENTS)) ? window.Exec.AGENTS : [];
+            var agent = agents.find(function(a) { return a.id === id; });
             var name = agent ? agent.name : id;
             var role = agent ? agent.role : '';
             var avatar = agent ? agent.avatar : '#avatar-ceo';
@@ -271,7 +273,8 @@
         }).join('');
 
         var chatHtml = (m.chat || []).map(function(msg) {
-            var agent = (window.Exec && window.Exec.AGENTS || []).find(function(a) { return a.id === msg.agent; });
+            var agents = (window.Exec && Array.isArray(window.Exec.AGENTS)) ? window.Exec.AGENTS : [];
+            var agent = agents.find(function(a) { return a.id === msg.agent; });
             var name = agent ? agent.name : msg.agent;
             return '<div style="margin-bottom:12px;">' +
                 '<div style="font-size:11px;color:var(--text-tertiary);margin-bottom:2px;">' + esc(name) + ' • ' + msg.time + '</div>' +

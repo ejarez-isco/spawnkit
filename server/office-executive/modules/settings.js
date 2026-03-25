@@ -25,9 +25,10 @@
         document.body.style.overflow = '';
     }
 
-    document.getElementById('settingsBtn').addEventListener('click', openSettingsPanel);
-    settingsBackdropEl.addEventListener('click', closeSettingsPanel);
-    settingsCloseBtn.addEventListener('click', closeSettingsPanel);
+    var settingsBtnEl = document.getElementById('settingsBtn');
+    if (settingsBtnEl) settingsBtnEl.addEventListener('click', openSettingsPanel);
+    if (settingsBackdropEl) settingsBackdropEl.addEventListener('click', closeSettingsPanel);
+    if (settingsCloseBtn) settingsCloseBtn.addEventListener('click', closeSettingsPanel);
 
     async function renderSettings() {
         var html = '';
@@ -76,7 +77,8 @@
                     }
                     mcEl.innerHTML = mhtml || '<div style="color:var(--text-tertiary);font-size:12px;">Model data available</div>';
                 })
-                .catch(function() {
+                .catch(function(e) {
+                    console.error('Settings: Model config fetch error:', e);
                     mcEl.innerHTML = '<div style="color:var(--text-tertiary);font-size:12px;">Connect to view model config</div>';
                 });
         })();
@@ -140,7 +142,7 @@
 
         var currentKeys = {};
         if (API) {
-            try { currentKeys = await API.getApiKeys(); } catch(e) {}
+            try { currentKeys = await API.getApiKeys(); } catch(e) { console.error('Settings: Failed to get API keys:', e); }
         }
 
         providers.forEach(function(prov) {
@@ -185,8 +187,8 @@
                 if (data && data.skills && Array.isArray(data.skills) && data.skills.length > 0) {
                     // Dynamically update if API returns skills
                 }
-            }).catch(function() {});
-        } catch(e) {}
+            }).catch(function(e) { console.error('Settings: API error:', e); });
+        } catch(e) { console.error('Settings: Runtime error:', e); }
         html += '<div class="cron-group"><div class="cron-group-title">\u26A1 Available Skills</div>';
         html += '<div style="display:flex;flex-direction:column;gap:6px;">';
         skillsList.forEach(function(sk) {

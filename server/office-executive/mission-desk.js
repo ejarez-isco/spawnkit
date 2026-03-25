@@ -1032,22 +1032,6 @@ function _esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;
         }
       });
     });
-  } catch(e) {}
-          tasks.push({ text: text, done: false, created: Date.now() });
-          localStorage.setItem('spawnkit-extra-tasks', JSON.stringify(tasks));
-          form.remove();
-          // BUG-016 fix: refresh task list without losing demo data
-          if (window.OcStore) {
-            var data = { sessions: window.OcStore.sessions, memory: window.OcStore.memory, chat: window.OcStore.chat, crons: window.OcStore.crons };
-            renderTodayTasks(data);
-          } else {
-            // In demo mode, re-render to include new localStorage task + demo tasks
-            renderTodayTasks({ sessions: [], memory: {}, chat: [], crons: {} });
-          }
-          if (window.Exec && window.Exec.showToast) window.Exec.showToast('✅ Task added!');
-        }
-      });
-    });
   }
 
   // Subscribe to OcStore + fallback initial render

@@ -1,5 +1,12 @@
 # SpawnKit Changelog
 
+## v1.83.0 — 2026-03-25
+### Fixed — Executive Office Critical JavaScript Bugs
+- **`server/office-executive/modules/active-missions.js`**: Fixed TypeError on .find() by adding Array.isArray guard and fixing operator precedence in agent lookup
+- **`server/office-executive/modules/overlays.js`**: Added null guards for DOM elements (cronBtn, cronBackdrop, cronClose) to prevent "Cannot read properties of null" errors
+- **`server/office-executive/modules/settings.js`**: Added null guards for DOM elements (settingsBtn, settingsBackdrop, settingsClose) and improved error logging in catch blocks
+- **`server/office-executive/mission-desk.js`**: Fixed SyntaxError by removing orphaned catch block and duplicate task creation code from merge conflict
+
 ## v1.79.7 — 2026-03-24
 ### Added — Phase 1 Feature 8: Memory Topology API + Integration
 - **`server/routes/memory.js`**: Added `GET /api/memory/topology` endpoint

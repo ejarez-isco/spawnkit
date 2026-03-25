@@ -671,9 +671,10 @@
         document.body.style.overflow = '';
     }
 
-    document.getElementById('cronBtn').addEventListener('click', openCronPanel);
-    cronBackdropEl.addEventListener('click', closeCronPanel);
-    cronCloseBtn.addEventListener('click', closeCronPanel);
+    var cronBtnEl = document.getElementById('cronBtn');
+    if (cronBtnEl) cronBtnEl.addEventListener('click', openCronPanel);
+    if (cronBackdropEl) cronBackdropEl.addEventListener('click', closeCronPanel);
+    if (cronCloseBtn) cronCloseBtn.addEventListener('click', closeCronPanel);
 
     function humanCron(schedule) {
         if (!schedule) return '\u2014';
