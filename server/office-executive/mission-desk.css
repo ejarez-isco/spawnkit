@@ -170,7 +170,6 @@
   flex-wrap: wrap;
   margin-top: 32px;
   max-width: 100%;
-  overflow: hidden;
 }
 
 .md-agent {
@@ -1054,5 +1053,5 @@
 }
 
 /* Fix team grid + overlays overflow on mobile */
-.md-team { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.md-team { overflow: visible; -webkit-overflow-scrolling: touch; }
 .mailbox-panel, .todo-overlay { max-width: 100vw; overflow-x: hidden; }

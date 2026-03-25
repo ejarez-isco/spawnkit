@@ -42,8 +42,8 @@
         html += '<button id="testModelConnection" style="width:100%;padding:10px;border:1px solid var(--exec-blue);background:transparent;color:var(--exec-blue);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">🔌 Test Connection</button>';
         html += '</div>';
 
-        // Load model config async
-        (function() {
+        // Load model config async (deferred to after innerHTML injection)
+        setTimeout(function() {
             var mcEl = document.getElementById('settingsModelConfig');
             if (!mcEl) return;
             var apiBase = window.OC_API_URL || window.location.origin;
@@ -87,7 +87,7 @@
                     mcEl.innerHTML = '<div style="color:var(--text-tertiary);font-size:12px;">Demo mode — connect OpenClaw to configure models</div>';
                 }
             }, 5000);
-        })();
+        }, 0);
 
         // Wire test connection button
         setTimeout(function() {
