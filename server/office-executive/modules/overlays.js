@@ -29,6 +29,11 @@
         if (renderFn) renderFn();
         if (focusEl) focusEl.focus();
     }
+    // Helper for safe element access
+    function safeGetElement(id) {
+        return document.getElementById(id);
+    }
+
 
 
     /* ═══════════════════════════════════════════════
@@ -657,9 +662,8 @@
     }
 
     function closeTodoPanel() {
-        todoOverlay.classList.remove('open');
+        closeOverlay(todoOverlay);
         closeDetailPanel();
-        document.body.style.overflow = '';
     }
 
     if (todoBackdrop) todoBackdrop.addEventListener('click', closeTodoPanel);
