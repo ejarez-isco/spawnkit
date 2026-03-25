@@ -14,6 +14,13 @@
     var showToast = E.showToast;
     var parseTodoMd = E.parseTodoMd;
     var loadLiveAgentData = E.loadLiveAgentData;
+    // Shared overlay close helper
+    function closeOverlay(overlay) {
+        if (!overlay) return;
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
 
     /* ═══════════════════════════════════════════════
        TODO Panel DOM refs + openTodoForAgent
@@ -631,8 +638,7 @@
     }
 
     function closeDetailPanel() {
-        detailOverlay.classList.remove('open');
-        document.body.style.overflow = '';
+        closeOverlay(detailOverlay);
     }
 
     if (detailBackdrop) detailBackdrop.addEventListener('click', closeDetailPanel);
@@ -667,8 +673,7 @@
         renderCronJobs();
     }
     function closeCronPanel() {
-        cronOverlay.classList.remove('open');
-        document.body.style.overflow = '';
+        closeOverlay(cronOverlay);
     }
 
     var cronBtnEl = document.getElementById('cronBtn');
@@ -1008,8 +1013,7 @@
         renderMemory();
     }
     function closeMemoryPanel() {
-        memoryOverlay.classList.remove('open');
-        document.body.style.overflow = '';
+        closeOverlay(memoryOverlay);
     }
 
     var memoryBtnEl = document.getElementById('memoryBtn');
@@ -1180,8 +1184,7 @@
     }
 
     function closeRemotePanel() {
-        if (remoteOverlay) remoteOverlay.classList.remove('open');
-        document.body.style.overflow = '';
+        closeOverlay(remoteOverlay);
     }
 
     async function renderRemote() {
