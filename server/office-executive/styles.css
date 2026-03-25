@@ -4667,8 +4667,8 @@ body:not([data-theme="dark"]) .dw-overlay {
 }
 
 .aq-processing--idle {
-    background: #f3f4f6;
-    color: #6b7280;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
 }
 
 .aq-processing--active {
