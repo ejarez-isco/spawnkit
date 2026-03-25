@@ -361,7 +361,8 @@
             } catch(e) {}
         }
 
-        document.getElementById('detailBody').innerHTML = body;
+        var detailBody = document.getElementById('detailBody');
+        if (detailBody) detailBody.innerHTML = body;
 
         // Wire up Agent Config save button
         var saveConfigBtn = document.getElementById('saveAgentConfigBtn');
