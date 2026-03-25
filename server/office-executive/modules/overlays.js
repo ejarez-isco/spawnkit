@@ -640,10 +640,7 @@
             });
         }
 
-        window.closeAllPanels();
-        detailOverlay.classList.add('open');
-        detailClose.focus();
-        document.body.style.overflow = 'hidden';
+        openOverlay(detailOverlay, null, detailClose);
     }
 
     function closeDetailPanel() {
