@@ -650,6 +650,13 @@ window.__skOnboardingV2 = true;
   // Map beat number → array index (since we use non-sequential beat numbers)
   var beatMap = { 1: 0, 2: 1, 15: 2, 25: 3, 3: 4, 4: 5 };
 
+  function bindSkip(btnId, targetBeat) {
+    var btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.addEventListener('click', function() { goToBeat(targetBeat); });
+    btn.addEventListener('touchend', function(e) { e.preventDefault(); goToBeat(targetBeat); }, {passive: false});
+  }
+
   // ── Build DOM ──────────────────────────────────────────────────────────────
   function buildOverlay() {
     overlay = document.createElement('div');
@@ -1135,33 +1142,7 @@ window.__skOnboardingV2 = true;
     var nameInput = document.getElementById('skObYourName');
     var ceoInput  = document.getElementById('skObCeoName');
     var continueBtn = document.getElementById('skObContinueSetup');
-    var skipBtn   = document.getElementById('skObSkipSetup');
-
-    function updateBtn() {
-      continueBtn.disabled = !nameInput.value.trim();
-    }
-    if (nameInput) nameInput.addEventListener('input', updateBtn);
-
-    if (continueBtn) {
-      continueBtn.addEventListener('click', function() {
-        saveConfig(nameInput.value.trim(), ceoInput.value.trim());
-        goToBeat(15); // Go to model config step
-      });
-    }
-    if (skipBtn) {
-      console.log('[OB-DEBUG] skipBtn found, id:', skipBtn.id);
-      skipBtn.addEventListener('click', function(e) { 
-        console.log('[OB-DEBUG] SKIP SETUP CLICKED!', e.type, e.isTrusted);
-        goToBeat(15); 
-      });
-      skipBtn.addEventListener('touchend', function(e) {
-        console.log('[OB-DEBUG] SKIP SETUP TOUCHEND!');
-        e.preventDefault();
-        goToBeat(15);
-      });
-    } else {
-      console.error('[OB-DEBUG] skipBtn #skObSkipSetup NOT FOUND!');
-    }
+    bindSkip('skObSkipSetup', 15);
 
     // Focus name input
     setTimeout(function() { if (nameInput) nameInput.focus(); }, 450);
@@ -1185,7 +1166,6 @@ window.__skOnboardingV2 = true;
   function initBeat15() {
     var providers = document.querySelectorAll('#skObModelProviders .sk-ob-model-card');
     var continueBtn = document.getElementById('skObContinueModels');
-    var skipBtn = document.getElementById('skObSkipModels');
 
     // Click to select/expand provider card
     providers.forEach(function(card) {
@@ -1293,16 +1273,7 @@ window.__skOnboardingV2 = true;
     }
 
     // Skip → go to channels
-    if (skipBtn) {
-      skipBtn.addEventListener('click', function(e) {
-        console.log('[OB-DEBUG] Skip models clicked');
-        goToBeat(25);
-      });
-      skipBtn.addEventListener('touchend', function(e) {
-        e.preventDefault();
-        goToBeat(25);
-      });
-    }
+    bindSkip('skObSkipModels', 25);
 
     // Pre-check if any models are already configured
     fetch('/api/setup/models')
@@ -1382,14 +1353,11 @@ window.__skOnboardingV2 = true;
 
   function initBeat25() {
     var continueBtn = document.getElementById('skObContinueChannels');
-    var skipBtn = document.getElementById('skObSkipChannels');
 
     if (continueBtn) {
       continueBtn.addEventListener('click', function() { goToBeat(3); });
     }
-    if (skipBtn) {
-      skipBtn.addEventListener('click', function() { goToBeat(3); });
-    }
+    bindSkip('skObSkipChannels', 3);
 
     // Pre-check already-configured channels
     preCheckChannels();
