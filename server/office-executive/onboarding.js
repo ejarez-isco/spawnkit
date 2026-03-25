@@ -879,38 +879,21 @@ window.__skOnboardingV2 = true;
           </div>
         </div>
         
-        <div class="sk-ob-mini-wizard" id="skObWizardSignal">
-          <h4 class="sk-ob-wizard-title">🔒 Connect Signal</h4>
-          <p class="sk-ob-wizard-desc">Scan QR code with Signal app to link your account</p>
-          <div class="sk-ob-qr-placeholder">📱</div>
-          <button class="sk-ob-oauth-btn" onclick="connectChannel('signal')">Generate QR Code</button>
-        </div>
-        
-        <div class="sk-ob-mini-wizard" id="skObWizardDiscord">
-          <h4 class="sk-ob-wizard-title">🎮 Connect Discord</h4>
-          <p class="sk-ob-wizard-desc">Add SpawnKit bot to your Discord server</p>
-          <button class="sk-ob-oauth-btn" onclick="connectChannel('discord')">Add to Discord</button>
-        </div>
-        
-        <div class="sk-ob-mini-wizard" id="skObWizardImessage">
-          <h4 class="sk-ob-wizard-title">💬 Connect iMessage</h4>
-          <p class="sk-ob-wizard-desc">Enable secure iMessage bridge on your Mac</p>
-          <div class="sk-ob-requirement-note">⚠️ Requires macOS 12+ and permissions</div>
-          <button class="sk-ob-oauth-btn" onclick="connectChannel('imessage')">Enable Bridge</button>
-        </div>
-        
-        <div class="sk-ob-mini-wizard" id="skObWizardSlack">
-          <h4 class="sk-ob-wizard-title">💼 Connect Slack</h4>
-          <p class="sk-ob-wizard-desc">Install SpawnKit app to your workspace</p>
-          <button class="sk-ob-oauth-btn" onclick="connectChannel('slack')">Add to Slack</button>
-        </div>
-        
-        <div class="sk-ob-mini-wizard" id="skObWizardWhatsapp">
-          <h4 class="sk-ob-wizard-title">📱 Connect WhatsApp</h4>
-          <p class="sk-ob-wizard-desc">Scan QR code with WhatsApp to connect</p>
-          <div class="sk-ob-qr-placeholder">📱</div>
-          <button class="sk-ob-oauth-btn" onclick="connectChannel('whatsapp')">Generate QR Code</button>
-        </div>
+        ${[
+          { id: 'Signal', icon: '🔒', desc: 'Scan QR code with Signal app to link your account', btn: 'Generate QR Code', isQr: true },
+          { id: 'Discord', icon: '🎮', desc: 'Add SpawnKit bot to your Discord server', btn: 'Add to Discord' },
+          { id: 'Imessage', icon: '💬', desc: 'Enable secure iMessage bridge on your Mac', btn: 'Enable Bridge', note: '⚠️ Requires macOS 12+ and permissions' },
+          { id: 'Slack', icon: '💼', desc: 'Install SpawnKit app to your workspace', btn: 'Add to Slack' },
+          { id: 'Whatsapp', icon: '📱', desc: 'Scan QR code with WhatsApp to connect', btn: 'Generate QR Code', isQr: true }
+        ].map(function(w) {
+          return `<div class="sk-ob-mini-wizard" id="skObWizard${w.id}">
+          <h4 class="sk-ob-wizard-title">${w.icon} Connect ${w.id === 'Imessage' ? 'iMessage' : w.id === 'Whatsapp' ? 'WhatsApp' : w.id}</h4>
+          <p class="sk-ob-wizard-desc">${w.desc}</p>
+          ${w.note ? `<div class="sk-ob-requirement-note">${w.note}</div>` : ''}
+          ${w.isQr ? '<div class="sk-ob-qr-placeholder">📱</div>' : ''}
+          <button class="sk-ob-oauth-btn" onclick="connectChannel('${w.id.toLowerCase()}')">${w.btn}</button>
+        </div>`;
+        }).join('')}
 
         <div class="sk-ob-actions">
           <button class="sk-ob-btn-skip" id="skObSkipChannels">Skip for now →</button>
