@@ -149,8 +149,8 @@ function renderTeamGrid(container) {
   function renderUserAvatar() {
     var el = $('mdUserAvatar');
     if (!el) return;
-    var name = localStorage.getItem('spawnkit-user-name') || 'User';
-    var img = localStorage.getItem('spawnkit-user-avatar') || '';
+    var name; try { name = localStorage.getItem('spawnkit-user-name') || 'User'; } catch(e) { name = 'User'; }
+    var img; try { img = localStorage.getItem('spawnkit-user-avatar') || ''; } catch(e) { img = ''; }
     if (img) {
       el.innerHTML = '<img src="' + esc(img) + '" alt="" style="width:32px;height:32px;border-radius:50%;object-fit:cover;" />';
     } else {
@@ -453,8 +453,8 @@ function renderTeamGrid(container) {
     checkConnectivity();
 
     // BUG-006 FIX: Show clear onboarding/connect guidance when no token exists
-    var hasToken = !!localStorage.getItem('spawnkit-token') || !!localStorage.getItem('spawnkit-api-token');
-    var isConnectedOnce = localStorage.getItem('spawnkit-connected-once') === '1';
+    var hasToken; try { hasToken = !!localStorage.getItem('spawnkit-token') || !!localStorage.getItem('spawnkit-api-token'); } catch(e) { hasToken = false; }
+    var isConnectedOnce; try { isConnectedOnce = localStorage.getItem('spawnkit-connected-once') === '1'; } catch(e) { isConnectedOnce = false; }
     if (!hasToken && !isConnectedOnce) {
       // No token — show Get Started CTA prominently
       var actions = $('missionDeskActions');
