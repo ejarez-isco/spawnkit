@@ -8,7 +8,7 @@
     var esc = E.esc || function(s) { return String(s).replace(/[&<>\"']/g, function(m) { return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":"&#39;"}[m]; }); };
 
     /* ── State ──────────────────────────────────── */
-    var _missions = JSON.parse(localStorage.getItem('spawnkit-missions') || 'null');
+    var _missions = JSON.parse(localStorage.getItem('spawnkit-missions') || '[]') || [];
     var _selectedMission = null;
 
     function isDemoMode() {
@@ -251,6 +251,7 @@
         var el = document.getElementById('amContent');
         if (!el) return;
 
+        if (!Array.isArray(_missions)) _missions = [];
         var m = _missions.find(function(mi) { return mi.id === missionId; });
         if (!m) { renderList(); return; }
 
