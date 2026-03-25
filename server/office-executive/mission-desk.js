@@ -386,7 +386,7 @@
         var tp = $('themePickerOverlay');
         if (tp) tp.classList.add('open');
       } else if (act === 'settings') {
-        var sb = $('settingsBtn'); if (sb) sb.click();
+        if (typeof window.openSettingsPanel === 'function') { window.openSettingsPanel(); } else { var sb = $('settingsBtn'); if (sb) sb.click(); }
       } else if (act === 'logout') {
         var keys = [];
         for (var i = 0; i < localStorage.length; i++) {
