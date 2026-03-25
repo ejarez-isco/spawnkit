@@ -3311,33 +3311,6 @@
         /* ═══════════════════════════════════════════════════
            Decommission Animation (NEW #7)
            ═══════════════════════════════════════════════════ */
-        @keyframes decommissionFade {
-            0% { opacity: 1; transform: scale(1); filter: brightness(1); }
-            30% { opacity: 0.8; transform: scale(1.02); filter: brightness(1.3); }
-            60% { opacity: 0.4; transform: scale(0.95); filter: brightness(0.7) blur(2px); }
-            100% { opacity: 0; transform: scale(0.8); filter: brightness(0) blur(8px); }
-        }
-        @keyframes decommissionParticles {
-            0% { opacity: 1; }
-            50% { opacity: 0.6; }
-            100% { opacity: 0; transform: translateY(-20px) scale(0); }
-        }
-        .decommission-anim {
-            animation: decommissionFade 800ms var(--ease-smooth) forwards;
-            pointer-events: none;
-        }
-        .decommission-particle {
-            position: absolute;
-            width: 4px;
-            height: 4px;
-            background: var(--exec-blue);
-            border-radius: 50%;
-            animation: decommissionParticles 800ms ease-out forwards;
-        }
-
-        /* ═══════════════════════════════════════════════════
-           Chat History Modal
-           ═══════════════════════════════════════════════════ */
         .chat-history-overlay {
             position: fixed;
             inset: 0;
