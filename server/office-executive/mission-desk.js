@@ -555,7 +555,7 @@ function renderTeamGrid(container) {
 
 // Channel Status Panel — Awwward-quality Channel Card
 window.openChannelStatusPanel = function(channelId, displayName) {
-  var existing = document.getElementById('channelStatusOverlay');
+  var existing = $('channelStatusOverlay');
   if (existing) existing.remove();
 
   var themes = {
@@ -643,7 +643,7 @@ window.openChannelStatusPanel = function(channelId, displayName) {
   // Fetch real config
   fetch('/api/oc/config').then(function(r) { return r.json(); }).then(function(config) {
     var ch = (config.channels || {})[channelId] || {};
-    var body = document.getElementById('channelCardBody');
+    var body = $('channelCardBody');
     if (!body) return;
 
     var policyShort = ch.dmPolicy === 'open' ? 'Open' : ch.dmPolicy === 'allowlist' ? 'Private' : 'Default';
@@ -690,14 +690,14 @@ window.openChannelStatusPanel = function(channelId, displayName) {
     body.innerHTML = body.querySelector('.ch-stats').outerHTML + activityHtml + configHtml + actionsHtml;
 
     // Toggle config accordion
-    document.getElementById('chConfigToggle').onclick = function() {
-      var b = document.getElementById('chConfigBody');
-      var a = document.getElementById('chConfigArrow');
+    $('chConfigToggle').onclick = function() {
+      var b = $('chConfigBody');
+      var a = $('chConfigArrow');
       b.classList.toggle('open');
       a.textContent = b.classList.contains('open') ? '\u2039' : '\u203A';
     };
   }).catch(function() {
-    var body = document.getElementById('channelCardBody');
+    var body = $('channelCardBody');
     if (!body) return;
     var act = body.querySelector('.ch-activity');
     if (act) act.innerHTML = '<div class="ch-activity-title">Could not load config</div>';
@@ -742,12 +742,12 @@ window.openChannelStatusPanel = function(channelId, displayName) {
   new MutationObserver(function() {
     if (_channelObTimer) return;
     _channelObTimer = setTimeout(function() { _channelObTimer = null; attachChannelClicks(); }, 500);
-  }).observe(document.getElementById('missionDeskChannels') || document.body, { childList: true, subtree: false });
+  }).observe($('missionDeskChannels') || document.body, { childList: true, subtree: false });
 })();
 
 // FIX 4: Daily Brief Panel — wired to live data
 window.openDailyBriefPanel = function() {
-  var existing = document.getElementById('dailyBriefOverlay');
+  var existing = $('dailyBriefOverlay');
   if (existing) existing.remove();
 
   var data = window.SpawnKit && window.SpawnKit.data || {};
@@ -865,16 +865,16 @@ window.openDailyBriefPanel = function() {
         var weatherCodes = {'113':'\u2600\ufe0f','116':'\u26c5','119':'\u2601\ufe0f','122':'\u2601\ufe0f','176':'\ud83c\udf27','200':'\u26c8','296':'\ud83c\udf27','299':'\ud83c\udf27','302':'\ud83c\udf27','311':'\u2744\ufe0f','326':'\u2744\ufe0f','353':'\ud83c\udf26','389':'\u26c8'};
         var code = cur.weatherCode || '';
         var icon = weatherCodes[code] || '\ud83c\udf24';
-        var iconEl = document.getElementById('briefWeatherIcon');
-        var tempEl = document.getElementById('briefWeatherTemp');
-        var descEl = document.getElementById('briefWeatherDesc');
+        var iconEl = $('briefWeatherIcon');
+        var tempEl = $('briefWeatherTemp');
+        var descEl = $('briefWeatherDesc');
         if (iconEl) iconEl.textContent = icon;
         if (tempEl) tempEl.textContent = temp + '\u00b0C (feels ' + feelsLike + '\u00b0C)';
         if (descEl) descEl.textContent = desc + ' \u2022 Humidity: ' + humidity + '%';
       }
     })
     .catch(function() {
-      var descEl = document.getElementById('briefWeatherDesc');
+      var descEl = $('briefWeatherDesc');
       if (descEl) descEl.textContent = 'Weather unavailable';
     });
 
@@ -890,7 +890,7 @@ window.openDailyBriefPanel = function() {
   })
     .then(function(r) { return r.json(); })
     .then(function(d) {
-      var el = document.getElementById('briefInsights');
+      var el = $('briefInsights');
       if (el && d.ok && d.answer) {
         el.innerHTML = d.answer.replace(/\n/g, '<br>').substring(0, 600);
       } else if (el) {
@@ -898,10 +898,10 @@ window.openDailyBriefPanel = function() {
       }
     })
     .catch(function() {
-      var el = document.getElementById('briefInsights');
+      var el = $('briefInsights');
       if (el) el.textContent = 'Insights unavailable.';
     });
-  document.getElementById('dailyBriefClose').onclick = function() { o.remove(); };
+  $('dailyBriefClose').onclick = function() { o.remove(); };
   o.querySelector('.cron-backdrop').onclick = function() { o.remove(); };
 };
 
@@ -910,7 +910,7 @@ function _esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;
 // FIX 5: Today's Tasks Homepage Panel
 (function() {
   function renderTodayTasks(data) {
-    var container = document.getElementById('missionDeskTasks');
+    var container = $('missionDeskTasks');
     if (!container) return;
 
     var todoRaw = data.todo || (data.memory && data.memory.todo) || '';
@@ -980,14 +980,14 @@ function _esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;
   }
 
   // v1.76.2: Add Task button handler
-  var addTaskBtn = document.getElementById('mdAddTaskBtn');
+  var addTaskBtn = $('mdAddTaskBtn');
   if (addTaskBtn) {
     addTaskBtn.addEventListener('click', function() {
-      var container = document.getElementById('missionDeskTasks');
+      var container = $('missionDeskTasks');
       if (!container) return;
 
       // Check if form already exists
-      if (document.getElementById('mdAddTaskForm')) return;
+      if ($('mdAddTaskForm')) return;
 
       var form = document.createElement('div');
       form.id = 'mdAddTaskForm';
@@ -996,14 +996,14 @@ function _esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;
         '<button id="mdAddTaskConfirm" style="padding:8px 14px;border-radius:8px;border:none;background:var(--exec-blue);color:white;font-size:12px;font-weight:600;cursor:pointer;">Add</button>';
 
       container.insertBefore(form, container.firstChild);
-      var input = document.getElementById('mdAddTaskInput');
+      var input = $('mdAddTaskInput');
       input.focus();
 
       input.addEventListener('keydown', function(e) {
-        if (e.key === 'Enter') document.getElementById('mdAddTaskConfirm').click();
+        if (e.key === 'Enter') $('mdAddTaskConfirm').click();
       });
 
-      var _mdConfirm = document.getElementById('mdAddTaskConfirm'); if (_mdConfirm) _mdConfirm.addEventListener('click', function() {
+      var _mdConfirm = $('mdAddTaskConfirm'); if (_mdConfirm) _mdConfirm.addEventListener('click', function() {
         var text = input.value.trim();
         if (!text) return;
 
@@ -1036,7 +1036,7 @@ function _esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;
     // If OcStore never started (demo/no relay), render immediately with empty data
     // This clears the "Loading tasks..." placeholder
     setTimeout(function() {
-      var container = document.getElementById('missionDeskTasks');
+      var container = $('missionDeskTasks');
       if (container && container.textContent.indexOf('Loading') >= 0) {
         renderTodayTasks({ sessions: [], memory: {}, chat: [], crons: {} });
       }
@@ -1056,7 +1056,7 @@ function _timeAgo(ts) {
 
 // FIX 5: Creator Profile Panel
 window.openCreatorProfilePanel = function() {
-  var existing = document.getElementById('creatorProfileOverlay');
+  var existing = $('creatorProfileOverlay');
   if (existing) existing.remove();
   var o = document.createElement('div');
   o.id = 'creatorProfileOverlay';
@@ -1090,13 +1090,13 @@ window.openCreatorProfilePanel = function() {
       '</div>' +
     '</div>';
   document.body.appendChild(o);
-  document.getElementById('creatorProfileClose').onclick = function() { o.remove(); };
+  $('creatorProfileClose').onclick = function() { o.remove(); };
   o.querySelector('.cron-backdrop').onclick = function() { o.remove(); };
 };
 
 // URGENT FIX: Missing Quick Actions event listeners (QA Sprint 2026-03-15)
 document.addEventListener('DOMContentLoaded', function() {
-  var actionsContainer = document.getElementById('missionDeskActions');
+  var actionsContainer = $('missionDeskActions');
   if (!actionsContainer) return;
 
   actionsContainer.addEventListener('click', function(event) {
@@ -1112,7 +1112,7 @@ document.addEventListener('DOMContentLoaded', function() {
           window.MissionControl.open();
         } else {
           // Fallback: open missions overlay directly
-          var overlay = document.getElementById('missionsOverlay');
+          var overlay = $('missionsOverlay');
           if (overlay) {
             overlay.classList.add('open');
             overlay.setAttribute('aria-hidden', 'false');
