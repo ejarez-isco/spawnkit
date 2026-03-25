@@ -25,9 +25,7 @@
 
   // Connected mode: only show main agent + real sub-agents from API
   // Demo mode: show all templates
-  var _isConnected = false;
-  var _realAgentSessions = [];
-  var _realAgents = [];
+  var _isConnected = false;  var _realAgents = [];
 
   function getAgentList() {
     if (!_isConnected) {
