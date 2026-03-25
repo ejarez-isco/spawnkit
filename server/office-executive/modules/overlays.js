@@ -71,11 +71,7 @@
         if (todoOverlay) todoOverlay.style.display = 'flex';
     }
 
-    // Meeting Panel elements
-    var meetingOverlay  = document.getElementById('meetingOverlay');
-    var meetingBackdrop = document.getElementById('meetingBackdrop');
-    var meetingClose    = document.getElementById('meetingClose');
-    var meetingContent  = document.getElementById('meetingContent');
+    // Meeting Panel elements (removed unused vars)
 
     // Chat/Cron/Memory panel elements — declared in unified implementation below
 
