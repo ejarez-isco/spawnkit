@@ -245,18 +245,21 @@ function renderTeamGrid(container) {
 
   /* ── State transitions ──────────────────────────────────────────── */
 
-  function activate(initialMessage) {
+
+  function transitionState(fromState, toState, focusEl) {
     document.body.classList.add('md-transitioning');
     setTimeout(function() {
-      document.body.classList.add('md-state-chat');
-      document.body.classList.remove('md-state-idle');
+      document.body.classList.add('md-state-' + toState);
+      document.body.classList.remove('md-state-' + fromState);
     }, 10);
     setTimeout(function() {
       document.body.classList.remove('md-transitioning');
-      var input = $('mdChatInput');
-      if (input) input.focus();
+      if (focusEl) { var el = $(focusEl); if (el) el.focus(); }
     }, 310);
+  }
 
+  function activate(initialMessage) {
+    transitionState('idle', 'chat', 'mdChatInput');
     var history = JSON.parse(localStorage.getItem(getChatHistoryKey(_currentChatAgent)) || '[]');
     renderChat(history);
     updateChatHeader();
@@ -265,16 +268,7 @@ function renderTeamGrid(container) {
   }
 
   function deactivate() {
-    document.body.classList.add('md-transitioning');
-    setTimeout(function() {
-      document.body.classList.add('md-state-idle');
-      document.body.classList.remove('md-state-chat');
-    }, 10);
-    setTimeout(function() {
-      document.body.classList.remove('md-transitioning');
-      var input = $('missionDeskInput');
-      if (input) input.focus();
-    }, 310);
+    transitionState('chat', 'idle', 'missionDeskInput');
     updateChatResumeBtn();
   }
 
