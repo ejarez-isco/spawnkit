@@ -635,8 +635,8 @@
         document.body.style.overflow = '';
     }
 
-    detailBackdrop.addEventListener('click', closeDetailPanel);
-    detailClose.addEventListener('click', closeDetailPanel);
+    if (detailBackdrop) detailBackdrop.addEventListener('click', closeDetailPanel);
+    if (detailClose) detailClose.addEventListener('click', closeDetailPanel);
 
     /* Keep the old openTodoPanel as a wrapper for backwards compat */
     function openTodoPanel(agentId) {
@@ -649,8 +649,8 @@
         document.body.style.overflow = '';
     }
 
-    todoBackdrop.addEventListener('click', closeTodoPanel);
-    todoClose.addEventListener('click', closeTodoPanel);
+    if (todoBackdrop) todoBackdrop.addEventListener('click', closeTodoPanel);
+    if (todoClose) todoClose.addEventListener('click', closeTodoPanel);
 
     /* ═══════════════════════════════════════════════
        Cron / Calendar Panel (Feature 4)
@@ -961,9 +961,12 @@
             '</div>' +
             '<div id="cronCreateResult" style="margin-top:12px;"></div>';
         cronBody.appendChild(form);
-        document.getElementById('cronCreateSubmit').addEventListener('click', submitCronCreate);
-        document.getElementById('cronCreateCancel').addEventListener('click', function() { renderCronJobs(); });
-        document.getElementById('cronCreateName').focus();
+        var cronSubmitEl = document.getElementById('cronCreateSubmit');
+        var cronCancelEl = document.getElementById('cronCreateCancel');
+        var cronNameEl = document.getElementById('cronCreateName');
+        if (cronSubmitEl) cronSubmitEl.addEventListener('click', submitCronCreate);
+        if (cronCancelEl) cronCancelEl.addEventListener('click', function() { renderCronJobs(); });
+        if (cronNameEl) cronNameEl.focus();
     }
 
     async function submitCronCreate() {
@@ -1009,9 +1012,10 @@
         document.body.style.overflow = '';
     }
 
-    document.getElementById('memoryBtn').addEventListener('click', openMemoryPanel);
-    memoryBackdropEl.addEventListener('click', closeMemoryPanel);
-    memoryCloseBtn.addEventListener('click', closeMemoryPanel);
+    var memoryBtnEl = document.getElementById('memoryBtn');
+    if (memoryBtnEl) memoryBtnEl.addEventListener('click', openMemoryPanel);
+    if (memoryBackdropEl) memoryBackdropEl.addEventListener('click', closeMemoryPanel);
+    if (memoryCloseBtn) memoryCloseBtn.addEventListener('click', closeMemoryPanel);
 
     function renderMarkdown(mdStr) {
         if (!mdStr) return '<em>No content</em>';
@@ -1358,9 +1362,12 @@
     }
 
     // Wire up remote button + close handlers
-    document.getElementById('remoteBtn').addEventListener('click', openRemoteOverlay);
-    document.getElementById('remoteBackdrop').addEventListener('click', closeRemotePanel);
-    document.getElementById('remoteClose').addEventListener('click', closeRemotePanel);
+    var remoteBtnEl = document.getElementById('remoteBtn');
+    var remoteBackdropEl2 = document.getElementById('remoteBackdrop');
+    var remoteCloseEl = document.getElementById('remoteClose');
+    if (remoteBtnEl) remoteBtnEl.addEventListener('click', openRemoteOverlay);
+    if (remoteBackdropEl2) remoteBackdropEl2.addEventListener('click', closeRemotePanel);
+    if (remoteCloseEl) remoteCloseEl.addEventListener('click', closeRemotePanel);
 
     // Exports
     window.openDetailPanel = openDetailPanel;
