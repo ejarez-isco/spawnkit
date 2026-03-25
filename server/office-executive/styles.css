@@ -218,6 +218,12 @@
         /* Semantic button reset for room tiles */
         button.exec-room {
             background: none;
+
+        /* Universal tap highlight removal for iOS Safari */
+        button, input, textarea, select, a, [role="button"], [tabindex] {
+            -webkit-tap-highlight-color: transparent;
+
+        }
             border: none;
             padding: 0;
             font: inherit;
@@ -355,7 +361,7 @@
             color: var(--text-tertiary);
             cursor: pointer;
             transition: all 0.25s var(--ease-smooth);
-            -webkit-tap-highlight-color: transparent;
+
             outline: none;
             white-space: nowrap;
         }
@@ -560,7 +566,7 @@
                 transform 0.3s var(--ease-smooth),
                 box-shadow 0.3s var(--ease-smooth);
             overflow: hidden;
-            -webkit-tap-highlight-color: transparent;
+
             outline: none;
         }
 
@@ -690,7 +696,7 @@
             color: var(--exec-blue);
             font-size: 13px;
             font-weight: 500;
-            -webkit-tap-highlight-color: transparent;
+
             outline: none;
         }
 
@@ -1167,7 +1173,7 @@
             font-size: 16px;
             transition: all 0.2s var(--ease-smooth);
             font-family: inherit;
-            -webkit-tap-highlight-color: transparent;
+
         }
 
         .mailbox-close:hover {
@@ -1668,7 +1674,7 @@
             font-size: 16px;
             transition: all 0.2s var(--ease-smooth);
             font-family: inherit;
-            -webkit-tap-highlight-color: transparent;
+
         }
 
         .todo-close:hover {
@@ -1891,7 +1897,7 @@
             font-size: 16px;
             transition: all 0.2s var(--ease-smooth);
             font-family: inherit;
-            -webkit-tap-highlight-color: transparent;
+
         }
 
         .meeting-close:hover {
@@ -2075,7 +2081,7 @@
             cursor: pointer;
             font-family: inherit;
             transition: all 0.2s var(--ease-smooth);
-            -webkit-tap-highlight-color: transparent;
+
         }
 
         .brainstorm-btn-primary:hover {
@@ -2098,7 +2104,7 @@
             cursor: pointer;
             font-family: inherit;
             transition: all 0.2s var(--ease-smooth);
-            -webkit-tap-highlight-color: transparent;
+
         }
 
         .brainstorm-btn-secondary:hover {
@@ -2200,7 +2206,7 @@
             cursor: pointer;
             text-align: center;
             transition: all 0.15s var(--ease-smooth);
-            -webkit-tap-highlight-color: transparent;
+
         }
 
         .complexity-option.active {
