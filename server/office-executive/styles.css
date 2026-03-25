@@ -3607,7 +3607,7 @@
         }
         .remote-compose button {
             padding: 10px 18px;
-            background: #007AFF;
+            background: var(--color-accent);
             color: white;
             border: none;
             border-radius: 10px;
@@ -3706,7 +3706,7 @@
             border-radius: 6px;
             border: 1px solid rgba(0,122,255,0.3);
             background: rgba(0,122,255,0.1);
-            color: #007AFF;
+            color: var(--color-accent);
             cursor: pointer;
             pointer-events: all;
             font-family: inherit;
@@ -3795,7 +3795,7 @@
             user-select: none;
         }
         .skill-chip.selected {
-            background: #007AFF;
+            background: var(--color-accent);
             color: #fff;
         }
         .skill-chip.disabled:not(.selected) {
@@ -3837,7 +3837,7 @@
         }
         .activate-modal-actions button:hover { opacity: 0.85; }
         .activate-btn-primary {
-            background: #007AFF;
+            background: var(--color-accent);
             color: #fff;
         }
         .activate-btn-later {
@@ -3978,7 +3978,7 @@
     .mc-task-assignee { font-size: 10px; color: var(--text-tertiary); padding: 1px 6px; border-radius: 4px; background: var(--exec-blue-muted, rgba(0,122,255,0.08)); }
     .mc-task-status { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 4px; }
     .mc-task-status--done { background: rgba(48,209,88,0.12); color: #30D158; }
-    .mc-task-status--active { background: rgba(0,122,255,0.12); color: #007AFF; }
+    .mc-task-status--active { background: rgba(0,122,255,0.12); color: var(--color-accent); }
     .mc-task-status--review { background: rgba(255,159,10,0.12); color: #FF9F0A; }
     .mc-task-status--pending { background: rgba(142,142,147,0.12); color: #8E8E93; }
     
@@ -4140,7 +4140,7 @@
       transition: background 0.2s;
     }
     .ob-dot-active {
-      background: #007AFF;
+      background: var(--color-accent);
       transform: scale(1.2);
     }
     .ob-provider-cards {
@@ -4173,7 +4173,7 @@
     .ob-provider-info { flex: 1; display: flex; flex-direction: column; gap: 2px; }
     .ob-provider-info strong { font-size: 15px; }
     .ob-provider-info span { font-size: 12px; color: #888; }
-    .ob-provider-arrow { font-size: 18px; color: #007AFF; font-weight: 600; }
+    .ob-provider-arrow { font-size: 18px; color: var(--color-accent); font-weight: 600; }
     .ob-step {
       transition: opacity 0.2s ease;
     }
@@ -4253,7 +4253,7 @@
     .ob-btn:hover { opacity: 0.85; }
     .ob-btn:active { transform: scale(0.97); }
     .ob-btn-primary {
-      background: #007AFF;
+      background: var(--color-accent);
       color: #fff;
     }
     .ob-btn-secondary {
@@ -4265,7 +4265,7 @@
       display: block;
       text-align: center;
       background: #F0F7FF;
-      color: #007AFF;
+      color: var(--color-accent);
       border: 1.5px solid #BAD9FF;
       text-decoration: none;
       width: 100%;
@@ -4278,7 +4278,7 @@
       text-align: center;
       margin: 6px 0 20px;
     }
-    .ob-hint a { color: #007AFF; text-decoration: none; }
+    .ob-hint a { color: var(--color-accent); text-decoration: none; }
     .ob-hint a:hover { text-decoration: underline; }
     .ob-validate.ob-validated {
       background: #D1FAE5;
@@ -4319,7 +4319,7 @@
       cursor: pointer;
       transition: border-color 0.15s, color 0.15s;
     }
-    .ob-reset-btn:hover { border-color: var(--color-accent); color: #007AFF; }
+    .ob-reset-btn:hover { border-color: var(--color-accent); color: var(--color-accent); }
 
 /* Light-mode compatibility for dark overlay panels */
 .sf-overlay .sf-input, .sf-overlay .sf-textarea,
