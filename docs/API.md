@@ -204,12 +204,18 @@ List all agents from OpenClaw gateway.
     {
       "id": "agent-id",
       "name": "Agent Name",
+      "emoji": "🤖",
+      "workspace": "/path/to/workspace",
+      "model": "claude-3-sonnet",
       "status": "active",
-      ...
+      "isDefault": false,
+      "template": false
     }
   ]
 }
 ```
+
+**Note:** Agent names are derived from `identity.name` in config, falling back to capitalized ID. Emojis come from `identity.emoji`. Models use per-agent configuration or global defaults.
 
 ### POST /api/oc/agents/create
 Create new agent.
@@ -220,10 +226,29 @@ Create new agent.
 ```json
 {
   "name": "Agent Name",
-  "template": "template-name",
+  "template": "template-name", 
   "config": { ... }
 }
 ```
+
+**Response:**
+```json
+{
+  "ok": true,
+  "agent": {
+    "id": "agent-id",
+    "name": "Agent Name",
+    "emoji": "🤖",
+    "workspace": "/path/to/workspace",
+    "model": "claude-3-sonnet",
+    "status": "idle",
+    "isDefault": false,
+    "template": false
+  }
+}
+```
+
+**Note:** Agent creation uses nvm node v22.16.0+ for OpenClaw compatibility. Agent names and emojis are extracted from identity configuration if available.
 
 ### DELETE /api/oc/agents/:agentId
 Delete agent by ID.

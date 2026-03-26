@@ -54,7 +54,7 @@ The `ctx` parameter contains shared dependencies available to all routes:
 Routes are loaded in order, so more specific prefixes must come first:
 
 **Core Agent APIs:**
-- `agents.js` → `/api/oc/agents` — Agent CRUD, chat, MCP tools, config
+- `agents.js` → `/api/oc/agents` — Agent CRUD, chat, MCP tools, config. Uses nvm node v22.16.0+ for OpenClaw version compatibility. Supports identity-based naming (name/emoji from config).
 - `agent-communication.js` → `/api/oc/agents/message|register|active|broadcast` — F013 inter-agent messaging
 
 **Authentication & Setup:**

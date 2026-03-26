@@ -140,7 +140,7 @@ The `server/lib/` directory contains shared utilities organized into two categor
 
 These libraries run exclusively on the server and handle backend logic:
 
-- **`oc-reader.js`** — OpenClaw filesystem/config readers
+- **`oc-reader.js`** — OpenClaw filesystem/config readers with enhanced agent identity support (name/emoji from config, per-agent models)
 - **`proxy-client.js`** — HTTP proxy helpers, CORS utilities  
 - **`memory-manager.js`** — F009 atomic shared memory operations
 - **`agent-lifecycle.js`** — F010 persistent agent session management

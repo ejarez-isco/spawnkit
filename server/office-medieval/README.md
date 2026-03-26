@@ -79,9 +79,9 @@
 - `setup-wizard.js` — Medieval setup wizard
 - `channel-onboarding.js` — Channel onboarding
 - `onboarding.js` — Onboarding
-- `summon-wizard.js` — Agent summoning wizard
+- `summon-wizard.js` — Agent summoning wizard with auto-refresh integration
 - Uses unified SpawnKit SDK (`../lib/spawnkit-sdk.js`) + medieval demo data extensions  
-- Legacy `src/data-bridge.js` is deprecated and no longer loaded
+- Legacy `src/data-bridge.js` enhanced with identity support (name/emoji from agent config) and improved agent presentation
 
 ## Directories
 
