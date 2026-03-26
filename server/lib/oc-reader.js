@@ -23,22 +23,25 @@ function getAgents() {
     if (config && config.agents && config.agents.list) {
       const sessions = getSessions();
       const agents = config.agents.list.map(agent => {
-        // Capitalize ID for display name
-        const name = agent.id.charAt(0).toUpperCase() + agent.id.slice(1);
+        // Use identity name if available, otherwise capitalize ID
+        const name = agent.identity?.name || agent.id.charAt(0).toUpperCase() + agent.id.slice(1);
+        const emoji = agent.identity?.emoji || null;
         
         // Get current status from sessions
         const agentSessions = sessions.filter(s => s.key.includes(`:${agent.id}:`) || s.key === `agent:${agent.id}:${agent.id}`);
         const isActive = agentSessions.some(s => s.status === 'active');
         
-        // Extract model info
-        const model = config.agents?.defaults?.model?.primary || 'unknown';
+        // Extract model info — prefer per-agent model, fallback to global default
+        const model = agent.model?.primary || config.agents?.defaults?.model?.primary || 'unknown';
         
         return {
           id: agent.id,
           name: name,
+          emoji: emoji,
           workspace: agent.workspace || config.agents?.defaults?.workspace || WORKSPACE,
           model: model,
           status: isActive ? 'active' : 'idle',
+          isDefault: !!agent.default,
           template: false // These are real agents from config
         };
       });

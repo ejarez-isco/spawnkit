@@ -276,6 +276,10 @@
                 detail: { agentId: result.agentId || result.id, displayName: state.displayName }
             }));
             SummonWizard.close();
+            // Refresh data bridge to show new agent in team grid
+            if (typeof SpawnKit !== 'undefined' && SpawnKit.refresh) {
+                setTimeout(function() { SpawnKit.refresh(); }, 500);
+            }
         })
         .catch(function(error) {
             console.error('Knight summoning failed:', error);

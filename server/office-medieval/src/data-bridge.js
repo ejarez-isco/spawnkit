@@ -932,11 +932,11 @@
                 const modelIdentity = a.model ? SpawnKit.getModelIdentity(a.model) : null;
                 return {
                     id: a.id,
-                    name: a.id.charAt(0).toUpperCase() + a.id.slice(1),
+                    name: a.name || a.id.charAt(0).toUpperCase() + a.id.slice(1),
                     role: a.isDefault ? 'Main' : 'Agent',
                     status: a.status || 'offline',
                     currentTask: isActive ? 'Working...' : 'Standby',
-                    emoji: getAgentEmoji(a.id),
+                    emoji: a.emoji || getAgentEmoji(a.id),
                     lastSeen: a.lastActive ? new Date(typeof a.lastActive === 'number' ? a.lastActive : a.lastActive).toISOString() : null,
                     lastSeenRelative: lastSeenMs ? relativeTime(lastSeenMs) : 'unknown',
                     lastSeenMs: lastSeenMs,
