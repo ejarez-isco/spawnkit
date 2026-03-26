@@ -66,6 +66,14 @@ if (typeof window.$ === 'undefined') { window.$ = function(id) { return document
   // Legacy compat: AGENTS variable used by getAllAgents
   var AGENTS = AGENTS_TEMPLATES;
 
+  function getAgentInfo(agentId) {
+    if (!agentId) return AGENTS[0] || { name: 'CEO', avatar: '#avatar-ceo', role: 'CEO' };
+    for (var i = 0; i < AGENTS.length; i++) {
+      if (AGENTS[i].id === agentId) return AGENTS[i];
+    }
+    return { name: agentId, avatar: '#avatar-ceo', role: '' };
+  }
+
   /* ── Helpers ─────────────────────────────────────────────────────── */
 
   function esc(s) {
@@ -180,6 +188,20 @@ function renderTeamGrid(container) {
     }
   }
 
+  /* ── Chat agent state ─────────────────────────────────────────── */
+
+  var _currentChatAgent = 'ceo';
+
+  /**
+   * Get localStorage key for chat history, scoped per agent.
+   * @param {string} agentId - Agent identifier (e.g. 'ceo', 'atlas')
+   * @returns {string} localStorage key
+   */
+  function getChatHistoryKey(agentId) {
+    if (!agentId || agentId === 'ceo') return 'spawnkit-chat-history';
+    return 'spawnkit-chat-history-' + agentId;
+  }
+
   /* ── Chat rendering ─────────────────────────────────────────────── */
 
   function renderChat(history) {
@@ -260,6 +282,32 @@ function renderTeamGrid(container) {
       document.body.classList.remove('md-transitioning');
       if (focusEl) { var el = $(focusEl); if (el) el.focus(); }
     }, 310);
+  }
+
+  function updateChatHeader() {
+    var el = document.getElementById('mdChatTitle');
+    if (!el) return;
+    var info = getAgentInfo(_currentChatAgent);
+    var name = info ? info.name : (_currentChatAgent || 'CEO');
+    el.textContent = 'Chat with ' + name;
+    // Also update connected status
+    var statusEl = el.nextElementSibling;
+    if (statusEl && statusEl.classList.contains('md-chat-status')) {
+      statusEl.textContent = 'Connected';
+    }
+    console.log('[MissionDesk] Chat header updated:', name);
+  }
+
+  function updateAgentBar() {
+    var bar = document.getElementById('mdAgentBar');
+    if (!bar) return;
+    bar.querySelectorAll('.md-agent-icon').forEach(function(icon) {
+      if (icon.dataset.agentId === _currentChatAgent) {
+        icon.classList.add('md-agent-icon--active');
+      } else {
+        icon.classList.remove('md-agent-icon--active');
+      }
+    });
   }
 
   function activate(initialMessage) {
