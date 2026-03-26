@@ -63,7 +63,7 @@ The primary production theme. 2D vanilla JS dashboard.
 
 ## Version
 
-Current: v1.78.1 — Added role-specific demo responses to mission-desk.js, version bumps to v18361
+Current: v1.76.0 — QA bug fix sprint addressing 4 critical bugs: onboarding button enablement, duplicate provider cards, agent creation team refresh, and empty Active Missions panel
 
 ## Dependencies
 
