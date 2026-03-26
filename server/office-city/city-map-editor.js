@@ -1,18 +1,26 @@
 /**
  * City Map Editor — Object placement system for Office City theme
  * Adapted from medieval-map-editor.js for modern city aesthetic
+ *
+ * Refactored to use shared SceneStore, SceneRegistry, and SpatialGrid modules.
+ * Backward-compatible with v1 (plain array) localStorage format.
  */
 (function() {
     'use strict';
 
     var STORAGE_KEY = 'city-map-objects';
     var SNAP_SIZE = 2;
-    var placedObjects = [];
+    var DEFAULT_FOOTPRINT = 2;  // default object width/depth for grid
     var selectedObjectType = null;
     var editModeActive = false;
     var palette = null;
     var gridOverlay = null;
     var ghostPreview = null;
+    var ghostBlocked = false;
+
+    // SceneStore + SpatialGrid instances (created on init)
+    var store = null;
+    var spatialGrid = null;
 
     // ── Object Definitions ──
     var OBJECT_TYPES = [
@@ -279,15 +287,68 @@
         }
     ];
 
-    // ── Storage ──
-    function loadObjects() {
-        try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
-        catch(e) { return []; }
+    // ── Storage — v1/v2 format support ──
+
+    /**
+     * Load from localStorage with version detection.
+     * v1: plain array of { id, type, position, rotation }
+     * v2: { version: 2, nodes: {...}, rootNodeIds: [...] }
+     */
+    function loadStorage() {
+        try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return null;
+            var data = JSON.parse(raw);
+            if (!data) return null;
+
+            // v2 format
+            if (data.version === 2 && data.nodes) {
+                return data;
+            }
+
+            // v1 format — plain array: migrate to v2
+            if (Array.isArray(data)) {
+                return migrateV1toV2(data);
+            }
+
+            return null;
+        } catch(e) {
+            console.warn('[CityEditor] Load failed:', e);
+            return null;
+        }
     }
 
-    function saveObjects() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(placedObjects)); }
-        catch(e) { console.warn('[CityEditor] Save failed:', e); }
+    /**
+     * Migrate v1 array format to v2 node dict.
+     */
+    function migrateV1toV2(arr) {
+        var nodes = {};
+        var rootNodeIds = [];
+        for (var i = 0; i < arr.length; i++) {
+            var obj = arr[i];
+            var id = obj.id || ('decoration_' + Math.random().toString(36).substr(2, 12));
+            var node = {
+                id: id,
+                type: 'decoration',
+                objectType: obj.type,
+                position: { x: obj.position.x, y: obj.position.y || 0, z: obj.position.z },
+                rotation: obj.rotation || 0,
+                parentId: null
+            };
+            nodes[id] = node;
+            rootNodeIds.push(id);
+        }
+        console.log('[CityEditor] Migrated', arr.length, 'objects from v1 to v2 format');
+        return { version: 2, nodes: nodes, rootNodeIds: rootNodeIds };
+    }
+
+    function saveToStorage() {
+        if (!store) return;
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(store.toJSON()));
+        } catch(e) {
+            console.warn('[CityEditor] Save failed:', e);
+        }
     }
 
     // ── Scene helpers ──
@@ -297,6 +358,60 @@
     function snapToGrid(v) {
         return Math.round(v / SNAP_SIZE) * SNAP_SIZE;
     }
+
+    /**
+     * Create a Three.js mesh from a node and register it.
+     */
+    function createMeshForNode(node) {
+        var typeDef = findObjectType(node.objectType);
+        if (!typeDef) return null;
+
+        var obj3d = typeDef.geometry();
+        var pos = node.position;
+        if (obj3d.position) obj3d.position.set(pos.x, pos.y || 0, pos.z);
+        obj3d.rotation.y = node.rotation || 0;
+        obj3d.userData.mapEditorObject = true;
+        obj3d.userData.objectId = node.id;
+        obj3d.userData.objectType = node.objectType;
+
+        obj3d.traverse(function(child) {
+            if (child.isMesh) {
+                child.castShadow = true;
+                child.receiveShadow = true;
+                child.userData.mapEditorObject = true;
+                child.userData.objectId = node.id;
+            }
+        });
+
+        return obj3d;
+    }
+
+    function findObjectType(objectTypeId) {
+        for (var i = 0; i < OBJECT_TYPES.length; i++) {
+            if (OBJECT_TYPES[i].id === objectTypeId) return OBJECT_TYPES[i];
+        }
+        return null;
+    }
+
+    /**
+     * Dispose a Three.js object and its children.
+     */
+    function disposeObject3D(obj) {
+        if (!obj) return;
+        if (obj.parent) obj.parent.remove(obj);
+        obj.traverse(function(child) {
+            if (child.geometry) child.geometry.dispose();
+            if (child.material) {
+                if (Array.isArray(child.material)) {
+                    child.material.forEach(function(m) { m.dispose(); });
+                } else {
+                    child.material.dispose();
+                }
+            }
+        });
+    }
+
+    // ── Grid overlay ──
 
     function createGridOverlay() {
         var scene = getScene();
@@ -319,91 +434,126 @@
         gridOverlay = null;
     }
 
+    // ── Place / Remove using SceneStore + SpatialGrid ──
+
     function placeObject(type, position) {
         var scene = getScene();
-        if (!scene) return;
+        if (!scene || !store) return;
 
-        var objData = {
-            id: Date.now().toString() + '_' + Math.random().toString(36).substr(2, 5),
-            type: type.id,
-            position: { x: snapToGrid(position.x), y: 0, z: snapToGrid(position.z) },
-            rotation: 0
-        };
+        var sx = snapToGrid(position.x);
+        var sz = snapToGrid(position.z);
 
-        var obj3d = type.geometry();
-        if (obj3d.position) obj3d.position.set(objData.position.x, objData.position.y, objData.position.z);
-        obj3d.userData.mapEditorObject = true;
-        obj3d.userData.objectId = objData.id;
-        obj3d.userData.objectType = type.id;
-
-        obj3d.traverse(function(child) {
-            if (child.isMesh) {
-                child.castShadow = true;
-                child.receiveShadow = true;
-                child.userData.mapEditorObject = true;
-                child.userData.objectId = objData.id;
+        // Collision check
+        var check = spatialGrid.canPlace(sx, sz, DEFAULT_FOOTPRINT, DEFAULT_FOOTPRINT, 0);
+        if (!check.valid) {
+            if (window.cityApp && window.cityApp.showToast) {
+                window.cityApp.showToast('Blocked — space occupied!', 'warning');
             }
+            return;
+        }
+
+        // Create node in store
+        var node = store.createNode({
+            type: 'decoration',
+            objectType: type.id,
+            position: { x: sx, y: 0, z: sz },
+            rotation: 0
         });
 
-        scene.add(obj3d);
-        placedObjects.push(objData);
-        saveObjects();
+        // Create 3D object and register
+        var obj3d = createMeshForNode(node);
+        if (obj3d) {
+            scene.add(obj3d);
+            window.sceneRegistry.register(node.id, node.type, obj3d);
+        }
+
+        // Insert into spatial grid
+        spatialGrid.insert(node.id, sx, sz, DEFAULT_FOOTPRINT, DEFAULT_FOOTPRINT, 0);
+
+        saveToStorage();
+
+        // Emit scene event
+        if (window.sceneEvents) {
+            window.sceneEvents.emit('decoration:place', node);
+        }
     }
 
     function removeObject(objectId) {
-        var scene = getScene();
-        if (!scene) return;
-        var toRemove = [];
-        scene.traverse(function(child) {
-            if (child.userData.objectId === objectId) toRemove.push(child);
-        });
-        toRemove.forEach(function(obj) {
-            if (obj.parent) obj.parent.remove(obj);
-            if (obj.geometry) obj.geometry.dispose();
-            if (obj.material) {
-                if (Array.isArray(obj.material)) obj.material.forEach(function(m) { m.dispose(); });
-                else obj.material.dispose();
-            }
-        });
-        placedObjects = placedObjects.filter(function(o) { return o.id !== objectId; });
-        saveObjects();
+        if (!store) return;
+        var node = store.getNode(objectId);
+        if (!node) return;
+
+        // Remove 3D object via registry (O(1) lookup)
+        var obj3d = window.sceneRegistry.get(objectId);
+        if (obj3d) {
+            disposeObject3D(obj3d);
+            window.sceneRegistry.unregister(objectId, node.type);
+        }
+
+        // Remove from spatial grid
+        spatialGrid.remove(objectId);
+
+        // Remove from store (fires delete event)
+        store.deleteNode(objectId);
+
+        saveToStorage();
+
+        // Emit scene event
+        if (window.sceneEvents) {
+            window.sceneEvents.emit('decoration:remove', { id: objectId });
+        }
     }
 
+    /**
+     * Restore objects from storage into scene, registry, and spatial grid.
+     */
     function restoreObjects() {
         var scene = getScene();
         if (!scene) return;
-        var stored = loadObjects();
-        stored.forEach(function(objData) {
-            var type = OBJECT_TYPES.find(function(t) { return t.id === objData.type; });
-            if (!type) return;
-            var obj3d = type.geometry();
-            if (obj3d.position) obj3d.position.set(objData.position.x, objData.position.y, objData.position.z);
-            obj3d.rotation.y = objData.rotation || 0;
-            obj3d.userData.mapEditorObject = true;
-            obj3d.userData.objectId = objData.id;
-            obj3d.userData.objectType = objData.type;
-            obj3d.traverse(function(child) {
-                if (child.isMesh) { child.castShadow = true; child.receiveShadow = true; child.userData.mapEditorObject = true; child.userData.objectId = objData.id; }
-            });
-            scene.add(obj3d);
+
+        var data = loadStorage();
+        if (data) {
+            store.fromJSON(data);
+        }
+
+        // Process all dirty (newly loaded) nodes → create meshes
+        var count = 0;
+        store.processDirty(function(id, node) {
+            // Only handle decoration nodes in this editor
+            if (node.type !== 'decoration') return;
+            var typeDef = findObjectType(node.objectType);
+            if (!typeDef) return;
+
+            var obj3d = createMeshForNode(node);
+            if (obj3d) {
+                scene.add(obj3d);
+                window.sceneRegistry.register(id, node.type, obj3d);
+            }
+
+            // Populate spatial grid
+            var pos = node.position;
+            spatialGrid.insert(id, pos.x, pos.z, DEFAULT_FOOTPRINT, DEFAULT_FOOTPRINT, node.rotation || 0);
+            count++;
         });
-        placedObjects = stored;
-        if (stored.length > 0) console.log('[CityEditor] Restored', stored.length, 'objects');
+
+        if (count > 0) console.log('[CityEditor] Restored', count, 'objects');
     }
 
     function clearAllObjects() {
         if (!confirm('Delete all placed objects?')) return;
-        var scene = getScene();
-        if (scene) {
-            var toRemove = [];
-            scene.traverse(function(child) { if (child.userData.mapEditorObject) toRemove.push(child); });
-            toRemove.forEach(function(obj) {
-                if (obj.parent) obj.parent.remove(obj);
-                if (obj.geometry) obj.geometry.dispose();
-            });
+
+        // Remove all 3D objects via registry
+        var ids = store.getAllIds();
+        for (var i = 0; i < ids.length; i++) {
+            var obj3d = window.sceneRegistry.get(ids[i]);
+            if (obj3d) disposeObject3D(obj3d);
         }
-        placedObjects = [];
-        saveObjects();
+
+        // Clear all systems
+        window.sceneRegistry.clear();
+        spatialGrid.clear();
+        store.clear();
+        saveToStorage();
     }
 
     // ── Ghost Preview ──
@@ -431,6 +581,26 @@
         var sx = snapToGrid(position.x);
         var sz = snapToGrid(position.z);
         ghostPreview.position.set(sx, 0, sz);
+
+        // Visual feedback: red tint when placement is blocked
+        var check = spatialGrid.canPlace(sx, sz, DEFAULT_FOOTPRINT, DEFAULT_FOOTPRINT, 0);
+        var blocked = !check.valid;
+        if (blocked !== ghostBlocked) {
+            ghostBlocked = blocked;
+            ghostPreview.traverse(function(child) {
+                if (child.isMesh && child.material) {
+                    if (blocked) {
+                        child.material.color.setHex(0xff3333);
+                        child.material.opacity = 0.5;
+                    } else {
+                        // Restore original — re-create ghost to get original colors
+                        // Simpler: just tint green-ish / reset
+                        child.material.color.setHex(0xffffff);
+                        child.material.opacity = 0.4;
+                    }
+                }
+            });
+        }
     }
 
     function removeGhostPreview() {
@@ -438,6 +608,7 @@
             ghostPreview.parent.remove(ghostPreview);
             ghostPreview = null;
         }
+        ghostBlocked = false;
     }
 
     // ── UI: Floating Palette ──
@@ -676,6 +847,10 @@
 
     // ── Init ──
     function init() {
+        // Initialize shared modules
+        store = new window.SceneStore();
+        spatialGrid = new window.SpatialGrid(SNAP_SIZE);
+
         var retries = 0;
         function tryInit() {
             if (!getScene()) {
@@ -687,7 +862,7 @@
             if (window.cityApp) {
                 window.cityApp.toggleEditMode = toggleEditMode;
             }
-            console.log('[CityEditor] Initialized');
+            console.log('[CityEditor] Initialized (SceneStore v2)');
         }
         tryInit();
     }
@@ -701,6 +876,8 @@
     window.CityMapEditor = {
         init: init,
         toggle: toggleEditMode,
-        isActive: function() { return editModeActive; }
+        isActive: function() { return editModeActive; },
+        getStore: function() { return store; },
+        getSpatialGrid: function() { return spatialGrid; }
     };
 })();
