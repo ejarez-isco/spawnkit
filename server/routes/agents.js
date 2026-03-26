@@ -89,8 +89,10 @@ module.exports = async function agentsRoutes(req, res, ctx) {
       const modelId = modelMap[config.model] || config.model || modelMap.sonnet;
 
       // Ensure openclaw binary is on PATH regardless of server launch environment
-      const ocBin = process.env.OC_BIN || require('child_process').execSync('which openclaw 2>/dev/null || echo ""').toString().trim() || '/home/apocyz_runner/.npm-global/bin/openclaw';
-      const spawnEnv = { ...process.env, PATH: (process.env.PATH || '') + ':/home/apocyz_runner/.npm-global/bin' };
+      // Use nvm node (>=22.16.0) which satisfies openclaw's version requirement
+      const NVM_BIN = '/home/apocyz_runner/.nvm/versions/node/v22.16.0/bin';
+      const ocBin = process.env.OC_BIN || NVM_BIN + '/openclaw';
+      const spawnEnv = { ...process.env, PATH: NVM_BIN + ':' + (process.env.PATH || '') + ':/home/apocyz_runner/.npm-global/bin' };
 
       const addResult = spawnSync(ocBin, [
         'agents', 'add', agentId,
@@ -164,8 +166,9 @@ module.exports = async function agentsRoutes(req, res, ctx) {
     }
     try {
       const { spawnSync } = require('child_process');
-      const ocBinDel = process.env.OC_BIN || '/home/apocyz_runner/.npm-global/bin/openclaw';
-      const spawnEnvDel = { ...process.env, PATH: (process.env.PATH || '') + ':/home/apocyz_runner/.npm-global/bin' };
+      const NVM_BIN_DEL = '/home/apocyz_runner/.nvm/versions/node/v22.16.0/bin';
+      const ocBinDel = process.env.OC_BIN || NVM_BIN_DEL + '/openclaw';
+      const spawnEnvDel = { ...process.env, PATH: NVM_BIN_DEL + ':' + (process.env.PATH || '') + ':/home/apocyz_runner/.npm-global/bin' };
       const result = spawnSync(ocBinDel, ['agents', 'delete', agentId, '--force'], { encoding: 'utf8', timeout: 10000, env: spawnEnvDel });
       // Also remove workspace (with path traversal guard)
       const agentDir = path.join(AGENTS_BASE_DIR, agentId);
