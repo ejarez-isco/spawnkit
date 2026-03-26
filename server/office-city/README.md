@@ -10,7 +10,7 @@ A 3D city where AI agents are urban professionals — coders work in tech startu
 
 ## Architecture
 
-Built with Three.js 0.162.0, procedural geometry (no external model files required).
+Built with Three.js 0.162.0, procedural geometry (no external model files required). Uses shared scene management modules ported from Pascal Editor architecture.
 
 ### Core Files
 | File | Purpose | Lines |
@@ -20,11 +20,19 @@ Built with Three.js 0.162.0, procedural geometry (no external model files requir
 | `city-world.js` | Procedural buildings, streets, props | ~1083 |
 | `city-characters.js` | Agent avatars with role-specific accessories | ~290 |
 
+### Shared Architecture (../shared/)
+| File | Purpose | Lines |
+|------|---------|-------|
+| `scene-store.js` | Flat node dictionary with dirty tracking + CRUD | ~256 |
+| `scene-registry.js` | O(1) nodeId→Object3D mapping for instant lookups | ~87 |
+| `spatial-grid.js` | Cell-based collision detection for object placement | ~155 |
+| `event-bus.js` | Typed event emitter for decoupled scene communication | ~74 |
+
 ### Features
 | File | Purpose |
 |------|---------|
 | `city-hotbar.js` | Bottom toolbar with keyboard shortcuts |
-| `city-map-editor.js` | Object placement system — trees, benches, streetlights, decorations |
+| `city-map-editor.js` | Object placement system with collision detection — trees, benches, streetlights, decorations |
 | `city-panels.js` | Full-screen overlay panels (missions, chat, dashboard) |
 | `city-vehicles.js` | 6 procedural vehicle types + traffic system |
 | `city-sky.js` | Real-time day/night cycle synced to clock |
