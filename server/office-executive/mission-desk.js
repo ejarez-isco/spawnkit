@@ -223,6 +223,59 @@ function renderTeamGrid(container) {
 
   /* ── API ─────────────────────────────────────────────────────────── */
 
+
+  /**
+   * Get role-specific demo response for chat.
+   * @param {string} agentId - Agent identifier
+   * @returns {string} Demo response text
+   */
+  function getDemoResponse(agentId) {
+    var responses = {
+      'ceo': [
+        "Got it! I'll handle that right away. Here's what I'm thinking...",
+        "Great question! Let me break this down for you.",
+        "I've analyzed the situation. Here's my recommendation:",
+        "Already on it! I'll have an update for you in a few minutes.",
+        "Interesting idea! Let me run some numbers on that."
+      ],
+      'cto-forge': [
+        "I'll set up the architecture for this. Give me a moment.",
+        "Looking at the codebase now. Here's what I found...",
+        "I can build that. Let me draft the technical spec.",
+        "Running tests now. I'll report back shortly."
+      ],
+      'coo-atlas': [
+        "I've mapped out the workflow. Here are the key steps:",
+        "Let me check the metrics dashboard for you.",
+        "I've coordinated with the team. Here's the status:",
+        "Process optimized! Here's the new timeline."
+      ],
+      'cro-hunter': [
+        "I've found 3 potential leads that match your criteria.",
+        "Market analysis complete. Here's the opportunity:",
+        "Revenue projections look promising. Let me explain.",
+        "I've identified a growth opportunity worth exploring."
+      ],
+      'cmo-echo': [
+        "Draft copy ready for review! Here's what I came up with:",
+        "Content calendar updated. Here's this week's plan:",
+        "I've analyzed the engagement metrics. Key insights:",
+        "Brand voice check complete. Looks consistent!"
+      ],
+      'sentinel': [
+        "Security scan complete. All systems nominal.",
+        "I've reviewed the code changes. Here's my assessment:",
+        "Audit trail updated. No anomalies detected.",
+        "Quality gate passed. Ready for deployment."
+      ]
+    };
+    // Normalize agent ID (handle both 'ceo' and 'main')
+    var id = (agentId || 'ceo').toLowerCase();
+    if (id === 'main') id = 'ceo';
+    var pool = responses[id] || responses['ceo'];
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
   async function sendMessage(text) {
     if (!text || !text.trim()) return;
     text = text.trim();
