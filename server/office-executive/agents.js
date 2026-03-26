@@ -269,8 +269,9 @@
             }
             
             // Refresh Mission Desk team row if it exists
-            if (window.MissionDesk && typeof window.MissionDesk.refreshTeam === 'function') {
-                window.MissionDesk.refreshTeam();
+            if (typeof window.refreshMissionDeskTeam === 'function') {
+                console.log('[Agents] Refreshing Mission Desk team grid after agent creation');
+                window.refreshMissionDeskTeam();
             }
             
             closeAddAgentWizard();

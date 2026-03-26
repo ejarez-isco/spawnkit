@@ -769,61 +769,6 @@ window.__skOnboardingV2 = true;
             </div>
           </div>
         </div>
-            <div class="sk-ob-model-status" id="skObStatusAnthropic"></div>
-            <div class="sk-ob-model-key-input">
-              <div class="sk-ob-model-key-row">
-                <input type="password" class="sk-ob-model-key-field" placeholder="sk-ant-..." data-provider="anthropic" autocomplete="off" />
-                <button class="sk-ob-model-test-btn" data-provider="anthropic">Test</button>
-              </div>
-              <a class="sk-ob-model-key-link" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Get your API key →</a>
-            </div>
-          </div>
-
-          <div class="sk-ob-model-card" data-provider="openai">
-            <div class="sk-ob-model-icon">🟢</div>
-            <div class="sk-ob-model-info">
-              <p class="sk-ob-model-name">OpenAI (GPT)</p>
-              <p class="sk-ob-model-desc">GPT-4o and newer models</p>
-            </div>
-            <div class="sk-ob-model-status" id="skObStatusOpenai"></div>
-            <div class="sk-ob-model-key-input">
-              <div class="sk-ob-model-key-row">
-                <input type="password" class="sk-ob-model-key-field" placeholder="sk-..." data-provider="openai" autocomplete="off" />
-                <button class="sk-ob-model-test-btn" data-provider="openai">Test</button>
-              </div>
-              <a class="sk-ob-model-key-link" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">Get your API key →</a>
-            </div>
-          </div>
-
-          <div class="sk-ob-model-card" data-provider="google">
-            <div class="sk-ob-model-icon">🔵</div>
-            <div class="sk-ob-model-info">
-              <p class="sk-ob-model-name">Google AI (Gemini)</p>
-              <p class="sk-ob-model-desc">Gemini Pro and Flash models</p>
-            </div>
-            <div class="sk-ob-model-status" id="skObStatusGoogle"></div>
-            <div class="sk-ob-model-key-input">
-              <div class="sk-ob-model-key-row">
-                <input type="password" class="sk-ob-model-key-field" placeholder="AIza..." data-provider="google" autocomplete="off" />
-                <button class="sk-ob-model-test-btn" data-provider="google">Test</button>
-              </div>
-              <a class="sk-ob-model-key-link" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Get your API key →</a>
-            </div>
-          </div>
-
-          <div class="sk-ob-model-card" data-provider="ollama">
-            <div class="sk-ob-model-icon">🦙</div>
-            <div class="sk-ob-model-info">
-              <p class="sk-ob-model-name">Ollama (Local)</p>
-              <p class="sk-ob-model-desc">Free, private — runs on your machine</p>
-            </div>
-            <div class="sk-ob-model-status" id="skObStatusOllama"></div>
-            <div class="sk-ob-model-key-input">
-              <p style="font-size:13px;color:rgba(255,255,255,0.4);margin:4px 0 0;">No API key needed. Make sure Ollama is running locally.</p>
-              <button class="sk-ob-model-test-btn" data-provider="ollama" style="margin-top:8px;">Check Connection</button>
-            </div>
-          </div>
-        </div>
 
         <div class="sk-ob-actions">
           <button class="sk-ob-btn-skip" id="skObSkipModels">Skip for now →</button>
@@ -1103,10 +1048,50 @@ window.__skOnboardingV2 = true;
 
   // ── Beat 2: Setup logic ────────────────────────────────────────────────────
   function initBeat2() {
+    console.log('[Onboarding] Initializing beat 2 - Setup form');
     var nameInput = document.getElementById('skObYourName');
     var ceoInput  = document.getElementById('skObCeoName');
     var continueBtn = document.getElementById('skObContinueSetup');
     bindSkip('skObSkipSetup', 15);
+
+    // Function to check if both fields are filled and enable/disable button
+    function checkFormCompletion() {
+      if (nameInput && ceoInput && continueBtn) {
+        var nameValue = nameInput.value.trim();
+        var ceoValue = ceoInput.value.trim();
+        if (nameValue && ceoValue) {
+          continueBtn.disabled = false;
+          continueBtn.classList.remove('disabled');
+        } else {
+          continueBtn.disabled = true;
+          continueBtn.classList.add('disabled');
+        }
+      }
+    }
+
+    // Add input event listeners to both fields
+    if (nameInput) {
+      nameInput.addEventListener('input', checkFormCompletion);
+    }
+    if (ceoInput) {
+      ceoInput.addEventListener('input', checkFormCompletion);
+    }
+
+    // Add click handler for continue button
+    if (continueBtn) {
+      continueBtn.addEventListener('click', function() {
+        var nameValue = nameInput.value.trim();
+        var ceoValue = ceoInput.value.trim();
+        if (nameValue && ceoValue) {
+          console.log('[Onboarding] Saving config and advancing to beat 15');
+          saveConfig(nameValue, ceoValue);
+          goToBeat(15);
+        }
+      });
+    }
+
+    // Initial check to set button state
+    checkFormCompletion();
 
     // Focus name input
     setTimeout(function() { if (nameInput) nameInput.focus(); }, 450);

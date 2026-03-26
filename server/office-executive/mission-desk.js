@@ -381,6 +381,11 @@ function renderTeamGrid(container) {
 
   var panelRoutes = {
     missions: function() {
+      if (typeof window.openActiveMissions === 'function') {
+        console.log('[MissionDesk] Opening Active Missions panel');
+        window.openActiveMissions();
+        return;
+      }
       if (window.MissionControl) { window.MissionControl.open(); return; }
       var b = $('orchestrationBtn'); if (b) { b.click(); setTimeout(function() { var t = document.querySelector('.orch-tab[data-tab="missions"]'); if (t) t.click(); }, 160); return; }
       if (typeof openMissionsPanel === 'function') { openMissionsPanel(); return; }
