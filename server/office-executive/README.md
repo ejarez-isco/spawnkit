@@ -12,7 +12,7 @@ The primary production theme. 2D vanilla JS dashboard.
 - `agents.js` — Agent creation wizard
 - `auth.js` — Client-side auth gate (Bearer token check) with 3-second safety timeout + demo mode fallback
 - `config.js` — Theme configuration
-- `mission-desk.js` — Mission desk UI (create, view, manage missions) with demo mode agent naming
+- `mission-desk.js` — Mission desk UI (create, view, manage missions) with demo mode agent naming, agent info helpers, and chat agent state management
 - Uses unified SpawnKit SDK (`../lib/spawnkit-sdk.js`) for all data management (replaced legacy `oc-data-store.js` + `src/data-bridge.js`)
 - `orchestration.js` — Orchestration panel
 - `onboarding.js` — First-time user onboarding flow with demo mode detection and returning user handling
