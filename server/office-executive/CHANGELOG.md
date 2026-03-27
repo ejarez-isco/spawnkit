@@ -1,5 +1,18 @@
 # SpawnKit Changelog
 
+
+## v1.86.0 — 2026-03-27 22:55
+### Added
+- 4-step Agent Creation Wizard (Name → Role → Model → Skills assignment)
+- Skills Assignment step with role-based recommendations and max-3 counter
+- Agent Management Dashboard at /agent-management with real-time monitoring
+- Fleet overview, system health bars, service status, activity feed
+- Auto-refresh every 5 seconds from /api/dashboard/snapshot
+- Debug logging with [AgentWizard] and [AgentDashboard] prefixes
+### Changed
+- Upgraded wizard from 3 steps to 4 steps with progress indicator
+- Added emoji grid picker with 12 options
+- Agent creation now sends skills array to API
 ## v1.76.0 — 2026-03-26 05:52
 ### Fixed — QA Bug Fix Sprint (4 Critical Bugs)
 - **BUG #1 (MEDIUM):** Fixed onboarding "Continue →" button staying disabled

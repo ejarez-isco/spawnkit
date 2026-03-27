@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Management — SpawnKit</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0f1117;--card:#1a1d2e;--border:#2a2d3e;--primary:#6366f1;--text:#e5e7eb;--muted:#9ca3af;--success:#22c55e;--warning:#f59e0b;--error:#ef4444;--info:#3b82f6}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.header{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--border);background:var(--card)}
+.header h1{font-size:20px;font-weight:700;display:flex;align-items:center;gap:10px}
+.header a{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 16px;border:1px solid var(--border);border-radius:8px;transition:all .15s}
+.header a:hover{color:var(--text);border-color:var(--primary)}
+.container{max-width:1400px;margin:0 auto;padding:20px 24px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px}
+.card h2{font-size:16px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.agents-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.agent-card{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:14px;transition:border-color .15s}
+.agent-card:hover{border-color:var(--primary)}
+.agent-name{font-weight:600;font-size:14px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agent-meta{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-active{background:rgba(34,197,94,.15);color:var(--success)}
+.badge-idle{background:rgba(156,163,175,.15);color:var(--muted)}
+.badge-done{background:rgba(99,102,241,.15);color:var(--primary)}
+.badge-error,.badge-failed{background:rgba(239,68,68,.15);color:var(--error)}
+.health-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.health-label{font-size:13px;color:var(--muted);min-width:80px}
+.bar-bg{flex:1;height:8px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width .5s}
+.bar-cpu{background:var(--primary)}
+.bar-mem{background:var(--warning)}
+.health-val{font-size:13px;font-weight:600;min-width:40px;text-align:right}
+.services{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.svc{display:flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;background:rgba(255,255,255,.03);border-radius:6px}
+.svc-dot{width:8px;height:8px;border-radius:50%}
+.svc-up{background:var(--success)}
+.svc-down{background:var(--error)}
+.feed{max-height:400px;overflow-y:auto}
+.feed-item{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:13px;display:flex;gap:10px}
+.feed-time{color:var(--muted);font-size:11px;min-width:60px;flex-shrink:0}
+.feed-text{color:var(--text)}
+.stat-row{display:flex;gap:20px;margin-bottom:20px}
+.stat-box{flex:1;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center}
+.stat-val{font-size:28px;font-weight:700;color:var(--primary)}
+.stat-label{font-size:12px;color:var(--muted);margin-top:4px}
+#loading{text-align:center;padding:60px;color:var(--muted);font-size:16px}
+@media(max-width:768px){.grid{grid-template-columns:1fr}.stat-row{flex-direction:column}.agents-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>📊 Agent Management Dashboard</h1>
+  <a href="/office-executive/">← Back to Office</a>
+</div>
+<div class="container">
+  <div id="loading">Loading dashboard data...</div>
+  <div id="dashboard" style="display:none">
+    <div class="stat-row" id="stats"></div>
+    <div class="grid">
+      <div class="card" style="grid-column:1/-1">
+        <h2>🤖 Agent Fleet</h2>
+        <div class="agents-grid" id="agentGrid"></div>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h2>💚 System Health</h2>
+        <div id="healthPanel"></div>
+      </div>
+      <div class="card">
+        <h2>📡 Activity Feed</h2>
+        <div class="feed" id="activityFeed"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+    'use strict';
+    console.log('[AgentDashboard] Module loaded v1.86.0');
+
+    var POLL_INTERVAL = 5000;
+    var channelEmoji = {telegram:'✈️',whatsapp:'💬',discord:'🎮',webchat:'🌐',default:'📡'};
+
+    /** Formats ms timestamp to relative time string */
+    function timeAgo(ts){
+        if(!ts) return 'never';
+        var d=Date.now()-ts, s=Math.floor(d/1000);
+        if(s<60) return s+'s ago';
+        if(s<3600) return Math.floor(s/60)+'m ago';
+        if(s<86400) return Math.floor(s/3600)+'h ago';
+        return Math.floor(s/86400)+'d ago';
+    }
+
+    /** Humanizes agent key into readable name */
+    function humanName(agent){
+        var n=agent.displayName||agent.label||agent.key||'Unknown';
+        n=n.replace(/^agent:main:/,'').replace(/telegram:|whatsapp:|discord:/g,'');
+        if(n.length>30) n=n.substring(0,27)+'...';
+        return n;
+    }
+
+    /** Fetches snapshot data and renders all panels */
+    function fetchAndRender(){
+        console.log('[AgentDashboard] Fetching snapshot');
+        fetch('/api/dashboard/snapshot')
+        .then(function(r){return r.json()})
+        .then(function(data){
+            console.log('[AgentDashboard] Data received, agents:', (data.agents||[]).length);
+            document.getElementById('loading').style.display='none';
+            document.getElementById('dashboard').style.display='block';
+            renderStats(data);
+            renderAgents(data.agents||[]);
+            renderHealth(data.metrics||{});
+            renderFeed(data.agents||[]);
+        })
+        .catch(function(err){
+            console.error('[AgentDashboard] Fetch error:', err);
+            document.getElementById('loading').textContent='Error loading data. Retrying...';
+        });
+    }
+
+    /** Renders top-level stat boxes */
+    function renderStats(data){
+        var agents=data.agents||[], m=data.metrics||{};
+        var active=agents.filter(function(a){return a.status==='running'||a.status==='active'}).length;
+        var total=agents.length;
+        var services=(m.services||[]).filter(function(s){return s.running}).length;
+        var totalSvc=(m.services||[]).length;
+        var html='';
+        html+='<div class="stat-box"><div class="stat-val">'+active+'</div><div class="stat-label">Active Agents</div></div>';
+        html+='<div class="stat-box"><div class="stat-val">'+total+'</div><div class="stat-label">Total Sessions</div></div>';
+        html+='<div class="stat-box"><div class="stat-val">'+services+'/'+totalSvc+'</div><div class="stat-label">Services Up</div></div>';
+        html+='<div class="stat-box"><div class="stat-val">'+(m.cpu||0).toFixed(1)+'%</div><div class="stat-label">CPU Usage</div></div>';
+        document.getElementById('stats').innerHTML=html;
+    }
+
+    /** Renders agent fleet grid */
+    function renderAgents(agents){
+        // Sort: running first, then by lastActive desc
+        agents.sort(function(a,b){
+            if(a.status==='running'&&b.status!=='running') return -1;
+            if(b.status==='running'&&a.status!=='running') return 1;
+            return (b.lastActive||0)-(a.lastActive||0);
+        });
+        // Show max 30 most recent
+        var shown=agents.slice(0,30);
+        var html='';
+        for(var i=0;i<shown.length;i++){
+            var a=shown[i];
+            var ch=a.channel||'default';
+            var emoji=channelEmoji[ch]||channelEmoji.default;
+            var badge='badge-'+(a.status||'idle');
+            html+='<div class="agent-card">';
+            html+='<div class="agent-name">'+emoji+' '+humanName(a)+'</div>';
+            html+='<div class="agent-meta">';
+            html+='<span><span class="badge '+badge+'">'+(a.status||'idle')+'</span></span>';
+            html+='<span>Model: '+(a.model||'unknown').split('/').pop()+'</span>';
+            html+='<span>Last: '+timeAgo(a.lastActive)+'</span>';
+            html+='</div></div>';
+        }
+        if(!html) html='<div style="color:var(--muted);padding:20px;">No agents found</div>';
+        document.getElementById('agentGrid').innerHTML=html;
+    }
+
+    /** Renders system health bars and service status */
+    function renderHealth(m){
+        var cpu=m.cpu||0, mem=m.memory||0;
+        var uptime=m.uptimeSeconds||0;
+        var days=Math.floor(uptime/86400), hrs=Math.floor((uptime%86400)/3600);
+        var html='';
+        html+='<div class="health-row"><span class="health-label">CPU</span><div class="bar-bg"><div class="bar-fill bar-cpu" style="width:'+cpu+'%"></div></div><span class="health-val">'+cpu.toFixed(1)+'%</span></div>';
+        html+='<div class="health-row"><span class="health-label">Memory</span><div class="bar-bg"><div class="bar-fill bar-mem" style="width:'+mem+'%"></div></div><span class="health-val">'+mem.toFixed(0)+'%</span></div>';
+        html+='<div class="health-row"><span class="health-label">Disk</span><div class="bar-bg"><div class="bar-fill" style="width:'+(m.diskUsedPct||0)+'%;background:#ec4899"></div></div><span class="health-val">'+(m.diskUsedPct||0)+'%</span></div>';
+        html+='<div style="font-size:13px;color:var(--muted);margin:12px 0;">Uptime: '+days+'d '+hrs+'h</div>';
+        html+='<div class="services">';
+        var svcs=m.services||[];
+        for(var i=0;i<svcs.length;i++){
+            var s=svcs[i];
+            html+='<div class="svc"><span class="svc-dot '+(s.running?'svc-up':'svc-down')+'"></span>'+s.name+'</div>';
+        }
+        html+='</div>';
+        document.getElementById('healthPanel').innerHTML=html;
+    }
+
+    /** Renders activity feed from recent agent activity */
+    function renderFeed(agents){
+        // Build feed from agents sorted by lastActive
+        var items=[];
+        for(var i=0;i<agents.length;i++){
+            var a=agents[i];
+            if(!a.lastActive) continue;
+            items.push({ts:a.lastActive, name:humanName(a), status:a.status||'idle', model:(a.model||'').split('/').pop()});
+        }
+        items.sort(function(a,b){return b.ts-a.ts});
+        items=items.slice(0,20);
+        var html='';
+        for(var j=0;j<items.length;j++){
+            var it=items[j];
+            var d=new Date(it.ts);
+            var time=d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0');
+            var icon=it.status==='running'?'🟢':it.status==='done'?'✅':it.status==='failed'?'🔴':'⚪';
+            html+='<div class="feed-item"><span class="feed-time">'+time+'</span><span class="feed-text">'+icon+' <strong>'+it.name+'</strong> — '+it.status+(it.model?' ('+it.model+')':'')+'</span></div>';
+        }
+        if(!html) html='<div style="color:var(--muted);padding:20px;">No activity yet</div>';
+        document.getElementById('activityFeed').innerHTML=html;
+    }
+
+    // Initial fetch + poll
+    fetchAndRender();
+    setInterval(fetchAndRender, POLL_INTERVAL);
+    console.log('[AgentDashboard] Polling every '+POLL_INTERVAL+'ms');
+})();
+</script>
+</body>
+</html>
