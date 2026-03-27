@@ -646,7 +646,8 @@ function renderTeamGrid(container) {
     if (userMenu) userMenu.addEventListener('click', function(e) { e.stopPropagation(); showUserMenu(userMenu); });
 
     // Public API
-    window.MissionDesk = { activate: activate, deactivate: deactivate, openPanel: openPanel, sendMessage: sendMessage, refreshTeam: function() { renderTeamGrid($('missionDeskTeam')); } };
+    window.MissionDesk = { activate: activate, deactivate: deactivate, openPanel: openPanel, sendMessage: sendMessage, handleAgentClick: handleAgentClick, refreshTeam: function() { renderTeamGrid($('missionDeskTeam')); } };
+    window.handleAgentClick = handleAgentClick;
     window.refreshMissionDeskTeam = function() { renderTeamGrid($('missionDeskTeam')); };
   }
 

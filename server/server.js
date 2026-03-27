@@ -207,6 +207,7 @@ const server = http.createServer(async (req, res) => {
   if (filePath === '/' || filePath === '') filePath = '/office-executive/index.html';
   if (filePath === '/office-executive') { res.writeHead(301, { 'Location': '/office-executive/' }); res.end(); return; }
   if (filePath.endsWith('/')) filePath += 'index.html';
+  if (filePath === "/agent-management" || filePath === "/agent-management/") filePath = "/office-executive/agent-management-dashboard.html";
 
   const fullPath = path.join(STATIC_DIR, filePath);
   if (!fullPath.startsWith(STATIC_DIR)) { res.writeHead(403); res.end('Forbidden'); return; }

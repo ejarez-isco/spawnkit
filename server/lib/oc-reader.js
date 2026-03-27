@@ -253,7 +253,17 @@ function getSkills() {
   const seen = new Set();
 
   // Built-in skills
-  const builtinDir = '/opt/homebrew/lib/node_modules/openclaw/skills/';
+  // Auto-detect builtin skills dir across platforms
+  const builtinCandidates = [
+    '/opt/homebrew/lib/node_modules/openclaw/skills/',
+    '/usr/local/lib/node_modules/openclaw/skills/',
+    '/usr/lib/node_modules/openclaw/skills/'
+  ];
+  // Also scan nvm dirs dynamically
+  const nvmBase = (process.env.HOME || '') + '/.nvm/versions/node';
+  try { fs.readdirSync(nvmBase).forEach(d => builtinCandidates.push(nvmBase + '/' + d + '/lib/node_modules/openclaw/skills/')); } catch {}
+  const builtinDir = builtinCandidates.find(d => { try { fs.accessSync(d); return true; } catch { return false; } }) || '';
+  console.log('[getSkills] Using builtin dir:', builtinDir || '(none found)');
   try {
     const entries = fs.readdirSync(builtinDir);
     for (const entry of entries) {
