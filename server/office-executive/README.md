@@ -9,7 +9,8 @@ The primary production theme. 2D vanilla JS dashboard.
 **Core files:**
 - `app.js` — Config, utilities, onboarding flow, live agent behaviors
 - `main.js` — Core logic, panel management, navigation
-- `agents.js` — Agent creation wizard
+- `agents.js` — 4-step Agent creation wizard (Name → Role → Model → Skills assignment)
+- `agent-management-dashboard.html` — Agent Management Dashboard with fleet overview and real-time monitoring
 - `auth.js` — Client-side auth gate (Bearer token check) with 3-second safety timeout + demo mode fallback
 - `config.js` — Theme configuration
 - `mission-desk.js` — Mission desk UI (create, view, manage missions) with demo mode agent naming, agent info helpers, chat agent state management, and role-specific demo responses
@@ -63,7 +64,7 @@ The primary production theme. 2D vanilla JS dashboard.
 
 ## Version
 
-Current: v1.76.0 — QA bug fix sprint addressing 4 critical bugs: onboarding button enablement, duplicate provider cards, agent creation team refresh, and empty Active Missions panel
+Current: v1.86.0 — 4-step Agent Creation Wizard with Skills Assignment, Agent Management Dashboard at /agent-management with fleet overview and real-time monitoring, auto-refresh every 5 seconds
 
 ## Dependencies
 

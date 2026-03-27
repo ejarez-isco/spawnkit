@@ -21,7 +21,7 @@ SpawnKit is a full-stack AI agent orchestration platform that visualizes agent w
 ```
 spawnkit/
 ├── server/                          # Backend + all themes (production)
-│   ├── server.js                    # Main HTTP server (Express-like, vanilla Node.js)
+│   ├── server.js                    # Main HTTP server (Express-like, vanilla Node.js) with route "/agent-management" for agent dashboard
 │   ├── mission-orchestrator.js      # Mission lifecycle management
 │   ├── dashboard-api.js             # Dashboard REST endpoints  
 │   ├── agent-templates.js           # Agent configuration templates

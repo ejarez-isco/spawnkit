@@ -51,6 +51,7 @@ The main server file (`server/server.js`) acts as the application bootstrap and 
 4. Create HTTP server with sequential route delegation
 5. Initialize WebSocket servers (logs F002, missions F012, notifications F005)
 6. Serve static files (themes, assets) as fallback
+7. Handle special routes like "/agent-management" redirecting to executive theme dashboard
 ```
 
 ### Context Passing Pattern
