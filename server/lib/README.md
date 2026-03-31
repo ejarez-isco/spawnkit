@@ -9,6 +9,7 @@ These modules are used by `routes/server.js` and other backend components:
 **Data Access & Configuration:**
 - `oc-reader.js` — Reads OpenClaw config, agents, sessions, memory, chat, crons, tasks, skills from filesystem (includes debug timing for cron queries). Enhanced agent support: uses identity.name and identity.emoji from config, supports per-agent models, isDefault flag for main agents. Auto-detects built-in skills directory across platforms including nvm installations.
 - `memory-manager.js` — F009 atomic JSON file operations for shared memory
+- `model-config.js` — Model configuration and identity mapping
 - `analytics.js` — Landing page analytics API (tracks page views, CTA clicks, signups)
 
 **Network & Communication:**
@@ -18,13 +19,23 @@ These modules are used by `routes/server.js` and other backend components:
 - `notification-store.js` — F005 in-memory notification aggregator
 
 **Agent Management:**
+- `agent-bootstrapper.js` — Agent directory bootstrapper (creates dir structure, links shared context, distributes skills)
 - `agent-lifecycle.js` — F010 persistent agent session management
+- `shared-context-manager.js` — Shared context linking across agents (fleet/shared/ directory management)
+- `skill-distributor.js` — Role-based skill symlink distribution (base + role skills from global pool)
+- `skill-proposer.js` — AI-powered skill proposal engine
 - `routines.js` — Theme-agnostic agent routine engine (decides WHAT agents do)
 - `kpi-engine.js` — Maps OpenClaw session data to mood/energy metrics
+- `task-pattern-tracker.js` — Task pattern detection and tracking
 
 **Request Processing:**
 - `intent-classifier.js` — F011 keyword-based request routing
 - `request-router.js` — F011 routing middleware
+
+**Autoevolve System:**
+- `autoevolve-engine.js` — Autoevolve iteration engine (autonomous code improvement)
+- `autoevolve-scheduler.js` — Autoevolve scheduling manager
+- `autoevolve-scorers.js` — Autoevolve fitness scoring functions
 
 ## Frontend-only Libraries
 

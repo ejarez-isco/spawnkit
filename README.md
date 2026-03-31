@@ -34,6 +34,7 @@ spawnkit/
 │   │   ├── agents.js                # /api/oc/agents — CRUD, chat, config
 │   │   ├── agent-communication.js   # /api/oc/agents/message — F013 inter-agent messaging
 │   │   ├── auth.js                  # /api/auth/* — Google OAuth, session validation
+│   │   ├── autoevolve.js            # /api/autoevolve — autoevolve session management
 │   │   ├── channels.js              # /api/oc/channels — verify, save, delete channels
 │   │   ├── chat.js                  # /api/oc/chat, /api/brainstorm — LLM chat + brainstorm
 │   │   ├── deploy.js                # /api/deploy — asset serving, git deploy
@@ -47,6 +48,8 @@ spawnkit/
 │   │   ├── oc-data.js               # /api/oc/* — skills, crons, tasks (catch-all)
 │   │   ├── persistent-agents.js     # /api/agents — F010 persistent agent roles
 │   │   ├── setup.js                 # /api/setup, /api/wizard — onboarding wizard
+│   │   ├── skill-proposals.js       # /api/skill-proposals — AI-generated skill suggestions
+│   │   ├── skills.js                # /api/skills — skill assignment CRUD + sync
 │   │   ├── subagent.js              # /api/spawn-subagent — arena sub-agent spawning
 │   │   ├── village.js               # /api/oc/village — U4 village persistence
 │   │   ├── themes.js                # /api/themes — theme auto-discovery + selector API
@@ -58,13 +61,22 @@ spawnkit/
 │   │   ├── routines.js              # Agent routine engine (theme-agnostic behaviors)
 │   │   ├── kpi-engine.js            # Agent KPI calculator (mood/energy metrics)
 │   │   ├── memory-manager.js        # F009 shared memory atomic operations
+│   │   ├── agent-bootstrapper.js    # Agent directory bootstrapper (Phase 1)
 │   │   ├── agent-lifecycle.js       # F010 persistent agent session management
+│   │   ├── shared-context-manager.js # Shared context linking across agents
+│   │   ├── skill-distributor.js     # Role-based skill symlink distribution
+│   │   ├── skill-proposer.js        # AI-powered skill proposal engine
 │   │   ├── intent-classifier.js     # F011 keyword-based request routing
 │   │   ├── request-router.js        # F011 request routing middleware
+│   │   ├── model-config.js          # Model configuration and identity mapping
 │   │   ├── mission-websocket.js     # F012 real-time mission WebSocket
 │   │   ├── websocket-logs.js        # F002 WebSocket log streaming
 │   │   ├── notification-store.js    # F005 in-memory notification aggregator
 │   │   ├── analytics.js             # Landing page analytics API
+│   │   ├── autoevolve-engine.js     # Autoevolve iteration engine
+│   │   ├── autoevolve-scheduler.js  # Autoevolve scheduling manager
+│   │   ├── autoevolve-scorers.js    # Autoevolve fitness scoring functions
+│   │   ├── task-pattern-tracker.js  # Task pattern detection and tracking
 │   │   ├── activity-bubbles.js      # Frontend: agent activity bubble animations
 │   │   ├── agent-drag.js            # Frontend: drag-and-drop agent positioning
 │   │   ├── kanban-board.js          # Frontend: kanban board component
@@ -75,8 +87,12 @@ spawnkit/
 │   │   ├── spawnkit-sdk.js          # ★ Unified data layer (replaces data-bridge + OcStore)
 │   │   └── demo-data.js            # Centralized demo data with theme extension hooks
 │   │
-│   ├── shared/                      # Shared frontend modules
-│   │   └── setup-wizard-unified.js  # Unified setup wizard (all themes)
+│   ├── shared/                      # Shared frontend modules (theme-agnostic)
+│   │   ├── setup-wizard-unified.js  # Unified setup wizard (all themes)
+│   │   ├── scene-store.js           # Flat node dictionary with dirty tracking + CRUD
+│   │   ├── scene-registry.js        # O(1) nodeId→Object3D mapping for instant lookups
+│   │   ├── spatial-grid.js          # Cell-based collision detection for object placement
+│   │   └── event-bus.js             # Typed event emitter for decoupled scene communication
 │   │
 │   ├── shared-memory/               # Runtime shared memory files (JSON)
 │   │   ├── communications.json
@@ -270,8 +286,9 @@ mission-orchestrator.js   ← server.js, routes/missions.js
 |-------|------|--------|--------|
 | Executive | `server/office-executive/` | ✅ Production | Vanilla JS, CSS |
 | Medieval | `server/office-medieval/` | ✅ Production | Three.js 3D |
-| Medieval v2 | `server/office-medieval-v2/` | 🔄 In progress | Three.js 3D |
 | City | `server/office-city/` | ✅ Production | Three.js 3D |
+| Medieval v2 | `server/office-medieval-v2/` | 🔄 In progress | Three.js 3D |
+| SimCity Nature | `server/office-simcity-nature/` | 📋 Planned | — |
 
 ### Creating a New Theme
 
@@ -281,7 +298,6 @@ mission-orchestrator.js   ← server.js, routes/missions.js
 ```
 
 See [`docs/THEME-DEV-GUIDE.md`](docs/THEME-DEV-GUIDE.md) for the full guide.
-| SimCity Nature | `server/office-simcity-nature/` | 📋 Planned | — |
 
 ## Tech Stack
 

@@ -116,6 +116,7 @@ module.exports = async function exampleRoutes(req, res, ctx) {
 | `agents.js` | `/api/oc/agents/*` | Agent CRUD, chat, configuration |
 | `agent-communication.js` | `/api/oc/agents/message` | F013 inter-agent messaging |
 | `auth.js` | `/api/auth/*` | Google OAuth, session validation |
+| `autoevolve.js` | `/api/autoevolve/*` | Autoevolve session management |
 | `channels.js` | `/api/oc/channels/*` | Channel verification, CRUD |
 | `chat.js` | `/api/oc/chat`, `/api/brainstorm` | LLM chat, brainstorming |
 | `deploy.js` | `/api/deploy/*` | Asset serving, git deployment |
@@ -129,8 +130,11 @@ module.exports = async function exampleRoutes(req, res, ctx) {
 | `oc-data.js` | `/api/oc/*` | Skills, crons, tasks (catch-all) |
 | `persistent-agents.js` | `/api/agents/*` | F010 persistent agent roles |
 | `setup.js` | `/api/setup/*`, `/api/wizard/*` | Onboarding wizard |
+| `skill-proposals.js` | `/api/skill-proposals/*` | AI-generated skill suggestions |
+| `skills.js` | `/api/skills/*` | Skill assignment CRUD + sync |
 | `subagent.js` | `/api/spawn-subagent` | Arena sub-agent spawning |
 | `village.js` | `/api/oc/village/*` | U4 village persistence |
+| `themes.js` | `/api/themes/*` | Theme auto-discovery + selector |
 | `webhooks-lemonsqueezy.js` | `/webhooks/lemonsqueezy` | Payment webhooks |
 
 ## Library Layer
@@ -141,18 +145,36 @@ The `server/lib/` directory contains shared utilities organized into two categor
 
 These libraries run exclusively on the server and handle backend logic:
 
+**Data Access & Configuration:**
 - **`oc-reader.js`** — OpenClaw filesystem/config readers with enhanced agent identity support (name/emoji from config, per-agent models)
 - **`proxy-client.js`** — HTTP proxy helpers, CORS utilities  
 - **`memory-manager.js`** — F009 atomic shared memory operations
+- **`model-config.js`** — Model configuration and identity mapping
+- **`analytics.js`** — Landing page analytics API (tracks page views, CTA clicks, checkouts, signups with conversion metrics)
+
+**Agent Management:**
+- **`agent-bootstrapper.js`** — Agent directory bootstrapper (creates dir structure, links shared context, distributes skills)
 - **`agent-lifecycle.js`** — F010 persistent agent session management
+- **`shared-context-manager.js`** — Shared context linking across agents (fleet/shared/ directory management)
+- **`skill-distributor.js`** — Role-based skill symlink distribution (base + role skills from global pool)
+- **`skill-proposer.js`** — AI-powered skill proposal engine
+- **`routines.js`** — Agent routine engine (theme-agnostic behaviors)
+- **`kpi-engine.js`** — Agent KPI calculator (mood/energy metrics)
+- **`task-pattern-tracker.js`** — Task pattern detection and tracking
+
+**Request Processing:**
 - **`intent-classifier.js`** — F011 keyword-based request routing
 - **`request-router.js`** — F011 request routing middleware
+
+**Real-time & Communication:**
 - **`websocket-logs.js`** — F002 WebSocket log streaming
 - **`mission-websocket.js`** — F012 real-time mission WebSocket
 - **`notification-store.js`** — F005 in-memory notification aggregator
-- **`routines.js`** — Agent routine engine (theme-agnostic behaviors)
-- **`kpi-engine.js`** — Agent KPI calculator (mood/energy metrics)
-- **`analytics.js`** — Landing page analytics API (tracks page views, CTA clicks, checkouts, signups with conversion metrics)
+
+**Autoevolve System:**
+- **`autoevolve-engine.js`** — Autoevolve iteration engine (autonomous code improvement)
+- **`autoevolve-scheduler.js`** — Autoevolve scheduling manager
+- **`autoevolve-scorers.js`** — Autoevolve fitness scoring functions
 
 ### Frontend-Only Libraries
 
@@ -207,6 +229,7 @@ office-{theme-name}/
 |-------|--------|------------|-------------|
 | **Executive** | ✅ Production | Vanilla JS/CSS | Professional 2D office interface |
 | **Medieval** | ✅ Production | Three.js 3D | Immersive 3D medieval world |
+| **City** | ✅ Production | Three.js 3D | Low-poly urban 3D city |
 | **Medieval v2** | 🔄 In Progress | Three.js 3D | Enhanced medieval experience |
 | **SimCity Nature** | 📋 Planned | TBD | Nature-themed city simulation |
 
@@ -214,9 +237,20 @@ office-{theme-name}/
 
 Themes are completely self-contained:
 - **Unified data layer** via SpawnKit SDK (`../lib/spawnkit-sdk.js`)
+- **Shared scene modules** via `server/shared/` (scene-store, scene-registry, spatial-grid, event-bus)
 - **Independent asset management** (CSS, images, 3D models)
 - **Theme-specific UI patterns** and interactions
 - **Centralized demo data** with theme-specific extensions
+
+### Shared Scene Modules (`server/shared/`)
+
+Theme-agnostic frontend modules used across 3D themes:
+
+- **`scene-store.js`** — Flat node dictionary with dirty tracking + CRUD operations
+- **`scene-registry.js`** — O(1) nodeId→Object3D mapping for instant lookups
+- **`spatial-grid.js`** — Cell-based collision detection for object placement
+- **`event-bus.js`** — Typed event emitter for decoupled scene communication
+- **`setup-wizard-unified.js`** — Unified setup wizard (all themes)
 
 ### SpawnKit SDK Pattern
 
@@ -490,18 +524,26 @@ server.js
 ├── lib/websocket-logs.js
 ├── lib/mission-websocket.js
 ├── lib/notification-store.js
-└── routes/* (20 route modules)
+└── routes/* (23 route modules)
     ├── lib/memory-manager.js (routes/memory.js)
+    ├── lib/agent-bootstrapper.js (routes/agents.js)
     ├── lib/agent-lifecycle.js (routes/persistent-agents.js)
+    ├── lib/skill-distributor.js (routes/skills.js)
+    ├── lib/skill-proposer.js (routes/skill-proposals.js)
     ├── lib/intent-classifier.js (routes/f011-test-routes.js)
     ├── lib/request-router.js (routes/f011-test-routes.js)
     ├── lib/analytics.js (routes/metrics-routes.js)
+    ├── lib/autoevolve-engine.js (routes/autoevolve.js)
     └── mission-orchestrator.js (routes/missions.js)
 
 mission-orchestrator.js
 ├── lib/memory-manager.js
 ├── lib/mission-websocket.js
 └── lib/oc-reader.js
+
+lib/agent-bootstrapper.js
+├── lib/shared-context-manager.js
+└── lib/skill-distributor.js
 
 lib/request-router.js
 └── lib/intent-classifier.js
@@ -520,6 +562,14 @@ office-medieval/index.html
 ├── medieval-*.js
 ├── ../lib/spawnkit-sdk.js
 └── ../lib/demo-data.js (with medieval extensions)
+
+office-city/index.html
+├── city-game-engine.js
+├── city-world.js
+├── city-*.js
+├── ../shared/scene-store.js, scene-registry.js, spatial-grid.js, event-bus.js
+├── ../lib/spawnkit-sdk.js
+└── ../lib/demo-data.js
 ```
 
 ### Upward Dependencies (What depends on each module)
@@ -528,6 +578,10 @@ office-medieval/index.html
 lib/proxy-client.js ← server.js, all route modules
 lib/oc-reader.js ← server.js, routes/oc-data.js, mission-orchestrator.js
 lib/memory-manager.js ← routes/memory.js, mission-orchestrator.js
+lib/agent-bootstrapper.js ← routes/agents.js
+lib/shared-context-manager.js ← lib/agent-bootstrapper.js, routes/memory.js
+lib/skill-distributor.js ← lib/agent-bootstrapper.js, routes/skills.js
+lib/skill-proposer.js ← routes/skill-proposals.js
 lib/agent-lifecycle.js ← routes/persistent-agents.js
 lib/intent-classifier.js ← lib/request-router.js
 lib/request-router.js ← routes/f011-test-routes.js
@@ -535,6 +589,7 @@ lib/websocket-logs.js ← server.js
 lib/mission-websocket.js ← server.js, mission-orchestrator.js
 lib/notification-store.js ← routes/notifications.js
 lib/analytics.js ← routes/metrics-routes.js
+lib/autoevolve-engine.js ← routes/autoevolve.js
 mission-orchestrator.js ← server.js, routes/missions.js
 ```
 

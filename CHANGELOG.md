@@ -1,5 +1,18 @@
 # SpawnKit Changelog
 
+## v1.86.1 — 2026-03-28
+### Fixed
+- **`oc-reader.js`**: Scan nvm directories for built-in skills path across platforms
+- **`mission-desk.js`**: Auto-detect skills dir + expose `handleAgentClick` globally
+
+## v1.86.0 — 2026-03-27
+### Added — 4-Step Agent Creation Wizard + Agent Management Dashboard
+- 4-step Agent Creation Wizard (Name → Role → Model → Skills assignment)
+- Skills assignment step with role-based recommendations and max-3 counter
+- Agent Management Dashboard at `/agent-management` with fleet overview and real-time monitoring
+- Auto-refresh every 5 seconds from `/api/dashboard/snapshot`
+- Agent Dashboard link added to main page navigation
+
 ## v1.83.3 — 2026-03-25
 ### Fixed — Settings Panel + Overlay Guards + API 404
 - **`mission-desk.js`**: Settings dropdown now calls `window.openSettingsPanel()` directly (was clicking non-existent `settingsBtn`)
