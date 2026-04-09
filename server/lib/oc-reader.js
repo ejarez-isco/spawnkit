@@ -200,7 +200,17 @@ function getConfig() {
 }
 
 function getCrons() {
-  console.log("[getCrons] START"); const start = Date.now();
+  // Read directly from cron jobs file — faster and more reliable than shelling out
+  const jobsFile = path.join(process.env.HOME, '.openclaw', 'cron', 'jobs.json');
+  try {
+    const data = readJSON(jobsFile);
+    if (data && Array.isArray(data.jobs)) {
+      return { jobs: data.jobs };
+    }
+  } catch(e) {
+    console.warn('[getCrons] Error reading jobs file:', e.message);
+  }
+  // Fallback: try CLI
   try {
     const ocPath = ['/usr/local/bin/openclaw', '/opt/homebrew/bin/openclaw', process.env.HOME + '/.local/bin/openclaw']
       .find(p => fs.existsSync(p));
@@ -209,7 +219,6 @@ function getCrons() {
       const parsed = JSON.parse(out);
       return { jobs: Array.isArray(parsed) ? parsed : (parsed.jobs || []) };
     }
-  console.log("[getCrons] END (fallback) took " + (Date.now() - start) + "ms");
   } catch(e) {}
   return { jobs: [] };
 }
