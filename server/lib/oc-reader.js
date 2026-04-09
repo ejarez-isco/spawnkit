@@ -7,7 +7,14 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 
-const WORKSPACE = process.env.WORKSPACE || (process.env.HOME + '/.openclaw/workspace');
+// Resolve workspace: env > openclaw.json agents.defaults.workspace > fallback
+const WORKSPACE = (() => {
+  if (process.env.WORKSPACE) return process.env.WORKSPACE;
+  try {
+    const cfg = JSON.parse(fs.readFileSync(path.join(process.env.HOME, '.openclaw', 'openclaw.json'), 'utf8'));
+    return cfg?.agents?.defaults?.workspace || (process.env.HOME + '/.openclaw/workspace');
+  } catch { return process.env.HOME + '/.openclaw/workspace'; }
+})();
 const SESSIONS_FILE = process.env.HOME + '/.openclaw/agents/main/sessions/sessions.json';
 
 function readJSON(fp) {
