@@ -161,6 +161,7 @@ const server = http.createServer(async (req, res) => {
         req.url.startsWith('/api/oc/agents/register') ||
         req.url.startsWith('/api/oc/agents/active') ||
         req.url.startsWith('/api/oc/agents/broadcast') ||
+        req.url.startsWith("/api/oc/agents/dialogue") ||
         req.url.match(/^\/api\/oc\/agents\/[^\/]+\/messages/)) { if (await handleAgentCommunication(req, res, ctx) !== false) return; } // F013
     if (req.url.startsWith('/api/oc/agents') ||
         req.url.startsWith('/api/oc/mcp'))     { if (await agentRoutes(req, res, ctx) !== false) return; }

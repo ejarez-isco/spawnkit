@@ -119,6 +119,25 @@ async function handleAgentCommunication(req, res, ctx) {
             return true;
         }
 
+
+        // POST /api/oc/agents/dialogue - Start spontaneous agent-to-agent conversation
+        if (req.method === 'POST' && url.pathname === '/api/oc/agents/dialogue') {
+            const body = await readBody(req);
+            const { agentA, agentB, topic, context } = typeof body === 'string' ? JSON.parse(body) : body;
+            
+            if (!agentA || !agentB || !topic) {
+                res.writeHead(400, corsHeaders);
+                res.end(JSON.stringify({ error: 'Missing required fields: agentA, agentB, topic' }));
+                return true;
+            }
+            
+            const result = await initiateSpontaneousDialogue(agentA, agentB, topic, context);
+            
+            res.writeHead(200, corsHeaders);
+            res.end(JSON.stringify(result));
+            return true;
+        }
+
         return false; // No route matched
 
     } catch (error) {
@@ -355,11 +374,72 @@ function cleanupMessages() {
 // Run cleanup every 30 minutes
 setInterval(cleanupMessages, 30 * 60 * 1000);
 
+
+
+/**
+ * Initiate spontaneous dialogue between two agents
+ */
+async function initiateSpontaneousDialogue(agentA, agentB, topic, context = '') {
+    const dialogueId = `dialogue_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    const timestamp = new Date().toISOString();
+    
+    // Create initial conversation prompt
+    const initialMessage = {
+        id: `msg_${Date.now()}_init`,
+        dialogueId,
+        type: 'dialogue-init',
+        from: 'system',
+        to: agentA,
+        content: `You are engaging in a spontaneous conversation with ${agentB} about: ${topic}${context ? '. Context: ' + context : ''}. Start the conversation naturally.`,
+        timestamp,
+        metadata: {
+            dialogueParticipants: [agentA, agentB],
+            topic,
+            context
+        }
+    };
+    
+    // Store initial message for both agents
+    if (!agentMessages.has(agentA)) agentMessages.set(agentA, []);
+    if (!agentMessages.has(agentB)) agentMessages.set(agentB, []);
+    
+    agentMessages.get(agentA).push(initialMessage);
+    
+    // Create response prompt for agent B
+    const responsePrompt = {
+        id: `msg_${Date.now()}_prompt`,
+        dialogueId,
+        type: 'dialogue-prompt',
+        from: 'system', 
+        to: agentB,
+        content: `${agentA} wants to discuss: ${topic}${context ? '. Context: ' + context : ''}. Wait for their message and respond naturally.`,
+        timestamp: new Date().toISOString(),
+        metadata: {
+            dialogueParticipants: [agentA, agentB],
+            topic,
+            context
+        }
+    };
+    
+    agentMessages.get(agentB).push(responsePrompt);
+    
+    return {
+        success: true,
+        dialogueId,
+        participants: [agentA, agentB],
+        topic,
+        context,
+        status: 'initiated',
+        timestamp
+    };
+}
+
 module.exports = { 
     handleAgentCommunication,
     sendAgentMessage,
     broadcastMessage,
     registerAgent,
     getActiveAgents,
-    getAgentMessages
+    getAgentMessages,
+    initiateSpontaneousDialogue
 };

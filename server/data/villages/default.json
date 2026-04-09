@@ -1788,8 +1788,256 @@
       "source": "telegram",
       "created": "2026-03-23T05:03:22.105Z",
       "updated": "2026-03-23T05:03:22.105Z"
+    },
+    {
+      "id": "mission_w3bbnz7r8la",
+      "name": "E2E Test Mission",
+      "icon": "⚗️",
+      "status": "active",
+      "color": "#14b8a6",
+      "agents": [
+        "test"
+      ],
+      "description": "Testing API",
+      "goal": "Testing API",
+      "tasks": [
+        {
+          "id": "t1",
+          "text": "test",
+          "status": "pending"
+        }
+      ],
+      "position": {
+        "x": 16,
+        "z": 20
+      },
+      "source": "telegram",
+      "created": "2026-03-25T05:02:19.310Z",
+      "updated": "2026-03-25T05:02:19.310Z"
+    },
+    {
+      "id": "mission_qqz449j0vmj",
+      "name": "SpawnKit Translator — PTT Freeze Fix",
+      "icon": "🎙️",
+      "status": "active",
+      "color": "#ec4899",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "Tauri desktop app freezes on Push-to-Talk with Parakeet v3. Root cause: O(n²) DFT in onnx_engine, blocking main thread, unbounded audio buffer. Plus 4K lines dead Phase 2C code to remove.",
+      "goal": "Fix PTT freeze in Tauri desktop app, replace naive DFT with FFT, async inference, cleanup dead code, rename to SpawnKit Translator",
+      "tasks": [
+        {
+          "id": "T1",
+          "text": "Replace naive DFT with real FFT (rustfft crate) in onnx_engine.rs",
+          "status": "completed",
+          "assignedAgent": "Claude Code",
+          "subagentSessionId": "exec:glow-sable"
+        },
+        {
+          "id": "T2",
+          "text": "Move ONNX inference off main thread (async + tokio channels)",
+          "status": "completed",
+          "assignedAgent": "Claude Code",
+          "subagentSessionId": "exec:glow-sable"
+        },
+        {
+          "id": "T3",
+          "text": "Add audio buffer size limit — enforce max_audio_duration_secs config",
+          "status": "completed",
+          "assignedAgent": "Claude Code",
+          "subagentSessionId": "exec:glow-sable"
+        },
+        {
+          "id": "T4",
+          "text": "Remove ~4,000 lines dead Phase 2C Rust code (commands.rs, config.rs, performance.rs, audio.rs, etc.)",
+          "status": "completed",
+          "assignedAgent": "Claude Code"
+        },
+        {
+          "id": "T5",
+          "text": "Rename app to SpawnKit Translator (Cargo.toml, tauri.conf.json, UI titles, README)",
+          "status": "completed",
+          "assignedAgent": "Claude Code"
+        },
+        {
+          "id": "T6",
+          "text": "Build + test on macOS via GitHub Actions — verify PTT works",
+          "status": "pending",
+          "assignedAgent": "Sycopa"
+        }
+      ],
+      "position": {
+        "x": -16,
+        "z": 20
+      },
+      "source": "telegram",
+      "created": "2026-03-25T13:23:34.048Z",
+      "updated": "2026-03-25T16:22:49.592Z"
+    },
+    {
+      "id": "mission_n5a8jo4702p",
+      "name": "Plugins.spawnkit.ai — Chrome Extension MVP",
+      "icon": "🔌",
+      "status": "active",
+      "color": "#84cc16",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "Chrome extension + AI for persistent website modifications. User talks to AI in popup, AI modifies CSS/DOM of active tab, changes persist via chrome.storage. Export/import/erase configs. Backend at plugins.spawnkit.ai for sync.",
+      "goal": "Build Chrome extension that lets users talk to AI to modify any website CSS/HTML, with persistent configs (save/load/erase/export)",
+      "tasks": [
+        {
+          "id": "T1",
+          "text": "Research Chrome Extension Manifest V3 + content script architecture + permissions model",
+          "status": "completed",
+          "assignedAgent": "Claude Code",
+          "subagentSessionId": "exec:tide-claw"
+        },
+        {
+          "id": "T2",
+          "text": "Build extension scaffold: popup chat UI + content script injection + chrome.storage API",
+          "status": "completed",
+          "assignedAgent": "Claude Code",
+          "subagentSessionId": "exec:tide-claw"
+        },
+        {
+          "id": "T3",
+          "text": "AI integration: chat interface → CSS/DOM modification engine (parse AI response → apply changes)",
+          "status": "completed",
+          "assignedAgent": "Claude Code"
+        },
+        {
+          "id": "T4",
+          "text": "Persistence layer: save/load/erase/export site configs per domain (chrome.storage.sync)",
+          "status": "completed",
+          "assignedAgent": "Claude Code"
+        },
+        {
+          "id": "T5",
+          "text": "Backend API at plugins.spawnkit.ai — config sync, user accounts, shared configs",
+          "status": "pending",
+          "assignedAgent": "Sub-agent"
+        },
+        {
+          "id": "T6",
+          "text": "Landing page + Chrome Web Store listing prep",
+          "status": "pending",
+          "assignedAgent": "Sub-agent"
+        }
+      ],
+      "position": {
+        "x": 12,
+        "z": 26
+      },
+      "source": "telegram",
+      "created": "2026-03-25T13:23:34.202Z",
+      "updated": "2026-03-25T16:22:49.660Z"
+    },
+    {
+      "id": "mission_jw0pk3ltrqr",
+      "name": "Pascal Editor × SpawnKit",
+      "icon": "🏗️",
+      "status": "active",
+      "color": "#06b6d4",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "Investigate pascalorg/editor and extract its best architectural patterns into SpawnKit vanilla Three.js stack. No React dependency — ideas only.",
+      "goal": "Port Pascal Editor architecture patterns (dirty-node ECS, flat node dict, scene registry, spatial grid) into SpawnKit 3D themes",
+      "tasks": [
+        {
+          "id": "T1",
+          "text": "Clone Pascal repo, study core/systems + viewer/renderers in detail",
+          "status": "completed",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T2",
+          "text": "Design SpawnKit node schema (flat dict, typed nodes, dirty tracking)",
+          "status": "completed",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T3",
+          "text": "Implement SceneRegistry for city theme (nodeId → Object3D map)",
+          "status": "completed",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T4",
+          "text": "Refactor city-map-editor.js to use dirty-node update pattern",
+          "status": "completed",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T5",
+          "text": "Add spatial grid collision system for object placement",
+          "status": "completed",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T6",
+          "text": "Upgrade mission-buildings to use new node system",
+          "status": "in-progress",
+          "assignedAgent": "Sycopa"
+        },
+        {
+          "id": "T7",
+          "text": "Test + verify all themes still work, performance benchmarks",
+          "status": "pending",
+          "assignedAgent": "Sycopa"
+        }
+      ],
+      "position": {
+        "x": -12,
+        "z": 26
+      },
+      "source": "telegram",
+      "created": "2026-03-26T07:08:16.388Z",
+      "updated": "2026-03-26T07:35:33.895Z"
+    },
+    {
+      "id": "mission_s0g6k9qingr",
+      "name": "QA Test Mission",
+      "icon": "🏗️",
+      "status": "archived",
+      "color": "#ef4444",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "Testing mission launch",
+      "goal": "Testing mission launch",
+      "tasks": [],
+      "position": {
+        "x": -16,
+        "z": 26
+      },
+      "source": "telegram",
+      "created": "2026-03-26T16:26:27.470Z",
+      "updated": "2026-03-26T16:26:27.470Z"
+    },
+    {
+      "id": "mission_d4sngwmjb96",
+      "name": "E2E Test Mission",
+      "icon": "🌐",
+      "status": "active",
+      "color": "#6366f1",
+      "agents": [
+        "Sycopa"
+      ],
+      "description": "SpawnKit E2E test",
+      "goal": "SpawnKit E2E test",
+      "tasks": [],
+      "position": {
+        "x": -16,
+        "z": 26
+      },
+      "source": "telegram",
+      "created": "2026-03-28T05:03:00.282Z",
+      "updated": "2026-03-28T05:03:00.282Z"
     }
   ],
-  "updatedAt": "2026-03-23T12:45:03.494Z",
+  "updatedAt": "2026-03-31T04:01:33.857Z",
   "userId": "default"
 }
