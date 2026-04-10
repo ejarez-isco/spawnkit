@@ -24,6 +24,7 @@ SpawnKit provides a comprehensive REST API for managing agents, missions, channe
 | POST | `/api/oc/agents/register` | No | Register agent |
 | GET | `/api/oc/agents/active` | No | List active agents |
 | POST | `/api/oc/agents/broadcast` | No | Broadcast to all agents |
+| POST | `/api/oc/agents/dialogue` | No | Initiate spontaneous agent dialogue |
 | POST | `/api/oc/channels/verify` | Bearer | Verify channel connection |
 | GET | `/api/oc/channels/status` | Bearer | Get all channel statuses |
 | POST | `/api/oc/channels/save` | Bearer | Save channel config |

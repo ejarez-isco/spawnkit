@@ -7,7 +7,7 @@ This directory contains shared libraries used by both backend route modules and 
 These modules are used by `routes/server.js` and other backend components:
 
 **Data Access & Configuration:**
-- `oc-reader.js` — Reads OpenClaw config, agents, sessions, memory, chat, crons, tasks, skills from filesystem (includes debug timing for cron queries). Enhanced agent support: uses identity.name and identity.emoji from config, supports per-agent models, isDefault flag for main agents. Auto-detects built-in skills directory across platforms including nvm installations.
+- `oc-reader.js` — Reads OpenClaw config, agents, sessions, memory, chat, crons, tasks, skills from filesystem. Enhanced workspace detection: reads from env > openclaw.json agents.defaults.workspace > fallback. Optimized cron reading via direct file access. Enhanced agent support: uses identity.name and identity.emoji from config, supports per-agent models, isDefault flag for main agents. Auto-detects built-in skills directory across platforms including nvm installations.
 - `memory-manager.js` — F009 atomic JSON file operations for shared memory
 - `model-config.js` — Model configuration and identity mapping
 - `analytics.js` — Landing page analytics API (tracks page views, CTA clicks, signups)
