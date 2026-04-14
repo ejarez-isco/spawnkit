@@ -60,7 +60,7 @@ module.exports = async function setupRoutes(req, res, ctx) {
         const ocToken = gatewayToken;
         const ocGateway = process.env.OC_GATEWAY || 'http://localhost:18789';
         if (ocToken) {
-          const response = await fetch(`${ocGateway}/api/status`, {
+          const response = await fetch(`${ocGateway}/health`, {
             headers: { 'Authorization': `Bearer ${ocToken}` }
           });
           if (response.ok) {
@@ -281,7 +281,7 @@ module.exports = async function setupRoutes(req, res, ctx) {
         const ocGateway = process.env.OC_GATEWAY || 'http://localhost:18789';
 
         if (ocToken) {
-          const response = await fetch(`${ocGateway}/api/status`, {
+          const response = await fetch(`${ocGateway}/health`, {
             headers: { 'Authorization': `Bearer ${ocToken}` }
           });
           if (response.ok) {
