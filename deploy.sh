@@ -57,6 +57,9 @@ rsync -a --delete \
   --exclude='auto-sync.sh' \
   --exclude='caddy-patch.sh' \
   --exclude='_old_root/' \
+  --exclude='node_modules/' \
+  --exclude='package.json' \
+  --exclude='package-lock.json' \
   "$REPO/server/" "$DEPLOYED/"
 
 echo "📝 Recording deploy..."

@@ -70,9 +70,9 @@
   function buildPaths() {
     var cards = [
       { path:'demo',    icon:'🖥️',  title:'Try the Demo',        desc:'Explore the live instance right now. No account needed.', tag:'No setup',    tagCls:'dw-tag-green' },
-      { path:'desktop', icon:'💻',  title:'Download Desktop App', desc:'Native app for macOS, Windows, and Linux.',                tag:'Coming soon', tagCls:'dw-tag-orange' },
-      { path:'connect', icon:'🌐',  title:'Connect Your Instance',desc:'Already running OpenClaw? Link it to this dashboard.',     tag:'Recommended', tagCls:'dw-tag-blue' },
-      { path:'deploy',  icon:'🚀',  title:'One-Click Deploy',     desc:'Spin up your own SpawnKit server on Hetzner in 90 seconds.',tag:'Powered by Hetzner',tagCls:'dw-tag-purple' }
+      { path:'local',   icon:'💻',  title:'Install Locally',      desc:'Install OpenClaw on your own machine in one command.',    tag:'Free & private', tagCls:'dw-tag-green' },
+      { path:'connect', icon:'🌐',  title:'Connect Remote Instance',desc:'Already running OpenClaw on a server? Link it here.',   tag:'Recommended', tagCls:'dw-tag-blue' },
+      { path:'deploy',  icon:'🚀',  title:'Deploy & Launch',      desc:'Spin up your own SpawnKit server on Hetzner in 90 seconds.',tag:'From €4.51/mo',tagCls:'dw-tag-purple' }
     ];
     var grid = el('div', {class:'dw-paths', id:'dwPaths'});
     cards.forEach(function(c) {
@@ -94,7 +94,7 @@
     back.addEventListener('click', function() { paths.style.display = 'grid'; detail.style.display = 'none'; });
     detail.appendChild(back);
     if (path === 'demo') renderDemo(detail);
-    else if (path === 'desktop') renderDesktop(detail);
+    else if (path === 'local') renderLocalInstall(detail);
     else if (path === 'connect') renderConnect(detail);
     else if (path === 'deploy') renderDeploy(detail);
   }
@@ -125,27 +125,75 @@
     d.appendChild(btn);
   }
 
-  function renderDesktop(d) {
-    d.appendChild(el('h3', {class:'dw-detail-title'}, '💻 Download Desktop App'));
-    d.appendChild(el('p', {class:'dw-detail-sub'}, 'A native SpawnKit experience for your machine.'));
-    var grid = el('div', {class:'dw-dl-grid'});
-    [['🍎','macOS','.dmg'],['🪟','Windows','.exe'],['🐧','Linux','.AppImage']].forEach(function(p) {
-      var c = el('div', {class:'dw-dl-card'});
-      c.innerHTML = '<div class="dw-dl-icon">'+p[0]+'</div><div class="dw-dl-label">'+p[1]+'</div><div style="font-size:11px;color:rgba(255,255,255,0.35);margin-bottom:8px">'+p[2]+'</div><div class="dw-dl-cs">Coming Soon</div>';
-      grid.appendChild(c);
+  function renderLocalInstall(d) {
+    d.appendChild(el('h3', {class:'dw-detail-title'}, '💻 Install Locally'));
+    d.appendChild(el('p', {class:'dw-detail-sub'}, 'Run OpenClaw on your own machine. Works on macOS, Linux, and Windows (WSL).'));
+
+    // Step 1: Install command
+    var sec1 = el('div', {class:'dw-section'});
+    sec1.appendChild(el('div', {class:'dw-label'}, 'Step 1 — Open your terminal and run'));
+    var cmdWrap = el('div', {style:'position:relative;margin-bottom:12px'});
+    var cmdText = 'npm install -g openclaw && openclaw setup';
+    var cmdBox = el('div', {style:'background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:14px 16px;font-family:"SF Mono","Fira Code",monospace;font-size:14px;color:#5ac8fa;user-select:all;cursor:text;word-break:break-all'}, cmdText);
+    var copyBtn = el('button', {class:'dw-btn dw-btn-secondary', style:'position:absolute;top:8px;right:8px;padding:6px 10px;font-size:11px'}, '📋 Copy');
+    copyBtn.addEventListener('click', function() {
+      navigator.clipboard.writeText(cmdText).then(function() { copyBtn.textContent = '✅ Copied!'; setTimeout(function(){ copyBtn.textContent = '📋 Copy'; }, 2000); });
     });
-    d.appendChild(grid);
-    var wrap = el('div', {class:'dw-waitlist-wrap'});
-    wrap.appendChild(el('div', {class:'dw-label'}, 'Get notified when it launches'));
-    var row = el('div', {class:'dw-row'});
-    var inp = el('input', {class:'dw-input', type:'email', placeholder:'your@email.com', style:'margin-bottom:0;flex:1'});
-    var btn = el('button', {class:'dw-btn dw-btn-primary'}, 'Notify me');
-    btn.addEventListener('click', function() {
-      if (inp.value) { localStorage.setItem('spawnkit-desktop-waitlist', inp.value); btn.textContent = '✓ Saved!'; btn.disabled = true; }
+    cmdWrap.appendChild(cmdBox);
+    cmdWrap.appendChild(copyBtn);
+    sec1.appendChild(cmdWrap);
+    sec1.appendChild(el('div', {style:'font-size:12px;color:rgba(255,255,255,0.35);margin-bottom:4px'}, 'ℹ️ Requires <a class="dw-link" href="https://nodejs.org" target="_blank">Node.js 18+</a>. The installer will guide you through API keys and channel setup.'));
+    d.appendChild(sec1);
+
+    // Step 2: Connect
+    var sec2 = el('div', {class:'dw-section'});
+    sec2.appendChild(el('div', {class:'dw-label'}, 'Step 2 — Connect to this dashboard'));
+    sec2.appendChild(el('p', {style:'font-size:13px;color:rgba(255,255,255,0.5);margin:0 0 12px'}, 'After installation, OpenClaw gives you a URL and token. Enter them below to connect:'));
+    var urlInp = el('input', {class:'dw-input', type:'url', placeholder:'http://localhost:8765', id:'dwLocalUrl'});
+    urlInp.value = 'http://localhost:8765';
+    var tokInp = el('input', {class:'dw-input', type:'password', placeholder:'your-gateway-token', id:'dwLocalTok'});
+    var status = el('div');
+    var testBtn = el('button', {class:'dw-btn dw-btn-primary', style:'width:100%;margin-top:4px'}, 'Test & Connect');
+    testBtn.addEventListener('click', function() {
+      var url = urlInp.value.trim().replace(/\/$/, '');
+      var tok = tokInp.value.trim();
+      if (!url) { status.innerHTML = '<div class="dw-msg dw-msg-error">❌ Enter your OpenClaw URL.</div>'; return; }
+      testBtn.textContent = 'Testing…'; testBtn.disabled = true; status.innerHTML = '';
+      fetch(url + '/api/oc/sessions', { headers: tok ? { Authorization: 'Bearer ' + tok } : {}, signal: AbortSignal.timeout(7000) })
+        .then(function(r) {
+          if (r.status === 401 || r.status === 403) throw new Error('Authentication failed. Check your token.');
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json().then(function(data) {
+            if (!Array.isArray(data)) throw new Error('Not a valid OpenClaw instance.');
+            localStorage.setItem('spawnkit-instance-url', url);
+            localStorage.setItem('spawnkit-api-token', tok);
+            localStorage.setItem('spawnkit-token', tok);
+            localStorage.setItem('spawnkit-onboarded', 'true');
+            status.innerHTML = '<div class="dw-msg dw-msg-success">✅ Connected! ' + data.length + ' sessions found. Reloading…</div>';
+            setTimeout(function() { location.reload(); }, 1200);
+          });
+        })
+        .catch(function(e) {
+          status.innerHTML = '<div class="dw-msg dw-msg-error">❌ ' + e.message + '</div>';
+          testBtn.textContent = 'Test & Connect'; testBtn.disabled = false;
+        });
     });
-    row.appendChild(inp); row.appendChild(btn);
-    wrap.appendChild(row);
-    d.appendChild(wrap);
+    sec2.appendChild(el('div', {class:'dw-label', style:'margin-bottom:6px'}, 'OpenClaw URL'));
+    sec2.appendChild(urlInp);
+    sec2.appendChild(el('div', {class:'dw-label', style:'margin-bottom:6px'}, 'Gateway Token'));
+    sec2.appendChild(tokInp);
+    sec2.appendChild(testBtn);
+    sec2.appendChild(status);
+    d.appendChild(sec2);
+
+    // Requirements
+    var reqBox = el('div', {style:'margin-top:20px;padding:16px;background:rgba(255,255,255,0.03);border-radius:12px;border:1px solid rgba(255,255,255,0.06)'});
+    reqBox.innerHTML = '<div style="font-size:12px;font-weight:600;color:rgba(255,255,255,0.4);margin-bottom:8px">REQUIREMENTS</div>' +
+      '<div style="font-size:13px;color:rgba(255,255,255,0.6);line-height:1.6">' +
+      '✅ Node.js 18+ &nbsp;&nbsp; ✅ macOS / Linux / Windows (WSL)<br>' +
+      '✅ 4 GB RAM &nbsp;&nbsp; ✅ An AI API key (Anthropic, OpenAI, or Google)' +
+      '</div>';
+    d.appendChild(reqBox);
   }
 
   function renderConnect(d) {
