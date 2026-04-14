@@ -11,8 +11,11 @@ module.exports = async function setupRoutes(req, res, ctx) {
   /** @private Auth guard for mutating endpoints */
   function requireAuth(req) {
     const authHeader = (req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
-    return authHeader === (process.env.SPAWNKIT_API_TOKEN || '') || authHeader === OC_TOKEN;
+    return authHeader === (process.env.SPAWNKIT_API_TOKEN || process.env.SK_API_TOKEN || '') || authHeader === OC_TOKEN;
   }
+
+  // Resolve gateway token: from ctx (server.js reads config), then env vars
+  const gatewayToken = OC_TOKEN || process.env.OC_GATEWAY_TOKEN || process.env.OC_TOKEN || '';
 
   // ── Setup Wizard API ──────────────────────────────────────
 
@@ -54,7 +57,7 @@ module.exports = async function setupRoutes(req, res, ctx) {
 
       // Step 1: Gateway
       try {
-        const ocToken = process.env.OC_TOKEN;
+        const ocToken = gatewayToken;
         const ocGateway = process.env.OC_GATEWAY || 'http://localhost:18789';
         if (ocToken) {
           const response = await fetch(`${ocGateway}/api/status`, {
@@ -274,7 +277,7 @@ module.exports = async function setupRoutes(req, res, ctx) {
 
       // Check gateway status
       try {
-        const ocToken = process.env.OC_TOKEN;
+        const ocToken = gatewayToken;
         const ocGateway = process.env.OC_GATEWAY || 'http://localhost:18789';
 
         if (ocToken) {
@@ -383,7 +386,7 @@ module.exports = async function setupRoutes(req, res, ctx) {
   if (req.url === '/api/setup/test' && req.method === 'POST') {
     cors(res);
     try {
-      const ocToken = process.env.OC_TOKEN;
+      const ocToken = gatewayToken;
       const ocGateway = process.env.OC_GATEWAY || 'http://localhost:18789';
 
       if (!ocToken) {

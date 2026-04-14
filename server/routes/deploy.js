@@ -63,10 +63,16 @@ module.exports = async function deployRoutes(req, res, ctx) {
       req.on('end', () => {
         try {
           const data = JSON.parse(body);
-          // If useServerBypass flag is set, inject the server-side bypass code
+          // If useServerBypass flag is set, inject the server-side bypass code for auth
           if (data.useServerBypass && DEPLOY_BYPASS_CODE) {
             data.accessCode = DEPLOY_BYPASS_CODE;
             delete data.useServerBypass;
+          }
+          // If client provides their own Hetzner token (BYOT), pass it through
+          // The provisioning API will use it instead of the server's token
+          if (data.hetznerToken) {
+            data.clientHetznerToken = data.hetznerToken;
+            delete data.hetznerToken;
           }
 
           const proxyReq = require('http').request(provisionUrl, {

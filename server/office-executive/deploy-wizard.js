@@ -149,6 +149,16 @@
     var sec2 = el('div', {class:'dw-section'});
     sec2.appendChild(el('div', {class:'dw-label'}, 'Step 2 — Connect to this dashboard'));
     sec2.appendChild(el('p', {style:'font-size:13px;color:rgba(255,255,255,0.5);margin:0 0 12px'}, 'After installation, OpenClaw gives you a URL and token. Enter them below to connect:'));
+
+    // Mixed-content warning for HTTPS pages connecting to localhost
+    var isHTTPS = location.protocol === 'https:';
+    if (isHTTPS) {
+      var mcWarn = el('div', {class:'dw-msg dw-msg-info', style:'margin-bottom:12px;font-size:13px'});
+      mcWarn.innerHTML = '⚠️ <strong>Browser security note:</strong> This page is served over HTTPS but your local instance runs on HTTP. ' +
+        'To connect, open the SpawnKit dashboard directly at <strong>http://localhost:8765</strong> in a new tab, or access this dashboard via HTTP.';
+      sec2.appendChild(mcWarn);
+    }
+
     var urlInp = el('input', {class:'dw-input', type:'url', placeholder:'http://localhost:8765', id:'dwLocalUrl'});
     urlInp.value = 'http://localhost:8765';
     var tokInp = el('input', {class:'dw-input', type:'password', placeholder:'your-gateway-token', id:'dwLocalTok'});
@@ -158,23 +168,33 @@
       var url = urlInp.value.trim().replace(/\/$/, '');
       var tok = tokInp.value.trim();
       if (!url) { status.innerHTML = '<div class="dw-msg dw-msg-error">❌ Enter your OpenClaw URL.</div>'; return; }
+      // Warn about mixed content before attempting
+      if (location.protocol === 'https:' && url.startsWith('http://')) {
+        status.innerHTML = '<div class="dw-msg dw-msg-error">❌ Cannot connect to HTTP from an HTTPS page (mixed content). Open <a href="' + url + '" target="_blank" style="color:#5ac8fa">' + url + '</a> directly instead.</div>';
+        return;
+      }
       testBtn.textContent = 'Testing…'; testBtn.disabled = true; status.innerHTML = '';
-      fetch(url + '/api/oc/sessions', { headers: tok ? { Authorization: 'Bearer ' + tok } : {}, signal: AbortSignal.timeout(7000) })
+      fetch(url + '/api/oc/health', { headers: tok ? { Authorization: 'Bearer ' + tok } : {}, signal: AbortSignal.timeout(7000), mode: 'cors' })
         .then(function(r) {
           if (r.status === 401 || r.status === 403) throw new Error('Authentication failed. Check your token.');
           if (!r.ok) throw new Error('HTTP ' + r.status);
           return r.json().then(function(data) {
-            if (!Array.isArray(data)) throw new Error('Not a valid OpenClaw instance.');
+            if (!data || !data.ok) throw new Error('Not a valid OpenClaw instance.');
             localStorage.setItem('spawnkit-instance-url', url);
             localStorage.setItem('spawnkit-api-token', tok);
             localStorage.setItem('spawnkit-token', tok);
             localStorage.setItem('spawnkit-onboarded', 'true');
-            status.innerHTML = '<div class="dw-msg dw-msg-success">✅ Connected! ' + data.length + ' sessions found. Reloading…</div>';
+            status.innerHTML = '<div class="dw-msg dw-msg-success">✅ Connected to OpenClaw! Reloading…</div>';
             setTimeout(function() { location.reload(); }, 1200);
           });
         })
         .catch(function(e) {
-          status.innerHTML = '<div class="dw-msg dw-msg-error">❌ ' + e.message + '</div>';
+          var msg = e.message;
+          if (msg === 'Failed to fetch' || msg.includes('NetworkError') || msg.includes('TypeError')) {
+            msg = 'Cannot reach ' + url + '. Check that OpenClaw is running and the URL is correct.';
+            if (location.protocol === 'https:') msg += ' (Mixed content may be blocking the request — try opening ' + url + ' directly.)';
+          }
+          status.innerHTML = '<div class="dw-msg dw-msg-error">❌ ' + msg + '</div>';
           testBtn.textContent = 'Test & Connect'; testBtn.disabled = false;
         });
     });
@@ -199,7 +219,15 @@
   function renderConnect(d) {
     d.appendChild(el('h3', {class:'dw-detail-title'}, '🌐 Connect Your Instance'));
     d.appendChild(el('p', {class:'dw-detail-sub'}, 'Already running OpenClaw? Point this dashboard at your server.'));
-    var urlInp = el('input', {class:'dw-input', type:'url', placeholder:'https://your-server:8765', id:'dwConnUrl'});
+
+    // Mixed-content warning
+    if (location.protocol === 'https:') {
+      var mcWarn = el('div', {class:'dw-msg dw-msg-info', style:'margin-bottom:12px;font-size:13px'});
+      mcWarn.innerHTML = '⚠️ If your instance runs on HTTP, use <strong>https://</strong> with a reverse proxy (Caddy, nginx), or open this dashboard via HTTP to avoid mixed-content blocking.';
+      d.appendChild(mcWarn);
+    }
+
+    var urlInp = el('input', {class:'dw-input', type:'url', placeholder:'https://your-server.com:8765', id:'dwConnUrl'});
     urlInp.value = localStorage.getItem('spawnkit-instance-url') || '';
     var tokInp = el('input', {class:'dw-input', type:'password', placeholder:'your-api-token', id:'dwConnTok'});
     tokInp.value = localStorage.getItem('spawnkit-api-token') || '';
@@ -209,9 +237,14 @@
       var url = urlInp.value.trim().replace(/\/$/, '');
       var tok = tokInp.value.trim();
       if (!url) { status.innerHTML = '<div class="dw-msg dw-msg-error">❌ Please enter a URL.</div>'; return; }
+      // Block mixed content explicitly with helpful message
+      if (location.protocol === 'https:' && url.startsWith('http://')) {
+        status.innerHTML = '<div class="dw-msg dw-msg-error">❌ Cannot connect to HTTP from an HTTPS page. Use <strong>https://</strong> for your server URL, or open this dashboard via HTTP.</div>';
+        return;
+      }
       btn.textContent = 'Testing…'; btn.disabled = true; status.innerHTML = '';
       console.log('[DeployWizard] Testing connection to:', url);
-      fetch(url + '/api/oc/sessions', { headers: tok ? { Authorization: 'Bearer ' + tok } : {}, signal: AbortSignal.timeout(7000) })
+      fetch(url + '/api/oc/health', { headers: tok ? { Authorization: 'Bearer ' + tok } : {}, signal: AbortSignal.timeout(7000), mode: 'cors' })
         .then(function(r) {
           console.log('[DeployWizard] Response status:', r.status);
           if (r.status === 401 || r.status === 403) {
@@ -219,23 +252,27 @@
           }
           if (!r.ok) { throw new Error('HTTP ' + r.status); }
           return r.json().then(function(data) {
-            // Validate it's actually an OpenClaw response (must be an array of sessions)
-            if (!Array.isArray(data)) {
-              console.error('[DeployWizard] Invalid response — not an array:', data);
-              throw new Error('Server responded but doesn\'t look like OpenClaw (expected session array).');
+            if (!data || !data.ok) {
+              console.error('[DeployWizard] Invalid response:', data);
+              throw new Error('Server responded but doesn\'t look like OpenClaw.');
             }
-            console.log('[DeployWizard] ✅ Valid OpenClaw instance, sessions:', data.length);
+            console.log('[DeployWizard] ✅ Valid OpenClaw instance');
             localStorage.setItem('spawnkit-instance-url', url);
             localStorage.setItem('spawnkit-api-token', tok);
-            localStorage.setItem('spawnkit-token', tok); // Also set for auth.js
+            localStorage.setItem('spawnkit-token', tok);
             localStorage.setItem('spawnkit-onboarded', 'true');
-            status.innerHTML = '<div class="dw-msg dw-msg-success">✅ Connected! ' + data.length + ' sessions found. Reloading…</div>';
+            status.innerHTML = '<div class="dw-msg dw-msg-success">✅ Connected! Reloading…</div>';
             setTimeout(function() { location.reload(); }, 1200);
           });
         })
         .catch(function(e) {
           console.error('[DeployWizard] Connection failed:', e.message);
-          status.innerHTML = '<div class="dw-msg dw-msg-error">❌ ' + e.message + '</div>';
+          var msg = e.message;
+          if (msg === 'Failed to fetch' || msg.includes('NetworkError') || msg.includes('TypeError')) {
+            msg = 'Cannot reach ' + url + '. Is OpenClaw running? Is the URL correct?';
+            if (location.protocol === 'https:' && url.startsWith('http://')) msg += ' (Mixed content blocking may apply.)';
+          }
+          status.innerHTML = '<div class="dw-msg dw-msg-error">❌ ' + msg + '</div>';
           btn.textContent = 'Test Connection'; btn.disabled = false;
         });
     });
@@ -302,8 +339,7 @@
     var hInp = el('input', {class:'dw-input', type:'password', placeholder:'hv1-xxxxxxxxxxxx'});
     sec1.appendChild(hInp);
     sec1.appendChild(el('div', {style:'margin-top:4px'}, '<a class="dw-link" href="https://console.hetzner.cloud" target="_blank">Get your token at console.hetzner.cloud ↗</a>'));
-    sec1.appendChild(el('div', {style:'margin-top:4px;font-size:11px;color:rgba(255,255,255,0.25)'}, 'Or enter your deploy access code.'));
-    sec1.appendChild(el('div', {style:'margin-top:4px;font-size:11px;color:rgba(255,255,255,0.25)'}, 'Or enter a deploy code if you have one.'));
+    sec1.appendChild(el('div', {style:'margin-top:4px;font-size:11px;color:rgba(255,255,255,0.25)'}, 'Create a project in Hetzner, then generate an API token under Security → API Tokens.'));
 
     var sec2 = el('div', {class:'dw-section'});
     sec2.appendChild(el('div', {class:'dw-label'}, 'Step 2 — Choose a username'));
@@ -335,11 +371,11 @@
       if (!username || username.length < 3) { status.innerHTML = '<div class="dw-msg dw-msg-error">❌ Username must be at least 3 characters.</div>'; return; }
       deployBtn.textContent = '⏳ Provisioning…'; deployBtn.disabled = true;
       status.innerHTML = '<div class="dw-msg dw-msg-info">🔄 Creating server ' + username + '.spawnkit.ai in ' + location + '…</div>';
-      // Call provisioning API (accessCode = Hetzner token or deploy bypass code)
+      // Call provisioning API — pass client's Hetzner token as hetznerToken, use server bypass for auth
       fetch('/api/deploy/managed', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({username: username, location: location, accessCode: token})
+        body: JSON.stringify({username: username, location: location, hetznerToken: token, useServerBypass: true})
       }).then(function(r) { return r.json(); }).then(function(data) {
         if (data.error) {
           status.innerHTML = '<div class="dw-msg dw-msg-error">❌ ' + data.error + '</div>';

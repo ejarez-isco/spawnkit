@@ -11,7 +11,7 @@ module.exports = async function agentsRoutes(req, res, ctx) {
   /** @private Auth guard for mutating endpoints */
   function requireAuth(req) {
     const authHeader = (req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
-    return authHeader === (process.env.SPAWNKIT_API_TOKEN || '') || authHeader === OC_TOKEN;
+    return authHeader === (process.env.SPAWNKIT_API_TOKEN || process.env.SK_API_TOKEN || '') || authHeader === OC_TOKEN;
   }
 
   // ─── Local API routes ────────────────────────────────────
@@ -333,6 +333,49 @@ module.exports = async function agentsRoutes(req, res, ctx) {
       }
       res.writeHead(200);
       res.end(JSON.stringify({ ok: true, global: queryAgentId ? undefined : agentsConfig, agents: agentFiles }));
+    } catch(e) {
+      res.writeHead(500);
+      res.end(JSON.stringify({ error: e.message }));
+    }
+    return true;
+  }
+
+  // PATCH /api/oc/agents — update a single agent's config (model, name, etc.)
+  if (req.url === '/api/oc/agents' && req.method === 'PATCH') {
+    if (!requireAuth(req)) { res.writeHead(401); res.end(JSON.stringify({ error: 'unauthorized' })); return true; }
+    res.setHeader('Content-Type', 'application/json');
+    const body = await readBody(req);
+    const { agentId, model, name: agentName, skills, traits } = body || {};
+    if (!agentId) {
+      res.writeHead(400);
+      res.end(JSON.stringify({ error: 'Missing agentId' }));
+      return true;
+    }
+    try {
+      const agentsDir = path.join(WORKSPACE, 'fleet', 'agents');
+      // Map agent id to directory (handle id→dir name mismatches like sentinel→auditor-sentinel)
+      let agentDir = path.join(agentsDir, agentId);
+      if (!fs.existsSync(agentDir)) {
+        // Try to find by scanning dirs for matching id patterns
+        const dirs = fs.existsSync(agentsDir) ? fs.readdirSync(agentsDir) : [];
+        const match = dirs.find(d => d === agentId || d.endsWith('-' + agentId) || d.startsWith(agentId + '-'));
+        if (match) agentDir = path.join(agentsDir, match);
+        else { fs.mkdirSync(agentDir, { recursive: true }); }
+      }
+      const configPath = path.join(agentDir, 'config.json');
+      let existing = {};
+      if (fs.existsSync(configPath)) {
+        try { existing = JSON.parse(fs.readFileSync(configPath, 'utf8')); } catch(e) {}
+      }
+      if (model) existing.model = model;
+      if (agentName) existing.name = agentName;
+      if (skills) existing.skills = skills;
+      if (traits) existing.traits = traits;
+      existing.updatedAt = new Date().toISOString();
+      fs.writeFileSync(configPath, JSON.stringify(existing, null, 2), 'utf8');
+      console.log('[agents] PATCH config for:', agentId, '→ model:', model || '(unchanged)');
+      res.writeHead(200);
+      res.end(JSON.stringify({ ok: true, agentId, config: existing }));
     } catch(e) {
       res.writeHead(500);
       res.end(JSON.stringify({ error: e.message }));
