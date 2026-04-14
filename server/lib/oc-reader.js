@@ -38,8 +38,16 @@ function getAgents() {
         const agentSessions = sessions.filter(s => s.key.includes(`:${agent.id}:`) || s.key === `agent:${agent.id}:${agent.id}`);
         const isActive = agentSessions.some(s => s.status === 'active');
         
-        // Extract model info — prefer per-agent model, fallback to global default
-        const model = agent.model?.primary || config.agents?.defaults?.model?.primary || 'unknown';
+        // Extract model info — prefer fleet config.json override, then per-agent model, then global default
+        let model = agent.model?.primary || config.agents?.defaults?.model?.primary || 'unknown';
+        try {
+          const agentWs = agent.workspace || path.join(WORKSPACE, 'fleet', 'agents', agent.id);
+          const localConfigPath = path.join(agentWs, 'config.json');
+          if (fs.existsSync(localConfigPath)) {
+            const localConfig = readJSON(localConfigPath);
+            if (localConfig && localConfig.model) model = localConfig.model;
+          }
+        } catch(e) { /* local config read failed, use OC config */ }
         
         return {
           id: agent.id,
