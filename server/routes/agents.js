@@ -85,7 +85,16 @@ module.exports = async function agentsRoutes(req, res, ctx) {
 
       // Register with OpenClaw
       const { spawnSync } = require('child_process');
-      const modelMap = { opus: 'claudemax/claude-opus-4-6', sonnet: 'claudemax/claude-sonnet-4-6', codex: 'codex/codex-mini-latest' };
+      const modelMap = {
+        opus: 'claudemax/claude-opus-4-6',
+        sonnet: 'claudemax/claude-sonnet-4-20250514',
+        codex: 'codex/codex-mini-latest',
+        'gpt-codex': 'gpt/gpt-5.3-codex',
+        'gpt5': 'gpt/gpt-5',
+        'gpt': 'gpt/gpt-5.4',
+        'gemini': 'gemini/gemini-3-pro-preview',
+        'flash': 'gemini/gemini-3-flash-preview'
+      };
       const modelId = modelMap[config.model] || config.model || modelMap.sonnet;
 
       // Ensure openclaw binary is on PATH regardless of server launch environment
