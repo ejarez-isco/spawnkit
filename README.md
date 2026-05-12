@@ -257,13 +257,13 @@ server.js (entry point)
   ├── dashboard-api.js
   ├── lib/oc-reader.js
   ├── lib/proxy-client.js
-  └── routes/*  (20 route modules)
+  └── routes/*  (23 route modules)
         └── lib/* (shared utilities)
 
 Themes (standalone frontends, loaded as static files):
   office-executive/index.html → app.js → main.js → modules/* → lib/spawnkit-sdk.js → API
-  office-medieval/index.html → medieval-game-engine.js → medieval-world.js → lib/spawnkit-sdk.js → API
-  office-city/index.html → city-cinematic.js → city-world.js → lib/spawnkit-sdk.js → API
+  office-medieval/index.html → medieval-scene.js → medieval-world.js → medieval-game-engine.js → lib/spawnkit-sdk.js → API
+  office-city/index.html → city-scene.js → city-game-engine.js → city-world.js → lib/spawnkit-sdk.js → API
 ```
 
 ### Upward (What depends on what)
@@ -288,7 +288,7 @@ mission-orchestrator.js   ← server.js, routes/missions.js
 | Medieval | `server/office-medieval/` | ✅ Production | Three.js 3D |
 | City | `server/office-city/` | ✅ Production | Three.js 3D |
 | Medieval v2 | `server/office-medieval-v2/` | 🔄 In progress | Three.js 3D |
-| SimCity Nature | `server/office-simcity-nature/` | 📋 Planned | — |
+| SimCity Nature | `server/office-simcity-nature/` | 📋 Planned (placeholder directory) | — |
 
 ### Creating a New Theme
 
@@ -303,7 +303,7 @@ See [`docs/THEME-DEV-GUIDE.md`](docs/THEME-DEV-GUIDE.md) for the full guide.
 
 - **Backend:** Node.js (vanilla http, no Express)
 - **Frontend:** Vanilla JS, no build step, no bundler
-- **3D Engine:** Three.js (medieval themes)
+- **3D Engine:** Three.js (Medieval and City themes)
 - **Auth:** Google OAuth + Bearer token
 - **Payments:** LemonSqueezy
 - **Deployment:** PM2 + Caddy reverse proxy
@@ -326,11 +326,8 @@ See [`docs/THEME-DEV-GUIDE.md`](docs/THEME-DEV-GUIDE.md) for the full guide.
 
 | Key | Action |
 |-----|--------|
-| `Q` | Command palette |
-| `X` | New mission |
-| `TAB` | Stats & achievements |
-| `?` | All shortcuts |
-| `M` | Team meeting |
+| `1`-`0` | Trigger 3D theme hotbar actions (Medieval/City) |
+| `Esc` | Close active overlays/panels |
 
 ## Environment Variables
 
