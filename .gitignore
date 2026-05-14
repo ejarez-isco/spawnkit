@@ -16,3 +16,4 @@ _archive/
 server/_old_root/
 node_modules/
 .gitnexus
+.sentinel-last-audit
