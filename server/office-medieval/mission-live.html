@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Testing Mission — Medieval Castle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Cinzel:wght@400;500;600;700&family=Crimson+Text:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#1a1a2e; --castle-dark-navy:#1a1a2e; --castle-gold:#c9a959; --castle-parchment:#f4e4bc; --panel:rgba(244,228,188,.045); --line:rgba(201,169,89,.18);
+      --gold:#c9a959; --gold-soft:rgba(201,169,89,.16); --text:#f4e4bc; --muted:rgba(244,228,188,.62);
+      --green:#67d391; --amber:#e6b950; --grey:#7a7a7a; --ease:cubic-bezier(.22,.61,.36,1);
+    }
+    *{box-sizing:border-box} html,body{height:100%;margin:0;overflow:hidden;background:linear-gradient(145deg,#1a1a2e 0%,#111226 48%,#16213e 100%);color:var(--text);font-family:'Crimson Text',Georgia,serif;letter-spacing:-.01em}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 48% 38%,rgba(201,169,89,.12),transparent 38%),radial-gradient(circle at 16% 72%,rgba(255,117,31,.10),transparent 24%),radial-gradient(circle at 82% 28%,rgba(255,166,58,.08),transparent 22%),linear-gradient(180deg,rgba(244,228,188,.035),transparent 38%,rgba(0,0,0,.38));}
+    .app{height:100%;display:grid;grid-template-rows:auto 1fr auto;padding:18px;gap:14px}
+    .top,.foot,.feed{border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.022));backdrop-filter:blur(18px);box-shadow:0 20px 80px rgba(0,0,0,.28)}
+    .top{height:78px;border-radius:22px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:18px}
+    .brand{display:flex;align-items:center;gap:14px;min-width:0}.sigil{width:42px;height:42px;border-radius:14px;border:1px solid rgba(201,169,89,.45);background:linear-gradient(135deg,rgba(201,169,89,.30),rgba(255,117,31,.08));display:grid;place-items:center;color:var(--gold);font-family:'MedievalSharp',serif;font-weight:800}.title{font-family:'MedievalSharp',serif;font-weight:700;font-size:clamp(18px,2vw,26px);white-space:nowrap;color:var(--castle-parchment);text-shadow:0 0 18px rgba(201,169,89,.22)}.sub{font-family:'Cinzel',serif;font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-top:3px}
+    .kpis{display:flex;gap:26px}.kpi{text-align:right}.kpi b{display:block;font-family:'Cinzel',serif;font-size:clamp(22px,3vw,36px);line-height:1;color:var(--gold);font-weight:800}.kpi span{display:block;font-family:'Cinzel',serif;font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-top:7px;white-space:nowrap}
+    .main{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px}.stage{position:relative;min-width:0;border-radius:28px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(145deg,rgba(255,255,255,.026),rgba(255,255,255,.012))}canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}.hint{position:absolute;left:18px;bottom:18px;color:rgba(244,228,188,.42);font-size:11px;letter-spacing:.04em;text-transform:uppercase;pointer-events:none}.feed{border-radius:28px;padding:18px;display:flex;flex-direction:column;min-height:0}.feedHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.feed h2{margin:0;font-family:'Cinzel',serif;font-size:13px;text-transform:uppercase;letter-spacing:.14em;color:var(--gold)}.pulse{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 8px rgba(103,211,145,.08)}.logs{overflow:hidden;display:flex;flex-direction:column;gap:10px}.log{border:1px solid var(--line);background:rgba(0,0,0,.22);border-radius:16px;padding:12px;animation:in .4s var(--ease)}.log .time{font-size:10px;color:rgba(244,228,188,.36);text-transform:uppercase;letter-spacing:.1em}.log .msg{font-size:13px;line-height:1.35;margin-top:5px;color:rgba(244,228,188,.76)}.agent{color:var(--gold);font-family:'Cinzel',serif;font-weight:700}.foot{height:48px;border-radius:18px;display:grid;place-items:center;color:rgba(244,228,188,.5);font-size:12px} @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+    @media(max-width:860px){body{overflow:auto}.app{min-height:100%;height:auto;padding:10px;gap:10px}.top{height:auto;min-height:76px;border-radius:18px;padding:14px;align-items:flex-start}.kpis{gap:14px}.kpi:nth-child(3){display:none}.main{grid-template-columns:1fr;grid-template-rows:62vh 260px}.feed{border-radius:20px}.stage{border-radius:22px}.foot{height:44px}.sub{display:none}}
+    @media(max-width:520px){.top{display:grid;grid-template-columns:1fr}.kpis{justify-content:space-between}.kpi{text-align:left}.brand{gap:10px}.sigil{width:38px;height:38px}.main{grid-template-rows:58vh 240px}.hint{display:none}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="brand"><div class="sigil">A</div><div><div class="title">⚔️ Testing Mission — Medieval Castle</div><div class="sub">Autonomous AI agents in the realm</div></div></div>
+      <div class="kpis"><div class="kpi"><b id="activeKpi">4</b><span>Knights Active</span></div><div class="kpi"><b id="doneKpi">0</b><span>Quests Done</span></div><div class="kpi"><b id="moodKpi">96%</b><span>Realm Morale</span></div></div>
+    </header>
+    <main class="main">
+      <section class="stage"><canvas id="village" aria-label="Animated isometric AI agent village"></canvas><div class="hint">Autonomous agents • walk • work • chat • idle</div></section>
+      <aside class="feed"><div class="feedHead"><h2>📜 Royal Chronicles</h2><div class="pulse"></div></div><div id="logs" class="logs"></div></aside>
+    </main>
+    <footer class="foot">⚔️ Powered by the ApoMac Kingdom • app.spawnkit.ai</footer>
+  </div>
+<script>
+(() => {
+  'use strict';
+  const canvas = document.getElementById('village'), ctx = canvas.getContext('2d');
+  const logs = document.getElementById('logs'), activeKpi = document.getElementById('activeKpi'), doneKpi = document.getElementById('doneKpi'), moodKpi = document.getElementById('moodKpi');
+  const C={bg:'#1a1a2e', gold:'#c9a959', line:'rgba(201,169,89,.18)', grass:'#172016', grass2:'#1f2a1b', side:'#10160f', stone:'#6d695c', stone2:'#434038', roof:'#6b2e26', wood:'#5a3924', green:'#67d391', amber:'#e6b950', torch:'#ff8a2a', torch2:'#ffc35a', grey:'#7a7a7a', text:'#f4e4bc'};
+  let W=1,H=1,DPR=1, t0=performance.now(), tasks=0, logSeq=0;
+  const TILE=38;
+  const buildings=[
+    {id:'keep', name:'The Great Keep', role:'ApoMac CEO', x:0, y:0, w:3, d:3, h:74, roof:'#4b4650', speech:['Commanding from the throne','Routing agents','Checking product quality']},
+    {id:'forge', name:'The Smithy', role:'Forge - Builder', x:-5, y:1, w:2, d:2, h:38, roof:'#80372a', speech:['Tempering steel at the anvil','Tempering canvas logic','Shipping the build']},
+    {id:'watch', name:'The Watchtower', role:'Sentinel - Guard', x:4, y:-2, w:2, d:2, h:62, roof:'#665238', speech:['Watching the ramparts for intruders','Guarding the perimeter','Reviewing signals']},
+    {id:'library', name:'The Scriptorium', role:'Atlas - Navigator', x:-2, y:-5, w:2, d:2, h:42, roof:'#30486d', speech:['Studying ancient scrolls','Indexing maps','Cross-linking context']},
+    {id:'tavern', name:'The Tavern', role:'Echo - Bard', x:4, y:3, w:2, d:2, h:34, roof:'#6d3f22', speech:['Spinning tales by the hearth','Collecting rumors','Syncing morale']}
+  ];
+  const agents=[
+    {name:'Forge', color:'#d97942', status:'active', x:-4,y:2, target:null, dest:null, mode:'walk', timer:0, bubble:'Heating the anvil', task:'hammering'},
+    {name:'Sentinel', color:'#8ab1ff', status:'busy', x:4,y:-1, target:null, dest:null, mode:'work', timer:0, bubble:'Watching for drift', task:'scanning'},
+    {name:'Atlas', color:'#a78bfa', status:'active', x:-1,y:-4, target:null, dest:null, mode:'walk', timer:0, bubble:'Opening maps', task:'reading'},
+    {name:'Echo', color:'#efb86e', status:'idle', x:5,y:3, target:null, dest:null, mode:'idle', timer:0, bubble:'Listening in', task:'chatting'},
+    {name:'Courier', color:'#67d391', status:'active', x:1,y:3, target:null, dest:null, mode:'walk', timer:0, bubble:'Moving packets', task:'delivering'}
+  ];
+  const particles=Array.from({length:72},()=>({x:Math.random(),y:Math.random(),s:Math.random()*1.7+.4,a:Math.random()*6.28,v:Math.random()*.35+.08}));
+  function resize(){const r=canvas.getBoundingClientRect();DPR=Math.min(devicePixelRatio||1,2);W=Math.max(320,r.width);H=Math.max(300,r.height);canvas.width=W*DPR;canvas.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
+  addEventListener('resize',resize,{passive:true}); resize();
+  function iso(x,y,z=0){return {x:W*.48+(x-y)*TILE, y:H*.46+(x+y)*TILE*.5-z};}
+  function poly(pts,fill,stroke){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}}
+  function diamond(x,y,w=1,d=1,fill=C.grass){const p=iso(x,y), p2=iso(x+w,y), p3=iso(x+w,y+d), p4=iso(x,y+d); poly([p,p2,p3,p4],fill,'rgba(255,255,255,.035)')}
+  function prism(x,y,w,d,h,top,front,right){const a=iso(x,y,h),b=iso(x+w,y,h),c=iso(x+w,y+d,h),e=iso(x,y+d,h), A=iso(x,y,0),B=iso(x+w,y,0),C2=iso(x+w,y+d,0),E=iso(x,y+d,0); poly([a,b,c,e],top,'rgba(255,255,255,.10)'); poly([e,c,C2,E],front,'rgba(0,0,0,.18)'); poly([b,c,C2,B],right,'rgba(0,0,0,.22)')}
+  function roof(x,y,w,d,h,col){const a=iso(x,y,h),b=iso(x+w,y,h),c=iso(x+w,y+d,h),e=iso(x,y+d,h),m1=iso(x+w/2,y+d/2,h+28); poly([a,b,m1],col,'rgba(255,255,255,.12)'); poly([b,c,m1],shade(col,-18),'rgba(0,0,0,.22)'); poly([c,e,m1],shade(col,-28),'rgba(0,0,0,.22)'); poly([e,a,m1],shade(col,-10),'rgba(255,255,255,.08)')}
+  function shade(hex,amt){let n=parseInt(hex.slice(1),16),r=(n>>16)+amt,g=(n>>8&255)+amt,b=(n&255)+amt;return '#'+[r,g,b].map(v=>Math.max(0,Math.min(255,v)).toString(16).padStart(2,'0')).join('')}
+  function drawTorchGlow(x,y,z,time,phase=0){const p=iso(x,y,z), r=24+Math.sin(time*6+phase)*4; const g=ctx.createRadialGradient(p.x,p.y,2,p.x,p.y,r); g.addColorStop(0,'rgba(255,138,42,.30)'); g.addColorStop(.42,'rgba(255,195,90,.12)'); g.addColorStop(1,'rgba(255,138,42,0)'); ctx.fillStyle=g; ctx.fillRect(p.x-r,p.y-r,r*2,r*2); ctx.fillStyle='rgba(255,174,65,.86)'; ctx.fillRect(p.x-2,p.y-5,4,7);}
+  function drawBuilding(b,time){
+    const pulse=Math.sin(time*2.4 + b.x)*2;
+    if(b.id==='keep') { prism(b.x-1.5,b.y-1.5,b.w,b.d,b.h,C.stone,C.stone2,'#38352f'); roof(b.x-1.5,b.y-1.5,b.w,b.d,b.h,'#4d4752'); for(let i=0;i<3;i++) prism(b.x-1.15+i*1.15,b.y-1.18,.45,.45,b.h+26,C.stone,C.stone2,'#39362f'); }
+    else { prism(b.x,b.y,b.w,b.d,b.h+ (b.id==='forge'?pulse:0), b.id==='library'?'#5f6470':'#6e6859', '#484237','#342f2b'); roof(b.x,b.y,b.w,b.d,b.h,b.roof); }
+    drawTorchGlow(b.x+.22,b.y+b.d-.2,10,time,b.x+b.y);
+    drawTorchGlow(b.x+b.w-.18,b.y+.24,10,time,b.x-b.y+2);
+    if(b.id==='forge'){ const p=iso(b.x+.25,b.y+.2,b.h+26); ctx.fillStyle='rgba(255,120,35,.90)'; ctx.fillRect(p.x-4,p.y-4,8,8); ctx.fillStyle='rgba(255,138,42,.32)'; ctx.fillRect(p.x-9,p.y-9,18,18); }
+    const label=iso(b.x+b.w/2,b.y+b.d/2,b.h+48); ctx.font='600 12px MedievalSharp';ctx.textAlign='center';ctx.fillStyle='rgba(244,228,188,.86)';ctx.fillText(b.name,label.x,label.y); ctx.font='10px Cinzel';ctx.fillStyle='rgba(244,228,188,.46)';ctx.fillText(b.role.toUpperCase(),label.x,label.y+13);
+  }
+  function drawAgent(a,time){const p=iso(a.x,a.y,0), bob=Math.sin(time*9+a.x)*2, col=a.status==='active'?C.green:a.status==='busy'?C.amber:C.grey; ctx.save(); ctx.translate(p.x,p.y+bob); ctx.fillStyle='rgba(0,0,0,.32)';ctx.fillRect(-8,7,16,5); ctx.fillStyle=a.color;ctx.fillRect(-5,-16,10,12);ctx.fillStyle=shade(a.color,-28);ctx.fillRect(-5,-4,10,10);ctx.fillStyle='#1a130e';ctx.fillRect(-4,-22,8,6);ctx.fillStyle=col;ctx.fillRect(9,-19,6,6);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(8,-20,8,8);ctx.fillStyle=col;ctx.fillRect(10,-18,4,4);
+    if(a.mode==='work'){ctx.strokeStyle=C.gold;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(7,-12);ctx.lineTo(15,-18+Math.sin(time*14)*7);ctx.stroke()} if(a.mode==='chat'){ctx.fillStyle='rgba(244,228,188,.86)';ctx.fillRect(7,-28,4,4);ctx.fillRect(13,-31,4,4)}
+    ctx.font='600 11px MedievalSharp';ctx.textAlign='center';ctx.fillStyle='rgba(244,228,188,.94)';ctx.fillText(a.name,0,22);
+    if(a.bubble && (a.mode!=='walk' || Math.sin(time*.9+a.x)>-.2)){ drawBubble(0,-45,a.bubble); }
+    ctx.restore();}
+  function drawBubble(x,y,text){ctx.font='10px Crimson Text';const w=Math.min(145,ctx.measureText(text).width+18);ctx.fillStyle='rgba(26,26,46,.82)';ctx.strokeStyle='rgba(201,169,89,.28)';ctx.lineWidth=1;roundRect(x-w/2,y-18,w,22,7,true,true);ctx.fillStyle='rgba(244,228,188,.78)';ctx.fillText(text,x,y-4)}
+  function roundRect(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r); if(fill)ctx.fill(); if(stroke)ctx.stroke();}
+  function pathTo(a,b,speed){const dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy)||1; a.x+=dx/dist*speed; a.y+=dy/dist*speed; return dist<.06;}
+  function choose(agent){const b=buildings[Math.floor(Math.random()*buildings.length)]; agent.target=b; agent.dest={x:b.x+b.w/2+(Math.random()-.5)*1.2,y:b.y+b.d/2+(Math.random()-.5)*1.2}; agent.mode='walk'; agent.status='active'; agent.bubble=['On my way','Routing task','Crossing the square','Moving with purpose'][Math.floor(Math.random()*4)]; addLog(agent.name,'walks toward '+b.name);}
+  function update(dt,time){let active=0; agents.forEach((a,i)=>{a.timer-=dt; if(a.mode==='walk'){active++; if(!a.dest) choose(a); if(pathTo(a,a.dest,dt*.0018*(i%2?1.05:.9))){a.mode=Math.random()<.62?'work':'chat';a.status=a.mode==='work'?'busy':'active';a.timer=1800+Math.random()*3400;const lines=a.target?.speech||['Working'];a.bubble=lines[Math.floor(Math.random()*lines.length)];addLog(a.name,(a.mode==='work'?'works at ':'chats near ')+(a.target?.name||'the square')); if(a.mode==='work'){tasks++; doneKpi.textContent=tasks;}}}
+      else { if(a.status!=='idle') active++; if(a.timer<=0){ if(Math.random()<.22){a.mode='idle';a.status='idle';a.bubble='Standing by';a.timer=1000+Math.random()*2200;addLog(a.name,'goes idle by the lanterns');} else choose(a);} }
+    }); activeKpi.textContent=active; moodKpi.textContent=(94+Math.floor(Math.sin(time*.35)*3+Math.random()*2))+'%';}
+  function addLog(agent,msg){const el=document.createElement('div');el.className='log';const d=new Date();el.innerHTML=`<div class="time">${d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})}</div><div class="msg"><span class="agent">${agent}</span> ${msg}</div>`;logs.prepend(el);while(logs.children.length>13)logs.lastChild.remove();logSeq++;}
+  function draw(time){ctx.clearRect(0,0,W,H);const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#1a1a2e');bg.addColorStop(.5,'#111226');bg.addColorStop(1,'#16213e');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H); const grd=ctx.createRadialGradient(W*.5,H*.45,20,W*.5,H*.45,Math.max(W,H)*.7);grd.addColorStop(0,'rgba(201,169,89,.075)');grd.addColorStop(.58,'rgba(255,138,42,.035)');grd.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=grd;ctx.fillRect(0,0,W,H);
+    ctx.save(); for(let x=-7;x<=7;x++)for(let y=-7;y<=7;y++){const d=Math.abs(x)+Math.abs(y); if(d<11) diamond(x,y,1,1,(x+y)%2?C.grass:C.grass2)}
+    // paths
+    ctx.globalAlpha=.55; [['keep','forge'],['keep','watch'],['keep','library'],['keep','tavern']].forEach(pair=>{const a=buildings.find(b=>b.id===pair[0]),b=buildings.find(b=>b.id===pair[1]);let p=iso((a.x||0)+1,(a.y||0)+1), q=iso(b.x+b.w/2,b.y+b.d/2);ctx.strokeStyle='rgba(201,169,89,.13)';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.05)';ctx.lineWidth=1;ctx.stroke();}); ctx.globalAlpha=1;
+    [...buildings].sort((a,b)=>(a.x+a.y)-(b.x+b.y)).forEach(b=>drawBuilding(b,time)); agents.sort((a,b)=>(a.x+a.y)-(b.x+b.y)).forEach(a=>drawAgent(a,time)); ctx.restore();
+    particles.forEach(p=>{p.a+=.015*p.v; const x=(p.x*W+Math.sin(time*p.v+p.a)*18)%W, y=(p.y*H+Math.cos(time*p.v)*10)%H; ctx.fillStyle=`rgba(${Math.random()<.45?'255,138,42':'255,195,90'},${.16+Math.sin(time*2+p.a)*.10})`; ctx.fillRect(x,y,p.s,p.s);});
+  }
+  let last=t0; function loop(now){const dt=Math.min(48,now-last);last=now;const time=(now-t0)/1000;update(dt,time);draw(time);requestAnimationFrame(loop)}
+  ['Forge heats the first pixel ingot','Sentinel opens the watch log','Atlas indexes the village map','Echo warms the tavern channel'].forEach((m,i)=>setTimeout(()=>addLog(m.split(' ')[0],m.substring(m.indexOf(' ')+1)),i*260));
+  agents.forEach((a,i)=>setTimeout(()=>choose(a),700+i*220)); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

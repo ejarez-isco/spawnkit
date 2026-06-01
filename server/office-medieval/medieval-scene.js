@@ -1113,6 +1113,32 @@ class MedievalCastle3D {
             }
         }
 
+        // Mission-room interactions happen only when real sub-agents are active.
+        // Otherwise the castle shows ambient role routines instead of pretending all agents collaborate.
+        const activeAgents = agents.filter(([id, data]) => data._working && this._currentMissionActive);
+        if (activeAgents.length >= 2) {
+            const missionSpots = [
+                { x: -1.8, z: 1.5 }, { x: 1.8, z: 1.5 }, { x: 0, z: -1.2 },
+                { x: -2.4, z: -1.4 }, { x: 2.4, z: -1.4 }, { x: 0, z: 2.7 }
+            ];
+            activeAgents.slice(0, missionSpots.length).forEach(([id, data], idx) => {
+                data._missionMode = true;
+                data.waypoints = missionSpots.map((p, j) => missionSpots[(idx + j) % missionSpots.length]);
+                data.speed = Math.max(data.speed || 0.5, 0.9);
+                const label = this.labelElements.get(id);
+                if (label) label.textContent = id + ' ⚔️';
+            });
+            if (!this._speechTimers.mission || elapsed - this._speechTimers.mission > 10) {
+                this._speechTimers.mission = elapsed;
+                const lines = ['Mission room open.', 'I have the live session feed.', 'Forge, implement.', 'Atlas, verify.', 'Sentinel, QA gate.'];
+                activeAgents.slice(0, 4).forEach(([id, data], idx) => {
+                    setTimeout(() => this._showSpeechBubble(id, data, lines[idx % lines.length]), idx * 1300);
+                });
+            }
+        } else {
+            this._ambientRoutineTick(elapsed, ROLE_PHRASES);
+        }
+
         // Proximity interactions — if two agents are within 5 units, they chat
         for (let i = 0; i < agents.length; i++) {
             for (let j = i + 1; j < agents.length; j++) {
@@ -1137,6 +1163,31 @@ class MedievalCastle3D {
                 }
             }
         }
+    }
+
+    _ambientRoutineTick(elapsed, rolePhrases) {
+        if (!this._routineTimers) this._routineTimers = {};
+        if (this._routineTimers.last && elapsed - this._routineTimers.last < 8) return;
+        this._routineTimers.last = elapsed;
+
+        const routines = {
+            Sycopa:   { icon: '👑', action: 'reviewing strategy in the keep', lines: ['Reviewing the kingdom map.', 'No mission yet — keep the realm sharp.'] },
+            Forge:    { icon: '⚒️', action: 'tempering tools at the forge', lines: ['Sharpening the build tools.', 'The forge is ready for the next task.'] },
+            Atlas:    { icon: '📜', action: 'updating maps in the library', lines: ['Indexing routes and memory.', 'The archive is clean.'] },
+            Hunter:   { icon: '🏹', action: 'patrolling the outer roads', lines: ['Scouting for opportunities.', 'Perimeter looks calm.'] },
+            Echo:     { icon: '🎭', action: 'composing at the tavern', lines: ['Drafting the next chronicle.', 'The village needs a good story.'] },
+            Sentinel: { icon: '🛡️', action: 'testing the castle gates', lines: ['Running quiet checks.', 'Gate integrity confirmed.'] }
+        };
+        const ids = Object.keys(routines).filter(id => this.characterModels.has(id));
+        if (!ids.length) return;
+        const id = ids[Math.floor(elapsed / 8) % ids.length];
+        const data = this.characterModels.get(id);
+        const r = routines[id];
+        data.group.userData.emoticon = r.icon + ' ' + r.action;
+        const label = this.labelElements.get(id);
+        if (label) label.textContent = id + ' ' + r.icon;
+        this._showSpeechBubble(id, data, r.lines[Math.floor(Math.random() * r.lines.length)]);
+        this.addActivityLog(r.action, id);
     }
 
     _showSpeechBubble(agentId, charData, text) {
@@ -1771,6 +1822,13 @@ class MedievalCastle3D {
                 if (match) {
                     agent.status = match.status === 'active' || match.status === 'running' ? 'active' : 'idle';
                 }
+                const char = this.characterModels.get(id);
+                if (char) {
+                    char._working = agent.status === 'active' || agent.status === 'busy';
+                    char.group.userData.emoticon = char._working ? '⚔️ Working' : '💤 Idle';
+                    const label = this.labelElements.get(id);
+                    if (label) label.textContent = id + ' ' + (char._working ? '⚔️' : '💤');
+                }
             });
             
             // Update sidebar
@@ -2155,10 +2213,12 @@ class MedievalCastle3D {
         };
 
         // Build agent roster with real data
+        const activeNames = new Set();
         sessions.forEach(s => {
             const key = s.key || s.id;
             const agentData = medievalAgentMap[key] || medievalAgentMap[s.label?.toLowerCase()] || null;
             if (agentData) {
+                activeNames.add(agentData.name);
                 agents.push({
                     id: key,
                     name: agentData.name,
@@ -2188,6 +2248,23 @@ class MedievalCastle3D {
                     uptime: this.formatUptime(s.lastActive)
                 }
             });
+        });
+
+        // Push real session status into the 3D characters.
+        // Only show mission collaboration when subagents are currently running; otherwise show ambient routines.
+        const activeSubagents = subagents.filter(s => s.status === 'active' || s.status === 'running');
+        const missionActive = activeSubagents.length > 0;
+        this._currentMissionActive = missionActive;
+        const missionTeam = new Set(['Sycopa', 'Forge', 'Atlas', 'Sentinel']);
+        const routineIcons = { Sycopa:'👑', Forge:'⚒️', Atlas:'📜', Hunter:'🏹', Echo:'🎭', Sentinel:'🛡️' };
+        this.characterModels.forEach((charData, id) => {
+            const onMission = missionActive && (activeNames.has(id) || missionTeam.has(id));
+            charData._working = onMission;
+            charData.group.userData.emoticon = onMission ? '⚔️ Working' : ((routineIcons[id] || '💤') + ' Routine');
+            const label = this.labelElements.get(id);
+            if (label) label.textContent = id + ' ' + (onMission ? '⚔️' : (routineIcons[id] || '💤'));
+            const agent = this.agents.get(id);
+            if (agent) agent.status = onMission ? 'active' : 'idle';
         });
 
         this.updateAgentRoster(agents);

@@ -70,7 +70,7 @@
               - img [ref=e65]
               - generic:
                 - strong: Sentinel
-                - text: — idle
+                - text: "— Cron: Repo Sentinel — Quality & Doc R…"
             - generic [ref=e68]: Sentinel
             - generic [ref=e69]: CSO · Guardian
           - button "Add Agent" [ref=e70] [cursor=pointer]:
@@ -171,7 +171,7 @@
             - img
             - generic:
               - strong: Sentinel
-              - text: — idle
+              - text: "— Cron: Repo Sentinel — Quality & Doc R…"
         - generic:
           - textbox "Follow up..."
           - button "Send":
