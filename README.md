@@ -1,6 +1,8 @@
-# SpawnKit v2
+# SpawnKit
 
 **Your AI team, visualized.**
+
+Package version: `1.83.0`
 
 Watch your AI agents work, collaborate, and complete missions in a living virtual office. Multiple cinematic themes. One powerful engine.
 
@@ -16,7 +18,7 @@ node server/server.js  # Starts on port 8765
 
 SpawnKit is a full-stack AI agent orchestration platform that visualizes agent workflows in immersive themed environments. Built with vanilla Node.js and modern web technologies, it provides real-time collaboration, mission management, and multi-dimensional agent interaction.
 
-## Full Architecture Tree
+## Architecture Tree (key paths)
 
 ```
 spawnkit/
@@ -240,7 +242,7 @@ spawnkit/
 ├── .github/workflows/               # CI/CD
 │   ├── ci.yml                       # Test runner
 │   ├── deploy.yml                   # Auto-deploy
-│   ├── deploy-hetzner.yml           # Hetzner deploy
+│   ├── deploy-hetzner.yml.disabled  # Hetzner deploy workflow, currently disabled
 │   └── pr-check.yml                 # PR checks
 │
 ├── deploy.sh                        # Production deploy script
@@ -339,6 +341,13 @@ See [`docs/THEME-DEV-GUIDE.md`](docs/THEME-DEV-GUIDE.md) for the full guide.
 | `OC_GATEWAY_TOKEN` | (from config) | Gateway auth token |
 | `WORKSPACE` | `~/.openclaw/workspace` | OpenClaw workspace path |
 | `SPAWNKIT_REPO` | `~/spawnkit` | Repository path for updates |
+| `SPAWNKIT_API_TOKEN` | — | API authentication token alias used by protected routes |
+| `PLUGINS_PORT` | `3002` | Optional plugins server port |
+| `STRIPE_SECRET_KEY` | — | Required by billing manager when Stripe billing is enabled |
+| `STRIPE_PRICE_ID` | — | Stripe price used by billing manager |
+| `STRIPE_WEBHOOK_SECRET` | — | Stripe webhook verification secret |
+
+No `.env` or `.env.example` file is currently tracked; set required environment variables in the shell, PM2, systemd, or deployment environment.
 
 ## Production Deployment
 
@@ -358,10 +367,11 @@ See [`docs/THEME-DEV-GUIDE.md`](docs/THEME-DEV-GUIDE.md) for the full guide.
 npm install
 
 # Run tests
-npm test              # All tests
+npm test              # Node unit + integration + CSL tests
 npm run test:unit     # Unit tests only
-npm run test:e2e      # Playwright E2E tests
+npm run test:integration  # Integration tests
 npm run test:smoke    # API smoke tests
+npm run test:themes   # Theme manifest/SDK/discovery tests
 
 # Code quality
 npm run lint          # Custom linter
