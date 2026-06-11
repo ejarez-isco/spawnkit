@@ -467,7 +467,7 @@ describe('oc-reader module', () => {
     test('exports getLatestVersion', () => {
       delete require.cache[require.resolve('../../server/lib/oc-reader')];
       const r = require('../../server/lib/oc-reader');
-      assert.equal(typeof r.getLatestVersion, 'function');
+      const vc2 = require('../../server/lib/version-checker'); assert.equal(typeof vc2.getLatestVersion, 'function');
     });
     test('exports getTasks', () => {
       delete require.cache[require.resolve('../../server/lib/oc-reader')];

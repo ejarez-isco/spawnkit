@@ -19,7 +19,7 @@ function setupDOM() {
 
   global.window = dom.window;
   global.document = dom.window.document;
-  global.navigator = dom.window.navigator;
+  Object.defineProperty(global, 'navigator', { value: dom.window.navigator, configurable: true });
   global.HTMLElement = dom.window.HTMLElement;
   global.Element = dom.window.Element;
   global.requestAnimationFrame = (cb) => setTimeout(cb, 16);

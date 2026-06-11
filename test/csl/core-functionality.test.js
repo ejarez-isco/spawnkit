@@ -29,7 +29,7 @@ describe('CSL Core Functionality Tests', () => {
     // Set up globals BEFORE importing modules
     global.window = dom.window;
     global.document = dom.window.document;
-    global.navigator = dom.window.navigator;
+    Object.defineProperty(global, 'navigator', { value: dom.window.navigator, configurable: true });
     global.HTMLElement = dom.window.HTMLElement;
     global.Element = dom.window.Element;
     global.Event = dom.window.Event;
@@ -47,7 +47,8 @@ describe('CSL Core Functionality Tests', () => {
       Group: class {
         constructor() {
           this.children = [];
-          this.position = { x: 0, y: 0, z: 0 };
+          this.position = { x: 0, y: 0, z: 0, set: (x, y, z) => { this.position.x = x; this.position.y = y; this.position.z = z; } };
+          this.rotation = { x: 0, y: 0, z: 0 };
           this.userData = {};
         }
         add(obj) { this.children.push(obj); }
@@ -58,15 +59,23 @@ describe('CSL Core Functionality Tests', () => {
         traverse(fn) { fn(this); }
       },
       Mesh: class {
-        constructor() {
-          this.material = { color: { setHex: () => {} } };
-          this.position = { x: 0, y: 0, z: 0 };
+        constructor(geometry, material) {
+          this.geometry = geometry;
+          this.material = material || { color: { setHex: () => {} } };
+          this.position = { x: 0, y: 0, z: 0, set: (x, y, z) => { this.position.x = x; this.position.y = y; this.position.z = z; } };
+          this.rotation = { x: 0, y: 0, z: 0 };
           this.userData = {};
+          this.isMesh = true;
         }
       },
       BoxGeometry: class {},
+      ConeGeometry: class {},
+      SphereGeometry: class {},
+      BufferGeometry: class { setIndex() {}; setAttribute() {}; computeVertexNormals() {}; },
+      BufferAttribute: class { constructor(array, itemSize) { this.array = array; this.itemSize = itemSize; } },
       MeshStandardMaterial: class {
-        constructor() {
+        constructor(options = {}) {
+          this.options = options;
           this.color = { setHex: () => {} };
         }
       }

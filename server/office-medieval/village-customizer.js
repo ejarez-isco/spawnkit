@@ -891,6 +891,7 @@ class VillageCustomizer {
 }
 
 // Auto-initialize when medieval scene is ready
+if (typeof document !== undefined && typeof window !== undefined) {
 document.addEventListener('DOMContentLoaded', () => {
     const checkForScene = () => {
         if (window.castleApp && window.castleApp.scene) {
@@ -904,6 +905,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     checkForScene();
 });
+}
 
 // Export for manual access
 if (typeof module !== 'undefined' && module.exports) {

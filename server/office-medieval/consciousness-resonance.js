@@ -4,7 +4,8 @@
  */
 
 class ConsciousnessResonance {
-    constructor() {
+    constructor(options = {}) {
+        this.options = Object.assign({ seedDemo: false, autoStartLoop: false }, options);
         this.crystalField = new Map(); // Agent ID -> concept embeddings
         this.resonanceHistory = [];
         this.lastResonanceCheck = Date.now();
@@ -22,7 +23,10 @@ class ConsciousnessResonance {
             'apomac': { active: true, role: 'Court Artificer', lastSeen: Date.now() }
         };
         
-        this.initializeDemo();
+        this.resonanceInterval = null;
+        if (this.options.seedDemo) {
+            this.initializeDemo();
+        }
     }
     
     initializeDemo() {
@@ -61,7 +65,9 @@ class ConsciousnessResonance {
         this.createCrystalInterface();
         
         // Start the resonance monitoring
-        this.startResonanceLoop();
+        if (this.options.autoStartLoop) {
+            this.startResonanceLoop();
+        }
         
         this.isActive = true;
         
@@ -330,6 +336,9 @@ class ConsciousnessResonance {
     }
     
     addConcept(agentId, conceptId, data) {
+        if (!agentId || !conceptId || !data || !Array.isArray(data.vector)) {
+            return [];
+        }
         if (!this.conceptDatabase.has(agentId)) {
             this.conceptDatabase.set(agentId, new Map());
         }
@@ -338,7 +347,7 @@ class ConsciousnessResonance {
         this.logActivity(`📡 ${agentId} shared concept: ${conceptId}`, agentId);
         
         // Check for resonances
-        this.detectResonances(agentId, conceptId, data);
+        return this.detectResonances(agentId, conceptId, data);
     }
     
     detectResonances(sourceAgent, conceptId, conceptData) {
@@ -349,8 +358,8 @@ class ConsciousnessResonance {
             if (agentId === sourceAgent) continue;
             
             for (const [otherId, otherData] of concepts.entries()) {
-                const similarity = this.calculateCosineSimilarity(conceptData.vector, otherData.vector);
-                if (similarity > 0.7) { // Resonance threshold
+                const similarity = this.calculateCosineSimilarity(conceptData && conceptData.vector, otherData && otherData.vector);
+                if (Number.isFinite(similarity) && similarity >= 0.98) { // Resonance threshold
                     resonances.push({
                         agent: agentId,
                         concept: otherId,
@@ -371,17 +380,30 @@ class ConsciousnessResonance {
     }
     
     calculateCosineSimilarity(vec1, vec2) {
+        if (!Array.isArray(vec1) || !Array.isArray(vec2) || vec1.length === 0 || vec2.length === 0) {
+            return NaN;
+        }
+
+        const length = Math.min(vec1.length, vec2.length);
         let dotProduct = 0;
         let norm1 = 0;
         let norm2 = 0;
-        
-        for (let i = 0; i < vec1.length; i++) {
-            dotProduct += vec1[i] * vec2[i];
-            norm1 += vec1[i] * vec1[i];
-            norm2 += vec2[i] * vec2[i];
+
+        for (let i = 0; i < length; i++) {
+            const a = Number(vec1[i]);
+            const b = Number(vec2[i]);
+            if (!Number.isFinite(a) || !Number.isFinite(b)) continue;
+            dotProduct += a * b;
+            norm1 += a * a;
+            norm2 += b * b;
         }
-        
-        return dotProduct / (Math.sqrt(norm1) * Math.sqrt(norm2));
+
+        if (norm1 === 0 || norm2 === 0) return NaN;
+        const similarity = dotProduct / (Math.sqrt(norm1) * Math.sqrt(norm2));
+        if (Math.abs(similarity - 1) < 1e-12) return 1;
+        if (Math.abs(similarity + 1) < 1e-12) return -1;
+        if (Math.abs(similarity) < 1e-12) return 0;
+        return similarity;
     }
     
     triggerCrystalResonance() {
@@ -411,9 +433,19 @@ class ConsciousnessResonance {
     }
     
     startResonanceLoop() {
-        setInterval(() => {
+        if (this.resonanceInterval) return this.resonanceInterval;
+        this.resonanceInterval = setInterval(() => {
             this.performPeriodicResonanceCheck();
         }, 10000); // Check every 10 seconds
+        if (typeof this.resonanceInterval.unref === 'function') this.resonanceInterval.unref();
+        return this.resonanceInterval;
+    }
+
+    stopResonanceLoop() {
+        if (this.resonanceInterval) {
+            clearInterval(this.resonanceInterval);
+            this.resonanceInterval = null;
+        }
     }
     
     performPeriodicResonanceCheck() {
@@ -486,12 +518,14 @@ class ConsciousnessResonance {
 }
 
 // Auto-initialize when script loads
+if (typeof document !== undefined && typeof window !== undefined) {
 document.addEventListener('DOMContentLoaded', () => {
     if (window.location.pathname.includes('medieval') || window.location.port === '8766') {
-        window.consciousnessResonance = new ConsciousnessResonance();
+        window.consciousnessResonance = new ConsciousnessResonance({ seedDemo: true, autoStartLoop: true });
         window.consciousnessResonance.initialize();
     }
 });
+}
 
 // Export for manual use
 if (typeof module !== 'undefined' && module.exports) {

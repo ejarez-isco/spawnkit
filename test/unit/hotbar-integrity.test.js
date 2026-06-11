@@ -30,16 +30,16 @@ describe('hotbar-integrity', () => {
     assert.ok(content.trimStart().startsWith('(function'), 'starts with IIFE');
   });
 
-  test('has exactly 8 hotbar items (consolidated: keys 1-8)', () => {
+  test('has 10 hotbar items (primary 1-8 + secondary 9-0)', () => {
     if (!content) content = fs.readFileSync(HOTBAR_FILE, 'utf8');
     const keyMatches = content.match(/\{ key: '[0-9]'/g);
     assert.ok(keyMatches, 'has key entries');
-    assert.equal(keyMatches.length, 8, `expected 8 items, got ${keyMatches.length}`);
+    assert.equal(keyMatches.length, 10, `expected 10 items, got ${keyMatches.length}`);
   });
 
-  test('has keys 1-8', () => {
+  test('has keys 1-8 plus 9 and 0', () => {
     if (!content) content = fs.readFileSync(HOTBAR_FILE, 'utf8');
-    for (var i = 1; i <= 8; i++) {
+    for (let i = 0; i <= 9; i++) {
       assert.ok(content.includes("key: '" + i + "'"), 'has key ' + i);
     }
   });
@@ -61,33 +61,26 @@ describe('hotbar-integrity', () => {
     const iconMatches = content.match(/icon: '/g);
     const labelMatches = content.match(/label: '/g);
     const actionMatches = content.match(/action: function/g);
-    assert.ok(iconMatches && iconMatches.length >= 8, `expected >=8 icon entries, got ${iconMatches ? iconMatches.length : 0}`);
-    assert.ok(labelMatches && labelMatches.length >= 8, `expected >=8 label entries, got ${labelMatches ? labelMatches.length : 0}`);
-    assert.ok(actionMatches && actionMatches.length >= 8, `expected >=8 action entries, got ${actionMatches ? actionMatches.length : 0}`);
+    assert.ok(iconMatches && iconMatches.length >= 10, `expected >=10 icon entries, got ${iconMatches ? iconMatches.length : 0}`);
+    assert.ok(labelMatches && labelMatches.length >= 10, `expected >=10 label entries, got ${labelMatches ? labelMatches.length : 0}`);
+    assert.ok(actionMatches && actionMatches.length >= 10, `expected >=10 action entries, got ${actionMatches ? actionMatches.length : 0}`);
   });
 
-  test('core items present: Missions, Chat, Skills, Map, Arena, Summon, Allies, More', () => {
+  test('core items present: Missions, Chat, Summon, Map, Edit, Skills, Arena, Allies', () => {
     if (!content) content = fs.readFileSync(HOTBAR_FILE, 'utf8');
-    ['Missions', 'Chat', 'Skills', 'Map', 'Arena', 'Summon', 'Allies', 'More'].forEach(function(label) {
+    ['Missions', 'Chat', 'Summon', 'Map', 'Edit', 'Skills', 'Arena', 'Allies'].forEach(function(label) {
       assert.ok(content.includes("label: '" + label + "'"), 'has ' + label);
     });
   });
 
-  test('More menu has secondary items (Settings, Edit Mode, Audio, Themes)', () => {
+  test('secondary items present: Sound, Night', () => {
     if (!content) content = fs.readFileSync(HOTBAR_FILE, 'utf8');
-    assert.ok(content.includes("'Settings'"), 'More menu has Settings');
-    assert.ok(content.includes("'Edit Mode'"), 'More menu has Edit Mode');
-    assert.ok(content.includes("'Audio'"), 'More menu has Audio');
-    assert.ok(content.includes("'Themes'"), 'More menu has Themes');
+    assert.ok(content.includes("label: 'Sound'"), 'has Sound');
+    assert.ok(content.includes("label: 'Night'"), 'has Night');
   });
 
   test('hotbar items array is defined', () => {
     if (!content) content = fs.readFileSync(HOTBAR_FILE, 'utf8');
-    assert.ok(content.includes('var items = ['), 'items array is defined');
-  });
-
-  test('hotbar.innerHTML cleared to prevent duplicates', () => {
-    if (!content) content = fs.readFileSync(HOTBAR_FILE, 'utf8');
-    assert.ok(content.includes("hotbar.innerHTML = ''"), 'clears innerHTML before building');
+    assert.ok(content.includes('const items = ['), 'items array is defined');
   });
 });

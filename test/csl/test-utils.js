@@ -55,7 +55,7 @@ function setupCSLDOM(options = {}) {
   // Set up global environment
   global.window = dom.window;
   global.document = dom.window.document;
-  global.navigator = dom.window.navigator;
+  Object.defineProperty(global, 'navigator', { value: dom.window.navigator, configurable: true });
   global.HTMLElement = dom.window.HTMLElement;
   global.Element = dom.window.Element;
   global.Event = dom.window.Event;
@@ -140,6 +140,17 @@ function createTHREEMock() {
       if (len > 0) { this.x /= len; this.y /= len; this.z /= len; }
       return this;
     }
+  }
+
+
+  class MockBufferGeometry {
+    setIndex(index) { this.index = index; return this; }
+    setAttribute(name, attribute) { this[name] = attribute; return this; }
+    computeVertexNormals() { return this; }
+  }
+
+  class MockBufferAttribute {
+    constructor(array, itemSize) { this.array = array; this.itemSize = itemSize; }
   }
 
   class MockGroup {

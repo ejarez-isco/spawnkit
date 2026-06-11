@@ -93,9 +93,9 @@ describe('server-structure', () => {
       assert.equal(typeof ocReader.getLocalVersion, 'function', 'getLocalVersion is function');
     });
 
-    test('exports getLatestVersion', () => {
+    test('exports getLatestVersion (moved to version-checker)', () => {
       if (!ocReader) ocReader = require('../../server/lib/oc-reader');
-      assert.equal(typeof ocReader.getLatestVersion, 'function', 'getLatestVersion is function');
+      const vc = require('../../server/lib/version-checker'); assert.equal(typeof vc.getLatestVersion, 'function', 'getLatestVersion is function in version-checker');
     });
   });
 

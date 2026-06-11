@@ -33,7 +33,8 @@ if (!OC_TOKEN) {
 // ── Dependencies ────────────────────────────────────────────────────────
 const MissionOrchestrator = require('./mission-orchestrator');
 const registerDashboardRoutes = require('./dashboard-api').registerDashboardRoutes || require('./dashboard-api');
-const { getAgents, getSessions, getMemory, getChat, getConfig, getCrons, getTasks, getSkills, getLocalVersion, getLatestVersion } = require('./lib/oc-reader');
+const { getAgents, getSessions, getMemory, getChat, getConfig, getCrons, getTasks, getSkills, getLocalVersion } = require('./lib/oc-reader');
+const { getLatestVersion } = require('./lib/version-checker');
 const { proxyRequest, proxyFetch, cors, readBody } = require('./lib/proxy-client');
 
 const missionOrch = new MissionOrchestrator({

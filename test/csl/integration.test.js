@@ -51,7 +51,7 @@ function setupIntegrationEnvironment() {
   // Set up globals
   global.window = domInstance.window;
   global.document = domInstance.window.document;
-  global.navigator = domInstance.window.navigator;
+  Object.defineProperty(global, 'navigator', { value: domInstance.window.navigator, configurable: true });
   global.HTMLElement = domInstance.window.HTMLElement;
   global.Element = domInstance.window.Element;
   global.requestAnimationFrame = (cb) => setTimeout(cb, 16);
