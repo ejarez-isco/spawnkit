@@ -432,9 +432,12 @@ class VillageCustomizer {
             });
         });
         
-        panel.querySelector('#reset-color-btn').addEventListener('click', () => {
-            this.resetBuildingColor();
-        });
+        const resetButton = panel.querySelector('#reset-color-btn');
+        if (resetButton) {
+            resetButton.addEventListener('click', () => {
+                this.resetBuildingColor();
+            });
+        }
     }
     
     createBuildingInfoPanel() {
@@ -472,13 +475,19 @@ class VillageCustomizer {
         document.body.appendChild(panel);
         
         // Add event handlers
-        panel.querySelector('#edit-building-btn').addEventListener('click', () => {
-            this.editSelectedBuilding();
-        });
+        const editButton = panel.querySelector('#edit-building-btn');
+        if (editButton) {
+            editButton.addEventListener('click', () => {
+                this.editSelectedBuilding();
+            });
+        }
         
-        panel.querySelector('#demolish-building-btn').addEventListener('click', () => {
-            this.demolishSelectedBuilding();
-        });
+        const demolishButton = panel.querySelector('#demolish-building-btn');
+        if (demolishButton) {
+            demolishButton.addEventListener('click', () => {
+                this.demolishSelectedBuilding();
+            });
+        }
     }
     
     setupEventHandlers() {
@@ -891,7 +900,7 @@ class VillageCustomizer {
 }
 
 // Auto-initialize when medieval scene is ready
-if (typeof document !== undefined && typeof window !== undefined) {
+if (typeof module === 'undefined' && typeof document !== 'undefined' && typeof window !== 'undefined') {
 document.addEventListener('DOMContentLoaded', () => {
     const checkForScene = () => {
         if (window.castleApp && window.castleApp.scene) {

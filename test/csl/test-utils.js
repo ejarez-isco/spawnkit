@@ -60,7 +60,8 @@ function setupCSLDOM(options = {}) {
   global.Element = dom.window.Element;
   global.Event = dom.window.Event;
   global.CustomEvent = dom.window.CustomEvent;
-  global.requestAnimationFrame = (cb) => setTimeout(cb, 16);
+  global.requestAnimationFrame = (cb) => { cb(); return 0; };
+  global.cancelAnimationFrame = () => {};
   global.cancelAnimationFrame = (id) => clearTimeout(id);
 
   // Set up localStorage mock
@@ -94,6 +95,8 @@ function setupCSLDOM(options = {}) {
       delete global.HTMLElement;
       delete global.Element;
       delete global.localStorage;
+      delete global.requestAnimationFrame;
+      delete global.cancelAnimationFrame;
       if (includeTHREE) delete global.THREE;
       if (includeFetch) delete global.fetch;
     }

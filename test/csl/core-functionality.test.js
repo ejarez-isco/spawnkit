@@ -33,7 +33,8 @@ describe('CSL Core Functionality Tests', () => {
     global.HTMLElement = dom.window.HTMLElement;
     global.Element = dom.window.Element;
     global.Event = dom.window.Event;
-    global.requestAnimationFrame = (cb) => setTimeout(cb, 16);
+    global.requestAnimationFrame = (cb) => { cb(); return 0; };
+    global.cancelAnimationFrame = () => {};
     global.localStorage = {
       data: {},
       getItem(key) { return this.data[key] || null; },
@@ -71,6 +72,8 @@ describe('CSL Core Functionality Tests', () => {
       BoxGeometry: class {},
       ConeGeometry: class {},
       SphereGeometry: class {},
+      CylinderGeometry: class {},
+      PlaneGeometry: class {},
       BufferGeometry: class { setIndex() {}; setAttribute() {}; computeVertexNormals() {}; },
       BufferAttribute: class { constructor(array, itemSize) { this.array = array; this.itemSize = itemSize; } },
       MeshStandardMaterial: class {
@@ -101,6 +104,7 @@ describe('CSL Core Functionality Tests', () => {
     delete global.Element;
     delete global.Event;
     delete global.requestAnimationFrame;
+    delete global.cancelAnimationFrame;
     delete global.localStorage;
     delete global.THREE;
     delete global.fetch;

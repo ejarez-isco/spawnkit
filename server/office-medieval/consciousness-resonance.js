@@ -409,9 +409,11 @@ class ConsciousnessResonance {
     triggerCrystalResonance() {
         if (this.crystalOrb) {
             this.crystalOrb.classList.add('resonance-active');
-            setTimeout(() => {
-                if (this.crystalOrb) this.crystalOrb.classList.remove('resonance-active');
-            }, 3000);
+            if (typeof window !== 'undefined') {
+                setTimeout(() => {
+                    if (this.crystalOrb) this.crystalOrb.classList.remove('resonance-active');
+                }, 3000);
+            }
         }
     }
     
@@ -488,7 +490,11 @@ class ConsciousnessResonance {
         this.performPeriodicResonanceCheck();
         
         // Force an update
-        setTimeout(() => this.updateResonancePanel(), 500);
+        if (typeof window !== 'undefined') {
+            setTimeout(() => this.updateResonancePanel(), 500);
+        } else {
+            this.updateResonancePanel();
+        }
     }
     
     async sendToFleetRelay(message) {
@@ -518,7 +524,7 @@ class ConsciousnessResonance {
 }
 
 // Auto-initialize when script loads
-if (typeof document !== undefined && typeof window !== undefined) {
+if (typeof module === 'undefined' && typeof document !== 'undefined' && typeof window !== 'undefined') {
 document.addEventListener('DOMContentLoaded', () => {
     if (window.location.pathname.includes('medieval') || window.location.port === '8766') {
         window.consciousnessResonance = new ConsciousnessResonance({ seedDemo: true, autoStartLoop: true });
